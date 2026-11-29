@@ -36,29 +36,6 @@
     #splash a { display: none; margin-top: 22px; background: #fff; color: #0b4a87; text-decoration: none; font-weight: 700; padding: 13px 22px; border-radius: 12px; }
     #splash.slow a { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ===== Trình quét QR ở trang ngoài cùng (camera không bị chặn như trong khung) ===== */
-    #scan{position:fixed;inset:0;z-index:10;background:#000;display:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
-    #scan.show{display:block}
-    #scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-    #scan video::-webkit-media-controls,#scan video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-    #scan .frame{position:absolute;left:50%;top:45%;width:min(72vw,72vh);aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.5);border-radius:16px}
-    #scan .frame i{position:absolute;width:30px;height:30px;border:4px solid #fff}
-    #scan .frame i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:16px}
-    #scan .frame i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:16px}
-    #scan .frame i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:16px}
-    #scan .frame i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:16px}
-    #scan .laser{position:absolute;left:6%;right:6%;height:2px;background:#60a5fa;box-shadow:0 0 12px #60a5fa;animation:laser 2s ease-in-out infinite}
-    @keyframes laser{0%{top:4%}50%{top:96%}100%{top:4%}}
-    #scan .top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.6),transparent);font-weight:700;font-size:17px}
-    #scan .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:center}
-    #scan .msg{font-size:14.5px;line-height:1.45;margin-bottom:14px;white-space:pre-wrap}
-    #scan .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-    #scan button,#scan label.b{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-size:15px;font-weight:700;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
-    #scan .primary{background:#2563eb!important}
-    #scan .on{background:#f59e0b!important}
-    #scan .x{background:rgba(255,255,255,.18);width:40px;height:40px;padding:0!important;border-radius:50%!important;font-size:18px!important}
-    [hidden]{display:none!important}
   </style>
 </head>
 <body>
@@ -70,24 +47,9 @@
     <div class="spin"></div>
     <a id="direct" href="#">Mở trực tiếp</a>
   </div>
-  <!-- "camera *": cho phép cả khung con bên trong của Google Apps Script dùng camera để quét QR -->
+  <!-- Cho phép app bên trong dùng camera/tải tệp -->
   <iframe id="app" title="CCCD" allow="camera *; clipboard-read *; clipboard-write *; fullscreen *"></iframe>
 
-
-  <!-- Trình quét QR (mở khi app bên trong yêu cầu) -->
-  <div id="scan">
-    <video id="sv" playsinline webkit-playsinline muted autoplay disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
-    <div class="frame"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
-    <div class="top"><span>Quét mã QR căn cước</span><button class="x" id="sClose" type="button" aria-label="Đóng">✕</button></div>
-    <div class="bottom">
-      <div class="msg" id="sMsg">Đưa mã QR trên thẻ vào giữa khung và giữ yên.</div>
-      <div class="row">
-        <button type="button" id="sStart" class="primary" hidden>Bật camera</button>
-        <button type="button" id="sTorch" hidden>💡 Đèn</button>
-        <label class="b">📷 Chụp ảnh<input type="file" id="sFile" accept="image/*" capture="environment" hidden></label>
-      </div>
-    </div>
-  </div>
   <script>
     /*
     ==========================================================
@@ -95,7 +57,7 @@
     ==========================================================
     */
     const APP_URL =
-      "https://script.google.com/macros/s/AKfycbwccW3D_15oSsIqaGAal9--xuRtQyf7fr16KpDP5UXLNmpbqBAc6x7tNAJLx2xfDF4X/exec";
+      "https://script.google.com/macros/s/AKfycbwxl80Lu3gVTTJqE3TDzB3NeUPKzRlJqg7y3zdEuItfci3iPFhQ7VIcYCI4WDv6zdRi/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
     const splash = document.getElementById("splash");
@@ -118,138 +80,6 @@
         if (!splash.classList.contains("hide")) { splash.classList.add("slow"); msg.textContent = "Mạng chậm? Bấm để mở trực tiếp."; }
       }, 12000);
     }
-
-    /* ===== TRÌNH QUÉT QR Ở TRANG NGOÀI CÙNG =====
-       Trên điện thoại, camera thường bị chặn bên trong khung (iframe) của Google Apps Script.
-       Trang này mở camera thay cho app, đọc mã QR rồi gửi nội dung vào app bằng postMessage. */
-    (function () {
-      const ZX_URL = "https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/index.js";
-      const ALLOWED = /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i;
-      const scan = document.getElementById("scan"), video = document.getElementById("sv");
-      const sMsg = document.getElementById("sMsg"), sStart = document.getElementById("sStart");
-      const sTorch = document.getElementById("sTorch"), sFile = document.getElementById("sFile");
-      let requester = null, reqOrigin = "*", stream = null, scanning = false, timer = null, torch = false, n = 0, zxP = null;
-      const canvas = document.createElement("canvas");
-
-      function loadZX() {
-        if (window.ZXingWASM) return Promise.resolve();
-        if (!zxP) zxP = new Promise(function (ok, fail) {
-          const s = document.createElement("script"); s.src = ZX_URL; s.onload = ok; s.onerror = function () { zxP = null; fail(new Error("zx")); };
-          document.head.appendChild(s);
-        });
-        return zxP;
-      }
-      function say(t) { sMsg.textContent = t; }
-      function bytesToText(b) {
-        if (!b || !b.length) return "";
-        try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch (e) {}
-        try { return new TextDecoder("windows-1252").decode(b); } catch (e) { return ""; }
-      }
-      function looksLikeCccd(t) { return /(^|\|)\d{12}(\||$)/.test(t) && t.split("|").length >= 5; }
-      async function read(imgData, hard) {
-        const r = await ZXingWASM.readBarcodes(imgData, { formats: ["QRCode"], tryHarder: true, tryRotate: hard, tryInvert: hard, tryDownscale: true, maxNumberOfSymbols: 1 });
-        if (r && r.length && r[0].isValid !== false) return bytesToText(r[0].bytes) || r[0].text || "";
-        return "";
-      }
-      function send(text) {
-        if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
-        if (requester) requester.postMessage({ type: "cccd-qr", text: text }, reqOrigin);
-        close("");
-      }
-      function close(reason) {
-        scanning = false; clearTimeout(timer);
-        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-        try { video.pause(); } catch (e) {}
-        video.srcObject = null; scan.classList.remove("show"); torch = false; sTorch.classList.remove("on");
-        if (requester && reason) requester.postMessage({ type: "cccd-scan-closed", reason: reason }, reqOrigin);
-      }
-      async function startCam() {
-        sStart.hidden = true;
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) {
-          say("Trình duyệt này không cho mở camera trực tiếp" + (window.isSecureContext ? "" : " (trang phải chạy bằng https://)") + ".\nBấm \"Chụp ảnh\" để chụp mã QR.");
-          return;
-        }
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
-        } catch (e) {
-          const nm = (e && e.name) || "";
-          say(nm === "NotAllowedError" ? "Bạn chưa cho phép dùng camera. Bấm \"Bật camera\" và chọn Cho phép, hoặc bấm \"Chụp ảnh\"."
-            : nm === "NotReadableError" ? "Camera đang bị ứng dụng khác dùng. Đóng ứng dụng đó rồi bấm \"Bật camera\"."
-            : "Không mở được camera. Bấm \"Chụp ảnh\" để chụp mã QR.");
-          sStart.hidden = false; return;
-        }
-        // Bắt video phát ngay trong trang, không mở trình phát toàn màn hình
-        video.muted = true; video.defaultMuted = true; video.controls = false; video.autoplay = true; video.playsInline = true;
-        ["playsinline", "webkit-playsinline", "muted", "autoplay", "disablepictureinpicture"].forEach(function (a) { video.setAttribute(a, ""); });
-        try { video.disablePictureInPicture = true; video.disableRemotePlayback = true; } catch (e) {}
-        video.srcObject = stream;
-        try { await video.play(); } catch (e) {}
-        const track = stream.getVideoTracks()[0];
-        try { await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
-        const caps = track.getCapabilities ? track.getCapabilities() : {};
-        sTorch.hidden = !caps.torch;
-        say("Đưa mã QR trên thẻ vào giữa khung và giữ yên.");
-        try { await loadZX(); } catch (e) { say("Không tải được bộ đọc QR. Kiểm tra kết nối mạng rồi thử lại."); return; }
-        scanning = true; n = 0; loop();
-      }
-      async function loop() {
-        if (!scanning) return;
-        const vw = video.videoWidth, vh = video.videoHeight;
-        if (vw && vh) {
-          let sx = 0, sy = 0, sw = vw, sh = vh, max = 1280;
-          if (n % 2 === 0) { const side = Math.min(vw, vh) * 0.75; sx = (vw - side) / 2; sy = (vh - side) / 2; sw = sh = side; max = 900; }
-          n++;
-          const k = Math.min(1.5, max / Math.max(sw, sh));
-          canvas.width = Math.round(sw * k); canvas.height = Math.round(sh * k);
-          const ctx = canvas.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-          try {
-            const t = await read(ctx.getImageData(0, 0, canvas.width, canvas.height), false);
-            if (t) { if (looksLikeCccd(t)) return send(t); say("Đây không phải mã QR trên căn cước. Hãy quét đúng mã trên thẻ."); }
-          } catch (e) {}
-        }
-        if (scanning) timer = setTimeout(loop, 80);
-      }
-      async function fromPhoto(file) {
-        say("Đang đọc mã QR trong ảnh...");
-        try {
-          await loadZX();
-          const url = URL.createObjectURL(file), img = new Image();
-          await new Promise(function (ok, fail) { img.onload = ok; img.onerror = fail; img.src = url; });
-          URL.revokeObjectURL(url);
-          for (const size of [1600, 2400, 1000, 3200]) {
-            const k = Math.min(3, size / Math.max(img.naturalWidth, img.naturalHeight));
-            canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k);
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const t = await read(ctx.getImageData(0, 0, canvas.width, canvas.height), true);
-            if (t && looksLikeCccd(t)) return send(t);
-          }
-          say("Không đọc được mã QR trong ảnh. Hãy chụp gần hơn, rõ nét, đủ sáng rồi thử lại.");
-        } catch (e) { say("Không đọc được ảnh. Vui lòng thử lại."); }
-      }
-
-      window.addEventListener("message", function (e) {
-        if (!ALLOWED.test(e.origin) || !e.source) return;
-        const d = e.data || {};
-        if (d.type === "cccd-hello") { e.source.postMessage({ type: "cccd-host", v: 2 }, e.origin); }
-        else if (d.type === "cccd-scan-request") {
-          requester = e.source; reqOrigin = e.origin;
-          scan.classList.add("show"); say("Đang mở camera...");
-          loadZX().catch(function () {});
-          startCam();
-        }
-      });
-      document.getElementById("sClose").onclick = function () { close("Đã đóng trình quét QR."); };
-      sStart.onclick = startCam;
-      sTorch.onclick = async function () {
-        if (!stream) return; torch = !torch;
-        try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torch }] }); } catch (e) { torch = false; }
-        sTorch.classList.toggle("on", torch);
-      };
-      sFile.onchange = function () { const f = this.files && this.files[0]; this.value = ""; if (f) { scanning = false; fromPhoto(f); } };
-      document.addEventListener("visibilitychange", function () { if (document.hidden && scan.classList.contains("show")) close("Đã tạm dừng quét QR."); });
-    })();
   </script>
 </body>
 </html>
