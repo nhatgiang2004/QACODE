@@ -94,7 +94,7 @@
     ==========================================================
     */
     const APP_URL =
-      "https://script.google.com/macros/s/AKfycbxrjciyTbSQ9yNDhFQaS_rmYN00NV3B5ABHt5vjEIPjZZn1M--gtYKpIqkaV4ftx-xa/exec";
+      "https://script.google.com/macros/s/AKfycbxSqrC8IAknzz7jkUmONP74YLZlluMAnsgr0Jc-7gKVQHmi485QaTZcLSK7iKLpCG-p/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
     const splash = document.getElementById("splash");
@@ -211,7 +211,7 @@
           const url = URL.createObjectURL(file), img = new Image();
           await new Promise(function (ok, fail) { img.onload = ok; img.onerror = fail; img.src = url; });
           URL.revokeObjectURL(url);
-          for (const size of [1600, 2400, 1000]) {
+          for (const size of [1600, 2400, 1000, 3200]) {
             const k = Math.min(3, size / Math.max(img.naturalWidth, img.naturalHeight));
             canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k);
             const ctx = canvas.getContext("2d", { willReadFrequently: true });
