@@ -18,7 +18,6 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon/cccd-512.png?v=7">
   <link rel="manifest" href="./manifest-cccd.json?v=7">
 
-
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #06172d; }
@@ -48,7 +47,8 @@
     <div class="spin"></div>
     <a id="direct" href="#">Mở trực tiếp</a>
   </div>
-  <iframe id="app" title="CCCD" allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
+  <!-- "camera *": cho phép cả khung con bên trong của Google Apps Script dùng camera để quét QR -->
+  <iframe id="app" title="CCCD" allow="camera *; clipboard-read *; clipboard-write *; fullscreen *"></iframe>
 
   <script>
     /*
@@ -57,7 +57,7 @@
     ==========================================================
     */
     const APP_URL =
-      "https://script.google.com/macros/s/AKfycbwHq9wzBmZhg29DpTOIXiPyjs5X9ZDedg83PqzcDl4cBmwkrm6mCRy-tw3xGqVKcwQ0/exec";
+      "https://script.google.com/macros/s/AKfycbywVTtZuDUXkdlW83AZaOKliZLIv1TCeh2MeDEck_-Y_H3joq7G0VX5623jmAHsBHyY/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
     const splash = document.getElementById("splash");
@@ -72,7 +72,7 @@
     } else {
       const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
       direct.href = url;
-      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là hotel.html nên icon trên màn hình chính giữ nguyên */
+      direct.target = "_top";
       frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
       frame.src = url;
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */
