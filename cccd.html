@@ -40,7 +40,8 @@
     /* ===== Trình quét QR ở trang ngoài cùng (camera không bị chặn như trong khung) ===== */
     #scan{position:fixed;inset:0;z-index:10;background:#000;display:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
     #scan.show{display:block}
-    #scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    #scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+    #scan video::-webkit-media-controls,#scan video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
     #scan .frame{position:absolute;left:50%;top:45%;width:min(72vw,72vh);aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.5);border-radius:16px}
     #scan .frame i{position:absolute;width:30px;height:30px;border:4px solid #fff}
     #scan .frame i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:16px}
@@ -75,7 +76,7 @@
 
   <!-- Trình quét QR (mở khi app bên trong yêu cầu) -->
   <div id="scan">
-    <video id="sv" playsinline muted autoplay></video>
+    <video id="sv" playsinline webkit-playsinline muted autoplay disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
     <div class="frame"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
     <div class="top"><span>Quét mã QR căn cước</span><button class="x" id="sClose" type="button" aria-label="Đóng">✕</button></div>
     <div class="bottom">
@@ -94,7 +95,7 @@
     ==========================================================
     */
     const APP_URL =
-      "https://script.google.com/macros/s/AKfycbxSqrC8IAknzz7jkUmONP74YLZlluMAnsgr0Jc-7gKVQHmi485QaTZcLSK7iKLpCG-p/exec";
+      "https://script.google.com/macros/s/AKfycbxH_fP8J8gPrmNr8wsNshwZV74j8zPOvc3NX32fqZUmeRo9zxgn2WQ9Ck7dWCghGS8a/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
     const splash = document.getElementById("splash");
@@ -176,6 +177,10 @@
             : "Không mở được camera. Bấm \"Chụp ảnh\" để chụp mã QR.");
           sStart.hidden = false; return;
         }
+        // Bắt video phát ngay trong trang, không mở trình phát toàn màn hình
+        video.muted = true; video.defaultMuted = true; video.controls = false; video.autoplay = true; video.playsInline = true;
+        ["playsinline", "webkit-playsinline", "muted", "autoplay", "disablepictureinpicture"].forEach(function (a) { video.setAttribute(a, ""); });
+        try { video.disablePictureInPicture = true; video.disableRemotePlayback = true; } catch (e) {}
         video.srcObject = stream;
         try { await video.play(); } catch (e) {}
         const track = stream.getVideoTracks()[0];
