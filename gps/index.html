@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.6.0">
+<meta name="app-version" content="2.7.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -197,7 +197,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.6.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -296,15 +296,48 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch">Hiển thị độ chính xác GPS<input id="showAccuracy" type="checkbox"></label>
       <label class="switch">Hiển thị người chụp<input id="showPhotographer" type="checkbox"></label>
     </div>
+    <div class="group-title">Quản trị (Admin)</div>
+    <div class="group" style="padding:12px 14px">
+      <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Nhập ảnh có sẵn (cần mật khẩu)</button>
+      <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
+    </div>
     <div class="group-title">Cách chụp</div>
     <div class="group">
       <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.6.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.7.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
+
+<!-- Admin -->
+<section class="sheet" id="adminSheet" aria-label="Quản trị">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Quản trị – Nhập ảnh có sẵn</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
+  <div class="sheet-body">
+    <div id="adminLogin">
+      <div class="group" style="padding:4px 14px"><div class="field"><label for="adminPass">Mật khẩu Admin</label>
+        <input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"></div></div>
+      <button class="sbtn s-primary" style="width:100%" onclick="adminLogin()">Đăng nhập</button>
+    </div>
+    <div id="adminPanel" hidden>
+      <button class="sbtn s-primary" style="width:100%" onclick="$('importInput').value='';$('importInput').click()">Chọn ảnh từ thư viện</button>
+      <div id="importLog" class="note" style="white-space:pre-line"></div>
+      <div class="gps-card" style="margin-top:14px"><b>Quy tắc</b><ol>
+        <li>Giờ trên dấu = giờ chụp gốc (EXIF) của ảnh. Không có thì ghi “Không có dữ liệu gốc”.</li>
+        <li>Vị trí = GPS gốc trong ảnh. Không có thì ghi “Không có dữ liệu vị trí gốc”.</li>
+        <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN”. Không dùng giờ/vị trí hiện tại.</li>
+        <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
+      <details class="gps-card"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
+        <div class="field" style="border:0"><label for="newPass">Mật khẩu mới</label><input id="newPass" type="text"></div>
+        <button class="sbtn s-soft" style="width:100%" onclick="makePassHash()">Tạo mã mật khẩu</button>
+        <p class="note" id="newHash" style="word-break:break-all"></p></details>
+      <button class="sbtn s-danger" style="width:100%;margin-top:6px" onclick="adminLogout()">Thoát quyền Admin</button>
+    </div>
+  </div>
+</section>
+<input type="file" id="importInput" class="sr" accept="image/jpeg,image/*" multiple>
 
 <!-- Vị trí -->
 <section class="sheet" id="gpsSheet" aria-label="Vị trí">
@@ -697,21 +730,25 @@ const fontsReady = (async()=>{ try{ await Promise.all([
   document.fonts.load('400 100px StampTime','0123456789:'),
   document.fonts.load('400 40px StampSans','Thứ Ba 01/12/2026 Quốc Lộ ạ'),
   document.fonts.load('500 40px StampSans','BƯU ĐIỆN')]); }catch(e){} })();
-async function drawWatermark(ctx, w, h, when, preview){
+// opts (chỉ dùng cho Admin nhập ảnh có sẵn): {imported:true, time:Date|null, gps:{lat,lng,address}|null}
+async function drawWatermark(ctx, w, h, when, preview, opts){
   await fontsReady;
   const u = Math.min(w,h)/810, m = 30*u, maxW = w - m*2;
-  const t = vnParts(when), logo = await getLogoImg();
+  const imp = !!(opts && opts.imported), G = imp ? opts.gps : gps;
+  const t = imp && !opts.time ? {hm:'--:--', dmy:'Không có', wd:'dữ liệu gốc'} : vnParts(imp ? opts.time : when);
+  const logo = await getLogoImg();
 
   // Địa chỉ + dòng phụ
   const addrFont = `400 ${33.5*u}px ${SANS}`, extraFont = `400 ${25*u}px ${SANS}`;
   ctx.font = addrFont;
-  const addr = (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
+  const addr = imp ? (G ? (cfg.showAddress!==false && G.address ? G.address : 'GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6)) : 'Không có dữ liệu vị trí gốc')
+                   : (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
   const addrLines = addr ? wrapLines(ctx, addr, maxW, 2) : [];
   ctx.font = extraFont;
   const extra = [];
-  const g=[]; if (gps && cfg.showGps) g.push('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)); if (gps && cfg.showAccuracy) g.push('±'+Math.round(gps.accuracy)+' m');
+  const g=[]; if (G && cfg.showGps && !(imp && !(cfg.showAddress!==false && G.address))) g.push('GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6)); if (G && cfg.showAccuracy && G.accuracy!=null) g.push('±'+Math.round(G.accuracy)+' m');
   if (g.length) extra.push(g.join('  •  '));
-  if (cfg.showPhotographer && cfg.photographer) extra.push('Người chụp: '+cfg.photographer);
+  if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
   if (cfg.note) wrapLines(ctx, cfg.note, maxW, 2).forEach(x=>extra.push(x));
 
   const BOX=140*u, GAP=39*u, CAP=100*u;
@@ -728,6 +765,13 @@ async function drawWatermark(ctx, w, h, when, preview){
   ctx.restore();
   if (logo){ const lw=boxW-pad*2, lh=Math.min(BOX-pad*2, lw*logo.naturalHeight/logo.naturalWidth); ctx.drawImage(logo, m+pad, y0+(BOX-lh)/2, lw, lh); }
   else { ctx.font=`500 ${38*u}px ${SANS}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle'; ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM', m+22*u, y0+BOX/2, boxW-44*u); }
+  // Nhãn bắt buộc cho ảnh nhập từ thư viện: không thể nhầm với ảnh chụp tại chỗ
+  if (imp){
+    ctx.font=`700 ${30*u}px ${SANS}`; const lbl='ẢNH TẢI LÊN', lw2=ctx.measureText(lbl).width+32*u, lh2=54*u;
+    let lx=m+boxW+16*u, ly=y0+BOX-lh2; if (lx+lw2 > w-m){ lx=m; ly=y0-lh2-14*u; }
+    ctx.fillStyle='#d92d20'; ctx.fillRect(lx, ly, lw2, lh2);
+    ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(lbl, lx+16*u, ly+lh2/2+1*u);
+  }
 
   // Bóng chữ nhẹ như mẫu
   ctx.save(); ctx.textBaseline='alphabetic';
@@ -834,7 +878,7 @@ function renderGrid(){
   for (const p of photos){
     const el=document.createElement('div'); el.className='tile'+(selectedIds.has(p.id)?' sel':'');
     const u=URL.createObjectURL(p.blob); urls.push(u);
-    el.innerHTML=`<img alt="" loading="lazy"><span class="tick">${selectedIds.has(p.id)?'✓':''}</span><button class="zoom" aria-label="Xem ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><time></time>${p.shared?'<span class="shared">Đã chia sẻ</span>':''}`;
+    el.innerHTML=`<img alt="" loading="lazy"><span class="tick">${selectedIds.has(p.id)?'✓':''}</span><button class="zoom" aria-label="Xem ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><time></time>${p.shared?'<span class="shared">Đã chia sẻ</span>':''}${p.imported?'<span class="shared" style="top:auto;bottom:22px;background:#d92d20">Tải lên</span>':''}`;
     el.querySelector('img').src=u;
     el.querySelector('time').textContent=new Date(p.createdAt).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
     el.onclick=()=>{ selectedIds.has(p.id)?selectedIds.delete(p.id):selectedIds.add(p.id); renderGrid(); };
@@ -902,6 +946,7 @@ function openSheet(id){
   if (id==='gallery') renderGrid();
   if (id==='settings') fillSettings();
   if (id==='gpsSheet') renderGpsSheet();
+  if (id==='adminSheet') renderAdmin();
   $(id).classList.add('show'); $('backdrop').classList.add('show');
 }
 function closeSheets(){ document.querySelectorAll('.sheet.show').forEach(s=>s.classList.remove('show')); $('backdrop').classList.remove('show'); }
@@ -965,9 +1010,96 @@ function applyBrand(){
   updateStamp();
 }
 
+/* ===================== Admin: nhập ảnh có sẵn =====================
+   Mật khẩu mặc định: VNPost@2026 – HÃY ĐỔI (Cài đặt → Quản trị → Đổi mật khẩu → dán mã vào ADMIN_PASS_SHA256).
+   Lưu ý: trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản. Nếu có API_URL, mật khẩu được kiểm tra trên máy chủ
+   (Script Properties: ADMIN_PASSWORD), an toàn hơn. */
+const ADMIN_PASS_SHA256 = 'aecdf3251ad42ec9799c5735c81c4d2b32fa7384208314c6c6054e859e75f7c7';
+let adminUntil = 0;
+const isAdmin = () => Date.now() < adminUntil;
+async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function openAdmin(){ openSheet('adminSheet'); }
+function renderAdmin(){ $('adminLogin').hidden=isAdmin(); $('adminPanel').hidden=!isAdmin(); if(!isAdmin()) setTimeout(()=>$('adminPass').focus(),300); }
+async function adminLogin(){
+  const pw=$('adminPass').value; if (!pw) return say('Nhập mật khẩu.');
+  let ok=false;
+  try{
+    if (inAppsScript()) ok = await gasRun('checkAdmin', pw);
+    else if (API_URL) ok = (await apiPost({action:'admin', password:pw})).valid;
+    else ok = (await sha256(pw)) === ADMIN_PASS_SHA256;
+  }catch(e){ return say('Không kiểm tra được mật khẩu: '+e.message); }
+  $('adminPass').value='';
+  if (!ok) return say('Sai mật khẩu Admin.');
+  adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin (15 phút).');
+}
+function adminLogout(){ adminUntil=0; renderAdmin(); closeSheets(); }
+async function makePassHash(){ const v=$('newPass').value; if (v.length<6) return say('Mật khẩu tối thiểu 6 ký tự.');
+  $('newHash').innerHTML='Mở <b>index.html</b>, thay giá trị <b>ADMIN_PASS_SHA256</b> bằng mã sau rồi upload lại:<br><code>'+(await sha256(v))+'</code>'; }
+
+// Đọc EXIF của JPEG: DateTimeOriginal (+ OffsetTimeOriginal) và GPS
+function parseExif(buf){
+  try{
+    const v=new DataView(buf); if (v.getUint16(0)!==0xFFD8) return {};
+    let off=2;
+    while (off < v.byteLength-4){
+      const mk=v.getUint16(off), len=v.getUint16(off+2);
+      if (mk===0xFFE1 && v.getUint32(off+4)===0x45786966) return readTiff(v, off+10);
+      if ((mk & 0xFF00)!==0xFF00 || mk===0xFFDA) break;
+      off += 2+len;
+    }
+  }catch(e){}
+  return {};
+}
+function readTiff(v,t){
+  const le=v.getUint16(t)===0x4949, u16=o=>v.getUint16(o,le), u32=o=>v.getUint32(o,le);
+  const ifd=o=>{ const n=u16(o), r={}; for (let i=0;i<n;i++){ const e=o+2+i*12; r[u16(e)]={count:u32(e+4), at:e+8}; } return r; };
+  const str=en=>{ const o=en.count>4 ? t+u32(en.at) : en.at; let s=''; for (let i=0;i<en.count;i++){ const c=v.getUint8(o+i); if(!c) break; s+=String.fromCharCode(c); } return s.trim(); };
+  const rat=(en,i)=>{ const o=t+u32(en.at)+i*8, d=u32(o+4); return d ? u32(o)/d : NaN; };
+  const out={}, ifd0=ifd(t+u32(t+4));
+  if (ifd0[0x8769]){ const ex=ifd(t+u32(ifd0[0x8769].at));
+    if (ex[0x9003]) out.dt=str(ex[0x9003]); else if (ex[0x9004]) out.dt=str(ex[0x9004]);
+    if (ex[0x9011]) out.tz=str(ex[0x9011]); }
+  if (ifd0[0x8825]){ const g=ifd(t+u32(ifd0[0x8825].at));
+    if (g[2] && g[4]){ const dms=en=>rat(en,0)+rat(en,1)/60+rat(en,2)/3600;
+      let lat=dms(g[2]), lng=dms(g[4]);
+      if (g[1] && String.fromCharCode(v.getUint8(g[1].at))==='S') lat=-lat;
+      if (g[3] && String.fromCharCode(v.getUint8(g[3].at))==='W') lng=-lng;
+      if (isFinite(lat) && isFinite(lng) && !(lat===0 && lng===0) && Math.abs(lat)<=90 && Math.abs(lng)<=180) out.gps={lat,lng}; } }
+  return out;
+}
+function exifDate(dt, tz){
+  const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(dt||''); if (!m || m[1]==='0000') return null;
+  const off=/^[+-]\d{2}:\d{2}$/.test(tz||'') ? tz : '+07:00';
+  const d=new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${off}`); return isNaN(d) ? null : d;
+}
+$('importInput').addEventListener('change', async e=>{
+  if (!isAdmin()){ say('Phiên Admin đã hết hạn, đăng nhập lại.'); renderAdmin(); return; }
+  const files=[...e.target.files]; if (!files.length) return;
+  const log=$('importLog'); log.textContent='Đang xử lý '+files.length+' ảnh…';
+  const lines=[];
+  for (const f of files){
+    try{
+      const ex = parseExif(await f.slice(0, 512*1024).arrayBuffer());
+      const time = exifDate(ex.dt, ex.tz);
+      let g = ex.gps ? {lat:ex.gps.lat, lng:ex.gps.lng, accuracy:null, address:''} : null;
+      if (g && cfg.showAddress!==false){ try{ g.address = await Promise.race([reverseGeocode(g.lat,g.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]) || ''; }catch(err){} }
+      const img = await loadImage(f);
+      const max=4032, r=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight)), W=Math.round(img.naturalWidth*r), H=Math.round(img.naturalHeight*r);
+      const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(img,0,0,W,H);
+      await drawWatermark(x, W, H, null, false, {imported:true, time, gps:g});
+      const blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.92));
+      await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),imported:true,originalTime:time?time.toISOString():null,
+        lat:g?g.lat:null,lng:g?g.lng:null,accuracy:null,address:g?g.address:'',sessionId});
+      lines.push('✓ '+f.name+' — '+(time?'giờ gốc '+vnParts(time).hm+' '+vnParts(time).dmy:'KHÔNG có giờ gốc')+', '+(g?'có GPS gốc':'KHÔNG có GPS gốc'));
+    }catch(err){ lines.push('✗ '+f.name+' — '+(err.message||err)); }
+    log.textContent=lines.join('\n');
+  }
+  await loadPhotos(); say('Đã nhập '+lines.filter(l=>l[0]==='✓').length+'/'+files.length+' ảnh (nhãn ẢNH TẢI LÊN).',4500);
+});
+
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{

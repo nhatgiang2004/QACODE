@@ -48,9 +48,16 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.6.0), trong Cài đặt và trong bảng Vị trí.
-- Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.6.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.7.0), trong Cài đặt và trong bảng Vị trí.
+- Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
+
+## 8. Admin – Nhập ảnh có sẵn
+- Cài đặt → Quản trị → **Nhập ảnh có sẵn** → nhập mật khẩu (mặc định `VNPost@2026`, **hãy đổi ngay**).
+- Ảnh được đóng dấu bằng **giờ chụp và GPS gốc (EXIF) trong file**, luôn kèm nhãn đỏ **ẢNH TẢI LÊN**. Thiếu dữ liệu gốc sẽ ghi "Không có dữ liệu gốc" – app không bao giờ dùng giờ/vị trí hiện tại cho ảnh nhập.
+- Ảnh đã gửi qua Zalo/Facebook thường bị xóa EXIF; hãy dùng ảnh gốc trong thư viện máy (JPEG).
+- Đổi mật khẩu: trong màn hình Admin → Đổi mật khẩu → Tạo mã → dán mã vào `ADMIN_PASS_SHA256` trong `index.html`.
+- Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), đặt `ADMIN_PASSWORD` trong Cài đặt dự án → Thuộc tính tập lệnh; khi đó mật khẩu được kiểm tra trên máy chủ.
 
 ## Lưu ý
 - Ảnh chỉ lưu trên trình duyệt của máy; xóa dữ liệu trình duyệt hoặc đổi máy có thể mất ảnh.
