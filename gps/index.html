@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.7.0">
+<meta name="app-version" content="2.7.1">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -113,6 +113,10 @@ video.mirror{transform:scaleX(-1)}
 .gps-card .k{color:var(--sheet-muted);font-size:12px;font-weight:700}
 .gps-warn{background:#fff7e6;border-color:#f5d38a}
 .gps-bad{background:#fff1f1;border-color:#f3b5b5}
+.pw{position:relative}.pw input{padding-right:52px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;display:grid;place-items:center;color:#667085;border-radius:9px}
+.eye svg{width:22px;height:22px}.eye.on{color:var(--navy)}.eye.on svg{opacity:1}
+.eye:not(.on) svg path{stroke-dasharray:none}
 .gps-card ol{margin:6px 0 0;padding-left:18px}
 
 /* ---------- Bottom sheet ---------- */
@@ -197,7 +201,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.1</span>
   </header>
 
   <section class="stage" id="stage">
@@ -306,7 +310,7 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.7.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.7.1</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -318,7 +322,8 @@ video.mirror{transform:scaleX(-1)}
   <div class="sheet-body">
     <div id="adminLogin">
       <div class="group" style="padding:4px 14px"><div class="field"><label for="adminPass">Mật khẩu Admin</label>
-        <input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"></div></div>
+        <div class="pw"><input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+        <button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('adminPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div></div>
       <button class="sbtn s-primary" style="width:100%" onclick="adminLogin()">Đăng nhập</button>
     </div>
     <div id="adminPanel" hidden>
@@ -330,7 +335,7 @@ video.mirror{transform:scaleX(-1)}
         <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN”. Không dùng giờ/vị trí hiện tại.</li>
         <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
       <details class="gps-card"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
-        <div class="field" style="border:0"><label for="newPass">Mật khẩu mới</label><input id="newPass" type="text"></div>
+        <div class="field" style="border:0"><label for="newPass">Mật khẩu mới</label><div class="pw"><input id="newPass" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('newPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
         <button class="sbtn s-soft" style="width:100%" onclick="makePassHash()">Tạo mã mật khẩu</button>
         <p class="note" id="newHash" style="word-break:break-all"></p></details>
       <button class="sbtn s-danger" style="width:100%;margin-top:6px" onclick="adminLogout()">Thoát quyền Admin</button>
@@ -1018,6 +1023,11 @@ const ADMIN_PASS_SHA256 = 'aecdf3251ad42ec9799c5735c81c4d2b32fa7384208314c6c6054
 let adminUntil = 0;
 const isAdmin = () => Date.now() < adminUntil;
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+// Hiện / ẩn mật khẩu
+function togglePw(id, btn){ const i=$(id), show=i.type==='password'; i.type=show?'text':'password'; btn.classList.toggle('on',show);
+  btn.setAttribute('aria-label', show?'Ẩn mật khẩu':'Hiện mật khẩu');
+  btn.innerHTML = show ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a19.6 19.6 0 0 1 5.1-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>'
+                   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'; i.focus(); }
 function openAdmin(){ openSheet('adminSheet'); }
 function renderAdmin(){ $('adminLogin').hidden=isAdmin(); $('adminPanel').hidden=!isAdmin(); if(!isAdmin()) setTimeout(()=>$('adminPass').focus(),300); }
 async function adminLogin(){
@@ -1028,7 +1038,7 @@ async function adminLogin(){
     else if (API_URL) ok = (await apiPost({action:'admin', password:pw})).valid;
     else ok = (await sha256(pw)) === ADMIN_PASS_SHA256;
   }catch(e){ return say('Không kiểm tra được mật khẩu: '+e.message); }
-  $('adminPass').value='';
+  $('adminPass').value=''; $('adminPass').type='password';
   if (!ok) return say('Sai mật khẩu Admin.');
   adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin (15 phút).');
 }
@@ -1099,7 +1109,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 let newVersion = null;
 async function checkVersion(manual){
   try{
