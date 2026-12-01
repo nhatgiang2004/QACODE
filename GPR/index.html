@@ -47,10 +47,16 @@ video.mirror{transform:scaleX(-1)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px #f3a32333}
 .dot.ok{background:var(--green);box-shadow:0 0 0 3px #18a05833}
 .dot.bad{background:var(--red);box-shadow:0 0 0 3px #e5484d33}
-.stamp{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;padding:9px 11px;border-radius:14px;
-  background:linear-gradient(180deg,#0000,#000a);font-size:11.5px;line-height:1.45;pointer-events:none}
-.stamp b{color:var(--gold);font-size:12.5px;display:block}
-.stamp div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+.stamp{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 14px 12px;pointer-events:none;
+  background:linear-gradient(180deg,#0000,#0000004d);text-shadow:0 1px 3px #000c;color:#fff}
+.st-logo{display:inline-grid;place-items:center;background:#fff;border-radius:3px;height:44px;min-width:44px;max-width:150px;padding:4px 8px;margin-bottom:6px;
+  color:var(--navy);font-weight:800;font-size:12px;text-shadow:none}
+.st-logo img{max-height:36px;max-width:134px;object-fit:contain;display:block}
+.st-row{display:flex;align-items:stretch;gap:10px}
+.st-time{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;font-weight:300;font-size:46px;line-height:1;letter-spacing:-.5px}
+.st-bar{width:2px;background:var(--gold);margin:3px 0}
+.st-date{display:flex;flex-direction:column;justify-content:space-between;font-size:14px;padding:2px 0}
+.st-addr{font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.go{animation:flash .35s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
@@ -186,9 +192,10 @@ video.mirror{transform:scaleX(-1)}
       <div class="chip"><span id="clock">--:--</span></div>
     </div>
     <div class="stamp" id="stamp">
-      <b id="stTitle">BƯU ĐIỆN VIỆT NAM</b>
-      <div id="stTime"></div>
-      <div id="stAddr">Đang lấy vị trí…</div>
+      <div class="st-logo" id="stLogo">BƯU ĐIỆN</div>
+      <div class="st-row"><div class="st-time" id="stTime">--:--</div><i class="st-bar"></i>
+        <div class="st-date"><span id="stDate"></span><span id="stWd"></span></div></div>
+      <div class="st-addr" id="stAddr">Đang lấy vị trí…</div>
     </div>
     <div class="flash" id="flash"></div>
 
@@ -282,6 +289,10 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch">Hiển thị độ chính xác GPS<input id="showAccuracy" type="checkbox"></label>
       <label class="switch">Hiển thị người chụp<input id="showPhotographer" type="checkbox"></label>
     </div>
+    <div class="group-title">Cách chụp</div>
+    <div class="group">
+      <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
+    </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
@@ -311,7 +322,7 @@ function del(s,k){return new Promise((ok,no)=>{const t=db.transaction(s,'readwri
 /* ===================== Trạng thái chung ===================== */
 const $ = id => document.getElementById(id);
 const video = $('video');
-let cfg = {logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true};
+let cfg = {logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:false,showAccuracy:false,showPhotographer:true,nativeMode:false};
 
 /* ===================== KẾT NỐI MÁY CHỦ (Apps Script) =====================
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
@@ -367,6 +378,7 @@ const CAM_MSG = {
   NotReadableError:['Camera đang được ứng dụng khác sử dụng', 'Đóng Zalo, cuộc gọi video hoặc ứng dụng Camera đang mở, rồi bấm thử lại.', true],
   OverconstrainedError:['Camera không hỗ trợ cấu hình yêu cầu', 'Bấm thử lại; ứng dụng sẽ dùng cấu hình camera mặc định.', true],
   SecurityError:  ['Trình duyệt chặn camera vì lý do bảo mật', 'Mở trực tiếp đường dẫn ứng dụng trong Chrome/Safari (không mở trong khung nhúng hoặc ứng dụng chat).', true],
+  native:         ['Chế độ Camera của máy', 'Bấm nút chụp tròn bên dưới để mở ứng dụng Camera của điện thoại. Ảnh gốc sẽ được tự động đóng dấu logo, giờ và địa chỉ.', false],
   NeedTap:        ['Chạm để bật camera', 'Trình duyệt yêu cầu bạn chạm một lần để bắt đầu hiển thị camera.', true],
   other:          ['Không mở được camera', '', true]
 };
@@ -384,7 +396,7 @@ function showOverlay(mode, errName, detail){
   $('ovText').textContent = m[1] || ('Lỗi: '+(detail||errName));
   $('ovRetry').hidden = !m[2];
   $('ovRetry').textContent = errName==='NeedTap' ? 'Bật camera' : (errName==='NotAllowedError' ? 'Cho phép & mở camera' : 'Thử lại');
-  $('ovGuide').open = false;
+  $('ovGuide').open = false; if (errName==='native') $('ovGuide').hidden = true;
 }
 
 function stopTracks(){
@@ -400,6 +412,7 @@ async function startCamera(fromUser){
   const f = cam.facing;
   // Thử lần lượt từ cấu hình tốt nhất tới đơn giản nhất để tránh lỗi trên máy yếu/cũ
   const tries = [
+    {audio:false, video:{facingMode:{ideal:f}, width:{ideal:2560}, height:{ideal:1920}, aspectRatio:{ideal:4/3}}},
     {audio:false, video:{facingMode:{ideal:f}, width:{ideal:1920}, height:{ideal:1080}}},
     {audio:false, video:{facingMode:{ideal:f}}},
     {audio:false, video:true}
@@ -443,6 +456,7 @@ document.addEventListener('visibilitychange', ()=>{
 
 // Lần đầu: nếu quyền đã bị chặn thì không gọi camera (tránh lỗi im lặng), hiển thị hướng dẫn ngay
 async function autoStartCamera(){
+  if (cfg.nativeMode){ cam.wanted=false; showOverlay('error','native'); return; }
   const block = cameraBlocker();
   if (block){ showOverlay('error', block); return; }
   try{
@@ -462,44 +476,99 @@ $('nativeInput').addEventListener('change', async e=>{
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try{
     const img = await loadImage(f);
-    const max = 2560, r = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
-    await processAndSave(img, Math.round(img.naturalWidth*r), Math.round(img.naturalHeight*r));
+    const max = 4032, r = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+    await processAndSave(img, Math.round(img.naturalWidth*r), Math.round(img.naturalHeight*r), new Date(f.lastModified||Date.now()));
   }catch(err){ say('Không đọc được ảnh: '+(err.message||err)); }
 });
 function loadImage(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i);};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Ảnh không hợp lệ'));};i.src=u;});}
 
-/* ===================== GPS ===================== */
+/* ===================== GPS =====================
+   Định vị ngay khi mở app và theo dõi liên tục (watchPosition):
+   - Hiện ngay vị trí gần nhất đã lưu (< 10 phút) để không phải chờ.
+   - Lấy nhanh vị trí mạng/Wi-Fi (độ chính xác thấp) trong 1–3 giây.
+   - Song song bật GPS độ chính xác cao, tự cập nhật khi có kết quả tốt hơn.
+   - Địa chỉ tra nền, chỉ tra lại khi di chuyển > 40 m. */
+const GPS_KEY='VNPOST_LAST_GPS', GPS_CACHE_MS=10*60*1000;
+let watchId=null, geoBusy=null, lastGeo=null, gpsWaiters=[];
 function setGpsChip(text, state){ $('gpsChipText').textContent=text; $('gpsDot').className='dot'+(state?' '+state:''); }
-function getGPS(manual){
-  if (gpsPromise) return gpsPromise;
-  if (!navigator.geolocation){ setGpsChip('Không hỗ trợ GPS','bad'); return Promise.resolve(false); }
-  setGpsChip('Đang định vị…','');
-  if (manual) say('Đang cập nhật vị trí…',1500);
-  gpsPromise = new Promise(resolve=>{
-    navigator.geolocation.getCurrentPosition(p=>{
-      gps = {lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,address:'',time:Date.now()};
-      setGpsChip(gps.lat.toFixed(5)+', '+gps.lng.toFixed(5)+' • ±'+Math.round(gps.accuracy)+'m','ok'); updateStamp();
-      const cur = gps;
-      Promise.race([reverseGeocode(cur.lat,cur.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))])
-        .then(a=>{ cur.address=a||''; if (cur.address) setGpsChip(cur.address,'ok'); })
-        .catch(()=>{})
-        .finally(()=>{ updateStamp(); resolve(true); });
-    }, e=>{
-      const msg = e.code===1 ? 'Chưa cấp quyền vị trí' : e.code===3 ? 'Định vị quá lâu – chạm để thử lại' : 'Không lấy được GPS';
-      if (!gps) setGpsChip(msg,'bad'); else setGpsChip('Dùng vị trí trước • chạm để cập nhật','');
-      if (manual && e.code===1) say('Hãy cho phép quyền Vị trí cho trang này trong cài đặt trình duyệt.',4500);
-      updateStamp(); resolve(!!gps);
-    }, {enableHighAccuracy:true, timeout:20000, maximumAge:30000});
-  }).finally(()=>{ gpsPromise=null; });
-  return gpsPromise;
+function distM(a,b){ const R=6371000,toR=Math.PI/180,dLa=(b.lat-a.lat)*toR,dLo=(b.lng-a.lng)*toR;
+  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
+function refreshGpsChip(){
+  if (!gps) return;
+  const age = Math.round((Date.now()-gps.time)/60000);
+  const label = gps.address || (gps.lat.toFixed(5)+', '+gps.lng.toFixed(5));
+  setGpsChip((gps.cached ? 'Vị trí '+(age||1)+' phút trước • ' : '')+label+' • ±'+Math.round(gps.accuracy)+'m', gps.cached||gps.accuracy>100 ? '' : 'ok');
 }
+function saveGpsCache(){ try{ localStorage.setItem(GPS_KEY, JSON.stringify({lat:gps.lat,lng:gps.lng,accuracy:gps.accuracy,time:gps.time,address:gps.address})); }catch(e){} }
+function acceptPos(p){
+  const np={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,time:Date.now(),address:'',cached:false};
+  // Giữ vị trí cũ nếu vị trí mới kém chính xác hơn nhiều và vị trí cũ còn mới (< 30 giây)
+  if (gps && !gps.cached && np.accuracy > gps.accuracy*1.5 && np.time-gps.time < 30000) return;
+  if (lastGeo && distM(lastGeo,np) < 40) np.address = lastGeo.address;
+  else if (gps && gps.address && distM(gps,np) < 40) np.address = gps.address;
+  gps = np; saveGpsCache(); refreshGpsChip(); updateStamp();
+  gpsWaiters.splice(0).forEach(f=>f(true));
+  if (!gps.address) geocodeNow();
+}
+function geocodeNow(){
+  if (geoBusy) return geoBusy;
+  const cur = gps; if (!cur) return Promise.resolve();
+  geoBusy = Promise.race([reverseGeocode(cur.lat,cur.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))])
+    .then(a=>{ if (!a) return; lastGeo={lat:cur.lat,lng:cur.lng,address:a}; cur.address=a;
+      if (gps && gps!==cur && !gps.address && distM(gps,cur)<40) gps.address=a; saveGpsCache(); })
+    .catch(()=>{})
+    .finally(()=>{ geoBusy=null; refreshGpsChip(); updateStamp(); if (gps && !gps.address && gps!==cur) geocodeNow(); });
+  return geoBusy;
+}
+function gpsError(e){
+  if (gps) return;
+  const msg = e.code===1 ? 'Chưa cấp quyền vị trí – chạm để thử lại' : e.code===3 ? 'Đang tìm tín hiệu GPS…' : 'Không lấy được GPS – chạm để thử lại';
+  setGpsChip(msg, e.code===3 ? '' : 'bad');
+}
+function startGPS(){
+  if (!navigator.geolocation){ setGpsChip('Thiết bị không hỗ trợ định vị','bad'); return; }
+  if (!gps){
+    try{ const c=JSON.parse(localStorage.getItem(GPS_KEY)||'null');
+      if (c && Date.now()-c.time < GPS_CACHE_MS){ gps={...c,cached:true}; lastGeo=c.address?{lat:c.lat,lng:c.lng,address:c.address}:null; refreshGpsChip(); updateStamp(); }
+      else setGpsChip('Đang định vị…','');
+    }catch(e){ setGpsChip('Đang định vị…',''); }
+  }
+  // Nhanh: vị trí mạng/Wi-Fi hoặc vị trí hệ điều hành đã có sẵn
+  navigator.geolocation.getCurrentPosition(acceptPos, ()=>{}, {enableHighAccuracy:false, maximumAge:5*60*1000, timeout:6000});
+  // Chính xác: GPS theo dõi liên tục
+  if (watchId===null) watchId = navigator.geolocation.watchPosition(acceptPos, gpsError, {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
+}
+function stopGPS(){ if (watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
+// Bấm vào ô vị trí / nút định vị: làm mới ngay
+function getGPS(manual){
+  if (manual){ say('Đang cập nhật vị trí…',1500); stopGPS(); if (gps) gps.cached = true; startGPS();
+    navigator.geolocation && navigator.geolocation.getCurrentPosition(acceptPos, e=>{ if (e.code===1) say('Hãy cho phép quyền Vị trí cho trang này trong cài đặt trình duyệt.',4500); }, {enableHighAccuracy:true, maximumAge:0, timeout:20000}); }
+  else startGPS();
+  return Promise.resolve(!!gps);
+}
+// Chờ có vị trí tối đa ms mili giây
+function waitForGps(ms){ if (gps) return Promise.resolve(true); return new Promise(r=>{ gpsWaiters.push(r); setTimeout(()=>r(!!gps), ms); }); }
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) stopGPS(); else startGPS(); });
 
 /* ===================== Xem trước dấu ảnh ===================== */
-function updateStamp(){
-  $('stTitle').textContent = cfg.title || 'BƯU ĐIỆN VIỆT NAM';
-  $('stAddr').textContent = gps ? (gps.address || ('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6))) : 'Chưa có vị trí GPS';
+const WD={Sun:'Chủ Nhật',Mon:'Thứ Hai',Tue:'Thứ Ba',Wed:'Thứ Tư',Thu:'Thứ Năm',Fri:'Thứ Sáu',Sat:'Thứ Bảy'};
+function vnParts(d){
+  const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hour12:false,day:'2-digit',month:'2-digit',year:'numeric',weekday:'short'}).formatToParts(d||new Date());
+  const g=t=>(f.find(x=>x.type===t)||{}).value||''; let hh=g('hour'); if (hh==='24') hh='00';
+  return {hm:hh+':'+g('minute'), dmy:g('day')+'/'+g('month')+'/'+g('year'), wd:WD[g('weekday')]||''};
 }
-function tick(){ const t=nowText(); $('stTime').textContent=t; $('clock').textContent=t.split(' ')[0].slice(0,5); }
+function addressText(){
+  if (!gps) return 'Chưa xác định được vị trí';
+  return gps.address || ('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6));
+}
+let stLogoUrl=null;
+function updateStamp(){
+  const box=$('stLogo'); box.innerHTML=''; if (stLogoUrl){ URL.revokeObjectURL(stLogoUrl); stLogoUrl=null; }
+  if (cfg.logo){ stLogoUrl=URL.createObjectURL(cfg.logo); const i=document.createElement('img'); i.src=stLogoUrl; box.append(i); }
+  else box.textContent = cfg.title || 'BƯU ĐIỆN VIỆT NAM';
+  $('stAddr').textContent = cfg.showAddress===false && gps ? ('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)) : addressText();
+}
+function tick(){ const t=vnParts(); $('stTime').textContent=t.hm; $('stDate').textContent=t.dmy; $('stWd').textContent=t.wd; $('clock').textContent=t.hm; }
 setInterval(tick, 1000); tick();
 
 /* ===================== Đóng dấu & lưu ảnh ===================== */
@@ -516,70 +585,113 @@ function wrapLines(ctx, text, maxW, maxLines){
   return out;
 }
 
-async function drawWatermark(ctx, w, h, dateText){
-  const s = Math.min(w,h)/1000, pad = 24*s, FONT = 'Roboto, "Segoe UI", Arial, sans-serif';
-  let logo = null;
-  if (cfg.logo){ try { logo = await loadImage(cfg.logo); } catch(e){} }
-  const logoW = logo ? 150*s : 0, gap = logo ? 22*s : 0;
-  const textX = pad*2 + logoW + gap, maxW = w - textX - pad*2;
+// Dấu ảnh theo mẫu: [logo trên nền trắng] / GIỜ:PHÚT | ngày + thứ / địa chỉ
+async function drawWatermark(ctx, w, h, when){
+  const s = Math.min(w,h)/1000, m = 34*s;
+  const FONT = 'Roboto, "Segoe UI", Arial, sans-serif';
+  const COND = '"Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif';
+  const t = vnParts(when), maxW = w - m*2;
+  let logo = null; if (cfg.logo){ try { logo = await loadImage(cfg.logo); } catch(e){} }
 
-  // Chuẩn bị các dòng chữ
-  const lines = [];
-  ctx.font = `bold ${38*s}px ${FONT}`; lines.push({t:cfg.title||'BƯU ĐIỆN VIỆT NAM', f:ctx.font, c:'#f3a323', lh:50*s});
-  ctx.font = `${30*s}px ${FONT}`;
-  lines.push({t:'Thời gian: '+dateText, f:ctx.font, c:'#fff', lh:41*s});
-  if (gps){
-    if (cfg.showAddress && gps.address) wrapLines(ctx, gps.address, maxW, 2).forEach(t=>lines.push({t, f:ctx.font, c:'#fff', lh:41*s}));
-    const g=[]; if (cfg.showGps) g.push('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)); if (cfg.showAccuracy) g.push('±'+Math.round(gps.accuracy)+' m');
-    if (g.length) lines.push({t:g.join('  •  '), f:ctx.font, c:'#dfe6ee', lh:41*s});
-  } else lines.push({t:'Chưa xác định được vị trí GPS', f:ctx.font, c:'#ffb4b4', lh:41*s});
-  if (cfg.showPhotographer && cfg.photographer){ ctx.font = `${30*s}px ${FONT}`; lines.push({t:'Người chụp: '+cfg.photographer, f:ctx.font, c:'#fff', lh:41*s}); }
-  if (cfg.note){ ctx.font = `bold ${29*s}px ${FONT}`; wrapLines(ctx, cfg.note, maxW, 2).forEach(t=>lines.push({t, f:ctx.font, c:'#fff', lh:40*s})); }
+  // Khối logo (nền trắng)
+  const boxH = 120*s, boxPad = 12*s; let boxW;
+  if (logo){ const r=(boxH-boxPad*2)/logo.naturalHeight; boxW=Math.min(logo.naturalWidth*r, 360*s)+boxPad*2; }
+  else { ctx.font=`bold ${40*s}px ${FONT}`; boxW=Math.min(ctx.measureText(cfg.title||'BƯU ĐIỆN VIỆT NAM').width+boxPad*3, maxW); }
 
-  const textH = lines.reduce((a,l)=>a+l.lh,0);
-  const boxH = Math.max(textH, logo ? 150*s : 0) + pad*1.4;
-  const y0 = h - boxH - pad;
-  // Nền mờ
-  ctx.fillStyle='rgba(0,0,0,.58)';
-  roundRect(ctx, pad, y0, w-pad*2, boxH, 16*s); ctx.fill();
-  ctx.fillStyle='#f3a323'; ctx.fillRect(pad, y0+14*s, 6*s, boxH-28*s);
-  if (logo){
-    const r = Math.min(logoW/logo.naturalWidth, 150*s/logo.naturalHeight), lw=logo.naturalWidth*r, lh=logo.naturalHeight*r;
-    ctx.drawImage(logo, pad*2 + (logoW-lw)/2, y0 + (boxH-lh)/2, lw, lh);
-  }
-  let y = y0 + (boxH-textH)/2; ctx.textBaseline='top';
-  ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=4*s;
-  for (const l of lines){ ctx.font=l.f; ctx.fillStyle=l.c; ctx.fillText(l.t, textX, y + (l.lh-parseFloat(l.f.match(/([\d.]+)px/)[1]))/2); y+=l.lh; }
-  ctx.shadowBlur=0;
+  // Các dòng dưới cùng
+  const lines=[];
+  ctx.font=`${44*s}px ${FONT}`;
+  const addr = (cfg.showAddress!==false) ? addressText() : (gps ? '' : 'Chưa xác định được vị trí');
+  if (addr) wrapLines(ctx, addr, maxW, 2).forEach(x=>lines.push({t:x,f:ctx.font,lh:56*s}));
+  ctx.font=`${32*s}px ${FONT}`;
+  const g=[]; if (gps && cfg.showGps) g.push('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)); if (gps && cfg.showAccuracy) g.push('±'+Math.round(gps.accuracy)+' m');
+  if (g.length) lines.push({t:g.join('  •  '),f:ctx.font,lh:44*s});
+  if (cfg.showPhotographer && cfg.photographer) lines.push({t:'Người chụp: '+cfg.photographer,f:ctx.font,lh:44*s});
+  if (cfg.note) wrapLines(ctx, cfg.note, maxW, 2).forEach(x=>lines.push({t:x,f:ctx.font,lh:44*s}));
+
+  const rowH = 132*s, gap1 = 22*s, gap2 = 14*s;
+  const linesH = lines.reduce((a,l)=>a+l.lh,0);
+  const totalH = boxH + gap1 + rowH + gap2 + linesH;
+  const y0 = h - m - totalH;
+
+  // Làm tối nhẹ phía dưới để chữ trắng dễ đọc (không dùng khung nền)
+  const gr = ctx.createLinearGradient(0, y0-80*s, 0, h);
+  gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.38)');
+  ctx.fillStyle=gr; ctx.fillRect(0, y0-80*s, w, h-y0+80*s);
+
+  // Logo
+  ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=6*s;
+  ctx.fillStyle='#fff'; ctx.fillRect(m, y0, boxW, boxH); ctx.shadowBlur=0;
+  ctx.textBaseline='alphabetic';
+  if (logo){ const r=(boxH-boxPad*2)/logo.naturalHeight, lw=Math.min(logo.naturalWidth*r, boxW-boxPad*2), lh=lw/logo.naturalWidth*logo.naturalHeight;
+    ctx.drawImage(logo, m+(boxW-lw)/2, y0+(boxH-lh)/2, lw, lh); }
+  else { ctx.font=`bold ${40*s}px ${FONT}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle';
+    ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM', m+boxPad*1.5, y0+boxH/2, boxW-boxPad*3); ctx.textBaseline='alphabetic'; }
+
+  // Giờ lớn | ngày + thứ
+  ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=8*s; ctx.shadowOffsetY=2*s;
+  const rowTop = y0 + boxH + gap1;
+  ctx.fillStyle='#fff'; ctx.font=`300 ${158*s}px ${COND}`;
+  ctx.fillText(t.hm, m-4*s, rowTop+rowH-4*s);
+  const barX = m + ctx.measureText(t.hm).width + 22*s;
+  ctx.shadowBlur=3*s; ctx.fillStyle='#f3a323'; ctx.fillRect(barX, rowTop+10*s, 5*s, rowH-12*s);
+  ctx.shadowBlur=8*s; ctx.fillStyle='#fff'; ctx.font=`${48*s}px ${FONT}`;
+  ctx.fillText(t.dmy, barX+26*s, rowTop+52*s);
+  ctx.fillText(t.wd,  barX+26*s, rowTop+rowH-8*s);
+
+  // Địa chỉ + thông tin thêm
+  let y = rowTop + rowH + gap2;
+  for (const l of lines){ ctx.font=l.f; ctx.fillText(l.t, m, y + l.lh*0.8); y += l.lh; }
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
 let busy=false;
+// Chụp ảnh tĩnh bằng ImageCapture.takePhoto() (chức năng chụp ảnh của camera, độ phân giải ảnh gốc)
+// Máy không hỗ trợ (iPhone) thì lấy khung hình độ phân giải cao nhất của camera.
+async function grabStill(){
+  const track = cam.stream && cam.stream.getVideoTracks()[0];
+  if (track && 'ImageCapture' in window){
+    try{
+      const ic = new ImageCapture(track);
+      const blob = await Promise.race([ic.takePhoto(), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000))]);
+      const img = await loadImage(blob);
+      return {src:img, w:img.naturalWidth, h:img.naturalHeight};
+    }catch(e){ /* dùng khung hình */ }
+  }
+  const c = document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight;
+  c.getContext('2d').drawImage(video,0,0,c.width,c.height);
+  return {src:c, w:c.width, h:c.height};
+}
 async function capture(){
   if (busy) return;
-  if (!camLive()){ nativeCapture(); return; }   // Camera trực tiếp không chạy → dùng Camera của máy
+  if (!camLive()){ nativeCapture(); return; }   // Chế độ Camera của máy, hoặc camera trong app không chạy
   busy=true; $('shutter').classList.add('busy');
+  const when = new Date();
   try{
     $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
     if (navigator.vibrate) navigator.vibrate(30);
-    // Giữ khung hình ngay lúc bấm, rồi mới chờ GPS
-    const c = document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight;
-    c.getContext('2d').drawImage(video,0,0,c.width,c.height);
-    await processAndSave(c, c.width, c.height);
-  } finally { busy=false; $('shutter').classList.remove('busy'); }
+    const st = await grabStill();
+    const max = 4032, r = Math.min(1, max/Math.max(st.w,st.h));
+    await processAndSave(st.src, Math.round(st.w*r), Math.round(st.h*r), when);
+  }catch(e){ say('Chụp lỗi: '+(e.message||e)); }
+  finally { busy=false; $('shutter').classList.remove('busy'); }
 }
 
-async function processAndSave(source, w, h){
-  if (!gps || Date.now()-gps.time > 120000) await Promise.race([getGPS(false), new Promise(r=>setTimeout(r,8000))]);
+async function processAndSave(source, w, h, when){
+  when = when || new Date();
+  // Không chặn lâu: chờ tối đa 4 giây cho vị trí, 3 giây cho địa chỉ
+  if (!gps){ startGPS(); await waitForGps(4000); }
+  if (gps && !gps.address && cfg.showAddress!==false){ await Promise.race([geocodeNow(), new Promise(r=>setTimeout(r,3000))]); }
   const c = document.createElement('canvas'); c.width=w; c.height=h;
   const x = c.getContext('2d'); x.drawImage(source,0,0,w,h);
-  await drawWatermark(x, w, h, nowText());
+  await drawWatermark(x, w, h, when);
   const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
   if (!blob){ say('Không tạo được ảnh.'); return; }
-  await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),
+  await put(PH,{id:makeId(),blob,createdAt:when.toISOString(),
     lat:gps?gps.lat:null,lng:gps?gps.lng:null,accuracy:gps?gps.accuracy:null,address:gps?gps.address:'',sessionId});
   await loadPhotos();
-  say(gps ? 'Đã chụp và lưu ảnh trên máy.' : 'Đã lưu ảnh (chưa có GPS).');
+  say(gps ? 'Đã chụp và lưu ảnh trên máy.' : 'Đã lưu ảnh (chưa có vị trí).');
 }
 
 /* ===================== Thư viện ảnh ===================== */
@@ -672,7 +784,7 @@ let draftLogo, draftLogoUrl='';
 function fillSettings(){
   draftLogo = cfg.logo;
   $('watermarkTitle').value=cfg.title; $('watermarkNote').value=cfg.note; $('photographer').value=cfg.photographer||'';
-  $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false;
+  $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false; $('nativeMode').checked=!!cfg.nativeMode;
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
   previewLogo();
 }
@@ -712,6 +824,8 @@ async function loadLogoUrl(){
 async function saveSettings(){
   cfg.logo=draftLogo||null; cfg.logoUrl=draftLogo?draftLogoUrl:''; cfg.photographer=$('photographer').value.trim();
   cfg.showPhotographer=$('showPhotographer').checked;
+  const modeChanged = !!cfg.nativeMode !== $('nativeMode').checked; cfg.nativeMode=$('nativeMode').checked;
+  if (modeChanged){ if (cfg.nativeMode){ cam.wanted=false; stopTracks(); showOverlay('error','native'); } else startCamera(true); }
   cfg.title=$('watermarkTitle').value.trim()||'BƯU ĐIỆN VIỆT NAM'; cfg.note=$('watermarkNote').value.trim();
   cfg.showAddress=$('showAddress').checked; cfg.showGps=$('showGps').checked; cfg.showAccuracy=$('showAccuracy').checked;
   await put(CF,{key:'watermark',value:cfg}); applyBrand(); closeSheets(); say('Đã lưu cấu hình trên máy.');
@@ -733,8 +847,8 @@ async function init(){
     // Lần đầu dùng trên máy này: mời người dùng nhập tên/logo của riêng họ
     if (!saved) setTimeout(()=>{ openSheet('settings'); say('Chào mừng! Hãy nhập tên hiển thị và logo của bạn.',4500); }, 600);
   }catch(e){ say('Không mở được bộ nhớ ảnh: '+e.message, 5000); }
+  startGPS();
   autoStartCamera();
-  getGPS(false);
 }
 init();
 </script>

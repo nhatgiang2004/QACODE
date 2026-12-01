@@ -36,6 +36,12 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Nếu camera trực tiếp không chạy, nút chụp sẽ mở ứng dụng Camera của máy; ảnh vẫn được đóng dấu.
 - Quyền camera được lưu theo tên miền `<tên-tài-khoản>.github.io`. Lỡ bấm "Chặn" thì vào cài đặt trang web của trình duyệt để bật lại.
 
+## 5. Dấu ảnh, GPS, cách chụp
+- Dấu ảnh theo mẫu: logo trên nền trắng, giờ lớn, vạch vàng, ngày + thứ, địa chỉ. Có thể bật thêm tọa độ GPS, độ chính xác, người chụp trong Cấu hình.
+- GPS bắt đầu ngay khi mở app: hiện vị trí gần nhất (trong 10 phút), lấy nhanh vị trí mạng rồi tự cập nhật GPS chính xác; khi chụp chờ tối đa 4 giây.
+- Chụp bằng chức năng chụp ảnh của camera (ImageCapture, ảnh gốc) trên Android Chrome; iPhone dùng khung hình độ phân giải cao nhất.
+- Muốn dùng hẳn ứng dụng Camera của máy: Cấu hình → Cách chụp → bật "Chụp bằng ứng dụng Camera của máy".
+
 ## Lưu ý
 - Ảnh chỉ lưu trên trình duyệt của máy; xóa dữ liệu trình duyệt hoặc đổi máy có thể mất ảnh.
 - Giờ và GPS do thiết bị cung cấp, có thể bị giả lập; dấu ảnh không phải chứng cứ chống giả mạo tuyệt đối.
