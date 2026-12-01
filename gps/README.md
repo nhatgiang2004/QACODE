@@ -7,7 +7,7 @@ Giao diện chạy trên **GitHub Pages**. Google Apps Script (tệp `apps-scrip
 ## 1. Đưa lên GitHub Pages (không cần cài gì)
 1. Đăng nhập https://github.com → bấm **+** (góc phải trên) → **New repository**.
 2. Đặt tên, ví dụ `vnpost-camera`, chọn **Public** (GitHub Pages miễn phí yêu cầu Public) → **Create repository**.
-3. Bấm **uploading an existing file** → kéo thả **toàn bộ nội dung** thư mục này (`index.html`, `version.json`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `.nojekyll`, `README.md`, thư mục `apps-script`) → **Commit changes**.
+3. Bấm **uploading an existing file** → kéo thả **toàn bộ nội dung** thư mục này (`index.html`, `version.json`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `.nojekyll`, `README.md`, thư mục `apps-script` và thư mục `fonts`) → **Commit changes**.
    - Tệp `.nojekyll` bị ẩn trên một số máy; nếu không thấy thì bỏ qua cũng được.
 4. Vào **Settings → Pages** → mục *Build and deployment*: Source = **Deploy from a branch**, Branch = **main**, thư mục **/(root)** → **Save**.
 5. Đợi 1–2 phút, link app có dạng: `https://<tên-tài-khoản>.github.io/vnpost-camera/`
@@ -48,8 +48,8 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.5.0), trong Cài đặt và trong bảng Vị trí.
-- Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.5.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.6.0), trong Cài đặt và trong bảng Vị trí.
+- Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.6.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
 ## Lưu ý

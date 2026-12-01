@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.5.0">
+<meta name="app-version" content="2.6.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,6 +14,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
+/* Phông chữ dấu ảnh (Roboto / Roboto Condensed, giấy phép OFL/Apache) – kèm sẵn để ảnh giống nhau trên mọi máy */
+@font-face{font-family:'StampTime';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/RobotoCondensed-400-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:'StampTime';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/RobotoCondensed-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'StampTime';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/RobotoCondensed-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Roboto-400-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Roboto-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Roboto-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Roboto-500-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Roboto-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'StampSans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Roboto-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --navy:#0b4a87;--navy2:#07365f;--gold:#f3a323;--gold2:#ffc94d;--green:#18a058;--red:#e5484d;
   --bg:#0b1220;--panel:#121a2b;--line:#ffffff1a;--ink:#e9eef6;--muted:#93a1b5;
@@ -129,6 +139,7 @@ video.mirror{transform:scaleX(-1)}
 .tile.sel .tick{background:var(--navy);border-color:#fff}
 .tile .zoom{z-index:1;position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:9px;background:#000a;color:#fff;display:grid;place-items:center}
 .tile .zoom svg{width:16px;height:16px}
+.tile .shared{position:absolute;top:6px;right:6px;padding:3px 6px;border-radius:6px;background:#18a058;color:#fff;font-size:9.5px;font-weight:800}
 .tile time{pointer-events:none;position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:10px;color:#fff;background:linear-gradient(#0000,#0009)}
 .empty{text-align:center;color:var(--sheet-muted);padding:40px 10px;font-size:14px}
 .empty svg{width:44px;height:44px;opacity:.4;margin-bottom:8px}
@@ -186,13 +197,13 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.5.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.6.0</span>
   </header>
 
   <section class="stage" id="stage">
     <video id="video" autoplay playsinline muted webkit-playsinline></video>
     <div class="chips">
-      <div class="chip" id="gpsChip" onclick="openGpsSheet()"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
+      <div class="chip" id="gpsChip" onclick="inAppBrowser()&&(!gps||gps.cached)?openInChrome():openGpsSheet()"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
     </div>
     <canvas id="stampCanvas" class="stampc"></canvas>
     <div class="flash" id="flash"></div>
@@ -244,12 +255,12 @@ video.mirror{transform:scaleX(-1)}
     <button class="close" onclick="closeSheets()" aria-label="Đóng">×</button>
   </div>
   <div class="sheet-body"><div class="grid" id="grid"></div>
-    <p class="note">Ảnh chỉ lưu trong bộ nhớ trình duyệt trên máy này. Khi chia sẻ, chọn Zalo → nhóm nhận → xác nhận gửi.</p>
+    <p class="note">Ảnh chỉ lưu trên máy này. Quy trình: chọn ảnh → Chia sẻ Zalo → gửi vào nhóm → bấm Kết thúc phiên chụp để xóa ảnh khỏi máy.</p>
   </div>
   <div class="sheet-foot bar">
     <button class="sbtn s-zalo" id="shareBtn" onclick="shareSelected()">Chia sẻ Zalo</button>
     <button class="sbtn s-danger" id="delBtn" onclick="deleteSelected()">Xóa</button>
-    <button class="sbtn s-primary full" onclick="finishSession()">Kết thúc phiên chụp</button>
+    <button class="sbtn s-primary full" onclick="finishSession()">Kết thúc phiên chụp &amp; xóa ảnh</button>
   </div>
 </section>
 
@@ -290,7 +301,7 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.5.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.6.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -520,6 +531,7 @@ const GPS_REASON = {
   iframe:['Trang đang bị nhúng, không được phép định vị','Hãy mở trực tiếp link ứng dụng (GitHub Pages), không mở qua trang Apps Script hay khung nhúng.'],
   1:['Chưa được cấp quyền vị trí','Quyền vị trí của trang đang bị chặn, hoặc dịch vụ định vị của điện thoại đang tắt.'],
   2:['Điện thoại không xác định được vị trí','Dịch vụ định vị (GPS) đang tắt hoặc không có tín hiệu. Bật Vị trí/GPS, ra gần cửa sổ hoặc ngoài trời.'],
+  hang:['Trình duyệt không trả về vị trí','Thường gặp khi mở link trong Zalo/Facebook hoặc khi Chrome chưa được cấp quyền Vị trí trong cài đặt điện thoại. Mở bằng Chrome/Safari và kiểm tra quyền Vị trí của trình duyệt.'],
   3:['Định vị quá lâu','Chưa bắt được tín hiệu. Bật Wi-Fi (giúp định vị nhanh hơn), ra gần cửa sổ hoặc ngoài trời, rồi bấm “Định vị lại ngay”.']
 };
 function openGpsSheet(){ openSheet('gpsSheet'); }
@@ -546,6 +558,7 @@ function renderGpsSheet(){
     <div class="k" style="margin-top:8px">ANDROID – CHROME</div><ol><li>Kéo thanh thông báo xuống, bật <b>Vị trí</b>.</li><li>Chạm 🔒 / ⓘ cạnh thanh địa chỉ → <b>Quyền</b> → <b>Vị trí</b> → <b>Cho phép</b>.</li><li>Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí → <b>Cho phép</b>, bật <b>Vị trí chính xác</b>.</li></ol>
     <div class="k" style="margin-top:8px">IPHONE – SAFARI</div><ol><li>Cài đặt → Quyền riêng tư &amp; Bảo mật → <b>Dịch vụ định vị: Bật</b>.</li><li>Trong đó → <b>Trang web Safari</b> → <b>Khi dùng ứng dụng</b>, bật <b>Vị trí chính xác</b>.</li><li>Trên Safari: chạm <b>aA</b> → Cài đặt trang web → Vị trí → <b>Cho phép</b>.</li></ol>
     <div class="k" style="margin-top:8px">ĐANG MỞ TRONG ZALO</div><ol><li>Bấm ⋯ → <b>Mở bằng trình duyệt</b>.</li></ol></details>`;
+  if (inAppBrowser()) h = `<div class="gps-card gps-bad"><b>Bạn đang mở app trong Zalo/Facebook</b><br>Trình duyệt trong các app này thường không cho định vị. <button class="sbtn s-primary" style="width:100%;margin-top:8px" onclick="openInChrome()">Mở bằng Chrome / Safari</button></div>` + h;
   b.innerHTML=h;
 }
 setInterval(()=>{ if ($('gpsSheet').classList.contains('show')) renderGpsSheet(); }, 1000);
@@ -581,13 +594,23 @@ function geocodeNow(){
 function gpsError(e){
   if (e.code===1) gpsPerm='denied';
   gpsErr = e; if (gps && !gps.cached) return;
-  const msg = e.code===1 ? 'Chưa cấp quyền vị trí – chạm để xem' : e.code===3 ? 'Đang tìm tín hiệu GPS… – chạm để xem' : 'Không lấy được vị trí – chạm để xem';
+  const msg = e.code===1 ? 'Lỗi 1: vị trí bị chặn – chạm để xem cách bật' : e.code===3 ? 'Lỗi 3: chưa bắt được GPS – chạm để xem' : 'Lỗi 2: không xác định được vị trí – chạm để xem';
   setGpsChip(msg, e.code===3 ? '' : 'bad');
 }
+// Zalo/Facebook: trình duyệt trong app thường không trả về vị trí (treo im lặng)
+function openInChrome(){
+  const u=location.href;
+  if (/Android/i.test(navigator.userAgent)) location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+  else { try{ navigator.clipboard.writeText(u); }catch(e){} say('Đã sao chép link. Bấm ⋯ → “Mở bằng trình duyệt” hoặc dán link vào Safari.',6000); }
+}
+let gpsHangTimer=null;
 function startGPS(){
   const block=gpsBlocker();
   if (block){ setGpsChip(GPS_REASON[block][0]+' – chạm để xem','bad'); return; }
   if (!gpsStartedAt) gpsStartedAt=Date.now();
+  clearTimeout(gpsHangTimer);
+  gpsHangTimer=setTimeout(()=>{ if (!gps || gps.cached){ if (!gpsErr) gpsErr={code:'hang',message:'Trình duyệt không phản hồi yêu cầu định vị sau 15 giây'};
+    setGpsChip((inAppBrowser()?'Zalo/Facebook không cho định vị – chạm để mở Chrome':'Không nhận được vị trí (lỗi '+gpsErr.code+') – chạm để xem'),'bad'); } }, 15000);
   try{ navigator.permissions && navigator.permissions.query({name:'geolocation'}).then(st=>{ gpsPerm=st.state; st.onchange=()=>{ gpsPerm=st.state; if (st.state==='granted'){ stopGPS(); startGPS(); } }; }).catch(()=>{}); }catch(e){}
   if (!gps){
     try{ const c=JSON.parse(localStorage.getItem(GPS_KEY)||'null');
@@ -666,63 +689,74 @@ async function getLogoImg(){
   if (logoCache.blob!==cfg.logo){ try{ logoCache.img=await loadImage(cfg.logo); }catch(e){ logoCache.img=null; } logoCache.blob=cfg.logo; }
   return logoCache.img;
 }
+// Dấu ảnh theo mẫu (số đo lấy từ ảnh mẫu rộng 810 px, quy đổi theo cạnh ngắn của ảnh):
+//  [logo trên nền trắng 140]  ↓39  [GIỜ:PHÚT cao 100, chữ mảnh hẹp] | [ngày / thứ]  ↓62  [địa chỉ 31]
+const SANS='StampSans, Roboto, "Segoe UI", Arial, sans-serif';
+const TIMEF='StampTime, "Roboto Condensed", sans-serif-condensed, "Arial Narrow", Roboto, Arial, sans-serif';
+const fontsReady = (async()=>{ try{ await Promise.all([
+  document.fonts.load('400 100px StampTime','0123456789:'),
+  document.fonts.load('400 40px StampSans','Thứ Ba 01/12/2026 Quốc Lộ ạ'),
+  document.fonts.load('500 40px StampSans','BƯU ĐIỆN')]); }catch(e){} })();
 async function drawWatermark(ctx, w, h, when, preview){
-  const s = Math.min(w,h)/1000, m = 34*s;
-  const FONT = 'Roboto, "Segoe UI", Arial, sans-serif';
-  const COND = '"Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif';
-  const t = vnParts(when), maxW = w - m*2;
-  const logo = await getLogoImg();
+  await fontsReady;
+  const u = Math.min(w,h)/810, m = 30*u, maxW = w - m*2;
+  const t = vnParts(when), logo = await getLogoImg();
 
-  // Khối logo (nền trắng)
-  const boxH = 120*s, boxPad = 12*s; let boxW;
-  if (logo){ const r=(boxH-boxPad*2)/logo.naturalHeight; boxW=Math.min(logo.naturalWidth*r, 360*s)+boxPad*2; }
-  else { ctx.font=`bold ${40*s}px ${FONT}`; boxW=Math.min(ctx.measureText(cfg.title||'BƯU ĐIỆN VIỆT NAM').width+boxPad*3, maxW); }
-
-  // Các dòng dưới cùng
-  const lines=[];
-  ctx.font=`${44*s}px ${FONT}`;
+  // Địa chỉ + dòng phụ
+  const addrFont = `400 ${33.5*u}px ${SANS}`, extraFont = `400 ${25*u}px ${SANS}`;
+  ctx.font = addrFont;
   const addr = (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
-  if (addr) wrapLines(ctx, addr, maxW, 2).forEach(x=>lines.push({t:x,f:ctx.font,lh:56*s}));
-  ctx.font=`${32*s}px ${FONT}`;
+  const addrLines = addr ? wrapLines(ctx, addr, maxW, 2) : [];
+  ctx.font = extraFont;
+  const extra = [];
   const g=[]; if (gps && cfg.showGps) g.push('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)); if (gps && cfg.showAccuracy) g.push('±'+Math.round(gps.accuracy)+' m');
-  if (g.length) lines.push({t:g.join('  •  '),f:ctx.font,lh:44*s});
-  if (cfg.showPhotographer && cfg.photographer) lines.push({t:'Người chụp: '+cfg.photographer,f:ctx.font,lh:44*s});
-  if (cfg.note) wrapLines(ctx, cfg.note, maxW, 2).forEach(x=>lines.push({t:x,f:ctx.font,lh:44*s}));
+  if (g.length) extra.push(g.join('  •  '));
+  if (cfg.showPhotographer && cfg.photographer) extra.push('Người chụp: '+cfg.photographer);
+  if (cfg.note) wrapLines(ctx, cfg.note, maxW, 2).forEach(x=>extra.push(x));
 
-  const rowH = 132*s, gap1 = 22*s, gap2 = 14*s;
-  const linesH = lines.reduce((a,l)=>a+l.lh,0);
-  const totalH = boxH + gap1 + rowH + gap2 + linesH;
-  const y0 = h - m - totalH;
+  const BOX=140*u, GAP=39*u, CAP=100*u;
+  const below = (addrLines.length ? 62*u + (addrLines.length-1)*40*u : 0) + extra.length*36*u + 10*u;
+  const y0 = h - m - (BOX + GAP + CAP + below);
 
-  // Làm tối nhẹ phía dưới để chữ trắng dễ đọc (không dùng khung nền)
-  const gr = ctx.createLinearGradient(0, y0-80*s, 0, h);
-  gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.38)');
-  ctx.fillStyle=gr; ctx.fillRect(0, y0-80*s, w, h-y0+80*s);
+  // 1) Ô logo nền trắng
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.22)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=2*u;
+  const pad = 8*u; let boxW;
+  if (logo){ const lh=BOX-pad*2; boxW=Math.min(logo.naturalWidth*lh/logo.naturalHeight, 440*u)+pad*2; }
+  else { ctx.font=`500 ${38*u}px ${SANS}`; boxW=Math.min(ctx.measureText(cfg.title||'BƯU ĐIỆN VIỆT NAM').width+44*u, maxW); }
+  ctx.fillStyle='#fff'; ctx.fillRect(m, y0, boxW, BOX);
+  ctx.restore();
+  if (logo){ const lw=boxW-pad*2, lh=Math.min(BOX-pad*2, lw*logo.naturalHeight/logo.naturalWidth); ctx.drawImage(logo, m+pad, y0+(BOX-lh)/2, lw, lh); }
+  else { ctx.font=`500 ${38*u}px ${SANS}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle'; ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM', m+22*u, y0+BOX/2, boxW-44*u); }
 
-  // Logo
-  ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=6*s;
-  ctx.fillStyle='#fff'; ctx.fillRect(m, y0, boxW, boxH); ctx.shadowBlur=0;
-  ctx.textBaseline='alphabetic';
-  if (logo){ const r=(boxH-boxPad*2)/logo.naturalHeight, lw=Math.min(logo.naturalWidth*r, boxW-boxPad*2), lh=lw/logo.naturalWidth*logo.naturalHeight;
-    ctx.drawImage(logo, m+(boxW-lw)/2, y0+(boxH-lh)/2, lw, lh); }
-  else { ctx.font=`bold ${40*s}px ${FONT}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle';
-    ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM', m+boxPad*1.5, y0+boxH/2, boxW-boxPad*3); ctx.textBaseline='alphabetic'; }
+  // Bóng chữ nhẹ như mẫu
+  ctx.save(); ctx.textBaseline='alphabetic';
+  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=5*u; ctx.shadowOffsetY=1.5*u;
 
-  // Giờ lớn | ngày + thứ
-  ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=8*s; ctx.shadowOffsetY=2*s;
-  const rowTop = y0 + boxH + gap1;
-  ctx.fillStyle='#fff'; ctx.font=`300 ${158*s}px ${COND}`;
-  ctx.fillText(t.hm, m-4*s, rowTop+rowH-4*s);
-  const barX = m + ctx.measureText(t.hm).width + 22*s;
-  ctx.shadowBlur=3*s; ctx.fillStyle='#f3a323'; ctx.fillRect(barX, rowTop+10*s, 5*s, rowH-12*s);
-  ctx.shadowBlur=8*s; ctx.fillStyle='#fff'; ctx.font=`${48*s}px ${FONT}`;
-  ctx.fillText(t.dmy, barX+26*s, rowTop+52*s);
-  ctx.fillText(t.wd,  barX+26*s, rowTop+rowH-8*s);
+  // 2) Giờ lớn chữ mảnh, hẹp
+  const top = y0 + BOX + GAP, base = top + CAP;
+  ctx.font = `400 ${CAP/0.711}px ${TIMEF}`; ctx.fillStyle='#fff';
+  const tw = ctx.measureText(t.hm).width, target = 223*u, sx = tw > target ? Math.max(.72, target/tw) : 1;
+  ctx.save(); ctx.translate(m-2*u, base); ctx.scale(sx,1); ctx.fillText(t.hm, 0, 0); ctx.restore();
+  const timeW = tw*sx;
 
-  // Địa chỉ + thông tin thêm
-  let y = rowTop + rowH + gap2;
-  for (const l of lines){ ctx.font=l.f; ctx.fillText(l.t, m, y + l.lh*0.8); y += l.lh; }
-  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  // 3) Vạch vàng
+  const bx = m + timeW + 33*u;
+  ctx.shadowBlur=2*u; ctx.fillStyle='#f5a524'; ctx.fillRect(bx, top, 3.5*u, CAP);
+  ctx.shadowBlur=5*u;
+
+  // 4) Ngày + thứ
+  ctx.fillStyle='#ececec'; ctx.font=`400 ${33.5*u}px ${SANS}`;
+  ctx.fillText(t.dmy, bx+25*u, top+24*u);
+  ctx.fillText(t.wd,  bx+25*u, base);
+
+  // 5) Địa chỉ + dòng phụ
+  let y = base;
+  ctx.fillStyle='#fff'; ctx.font=addrFont;
+  addrLines.forEach((l,i)=>{ y += i ? 40*u : 62*u; ctx.fillText(l, m, y); });
+  ctx.font=extraFont; ctx.fillStyle='#f0f0f0';
+  extra.forEach((l,i)=>{ y += (i||addrLines.length) ? 36*u : 50*u; ctx.fillText(l, m, y); });
+  ctx.restore();
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
@@ -743,8 +777,12 @@ async function grabStill(){
   c.getContext('2d').drawImage(video,0,0,c.width,c.height);
   return {src:c, w:c.width, h:c.height};
 }
+// Cử chỉ của người dùng giúp một số trình duyệt hiện hộp thoại xin quyền Vị trí
+function locateOnGesture(){ if (navigator.geolocation && (!gps || gps.cached) && !gpsBlocker()) navigator.geolocation.getCurrentPosition(acceptPos, gpsError, {enableHighAccuracy:true, maximumAge:60000, timeout:20000}); }
+document.addEventListener('pointerdown', ()=>{ if (!gps) locateOnGesture(); }, {once:true, passive:true});
 async function capture(){
   if (busy) return;
+  locateOnGesture();
   if (!camLive()){ nativeCapture(); return; }   // Chế độ Camera của máy, hoặc camera trong app không chạy
   busy=true; $('shutter').classList.add('busy');
   const when = new Date();
@@ -796,7 +834,7 @@ function renderGrid(){
   for (const p of photos){
     const el=document.createElement('div'); el.className='tile'+(selectedIds.has(p.id)?' sel':'');
     const u=URL.createObjectURL(p.blob); urls.push(u);
-    el.innerHTML=`<img alt="" loading="lazy"><span class="tick">${selectedIds.has(p.id)?'✓':''}</span><button class="zoom" aria-label="Xem ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><time></time>`;
+    el.innerHTML=`<img alt="" loading="lazy"><span class="tick">${selectedIds.has(p.id)?'✓':''}</span><button class="zoom" aria-label="Xem ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><time></time>${p.shared?'<span class="shared">Đã chia sẻ</span>':''}`;
     el.querySelector('img').src=u;
     el.querySelector('time').textContent=new Date(p.createdAt).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
     el.onclick=()=>{ selectedIds.has(p.id)?selectedIds.delete(p.id):selectedIds.add(p.id); renderGrid(); };
@@ -819,9 +857,11 @@ async function sharePhotos(ps){
   try{
     if (navigator.share && navigator.canShare && navigator.canShare({files:fs})){
       await navigator.share({files:fs, title:'VNPOST CAMERA', text:'Ảnh ghi nhận hiện trường'});
-      say('Chọn Zalo → nhóm nhận → xác nhận gửi.');
+      await markShared(ps);
+      say('Đã chia sẻ. Gửi xong, bấm “Kết thúc phiên chụp” để xóa ảnh khỏi máy.',5000);
     } else {
       for (const f of fs){ const u=URL.createObjectURL(f),a=document.createElement('a'); a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,350)); URL.revokeObjectURL(u); }
+      await markShared(ps);
       say('Ảnh đã tải xuống máy; mở Zalo và đính kèm ảnh.',4500);
     }
   }catch(e){ if (e.name!=='AbortError') say('Chia sẻ lỗi: '+e.message); }
@@ -832,15 +872,21 @@ async function deleteSelected(){
   if (!confirm('Xóa '+ps.length+' ảnh khỏi máy? Không thể khôi phục.')) return;
   for (const p of ps) await del(PH,p.id); selectedIds.clear(); await loadPhotos(); renderGrid(); say('Đã xóa '+ps.length+' ảnh.');
 }
-function finishSession(){
-  if (!photos.length) return say('Chưa có ảnh trong phiên.');
-  if (!inAppsScript() && !API_URL){ sessionId=makeId(); return say('Đã kết thúc phiên. Ảnh vẫn lưu trên máy (chưa cấu hình máy chủ ghi nhật ký).',4500); }
-  const n = photos.filter(p=>p.sessionId===sessionId).length || photos.length;
-  const info = {photoCount:n,lat:gps?gps.lat:0,lng:gps?gps.lng:0,accuracy:gps?gps.accuracy:0,address:gps?gps.address:'',sessionId,
-    unit:cfg.title,photographer:cfg.photographer};
-  (inAppsScript() ? gasRun('saveCaptureLog', info) : apiPost({action:'log', data:info}))
-    .then(()=>{ say('Đã ghi nhật ký phiên chụp ('+n+' ảnh).'); sessionId=makeId(); })
-    .catch(e=>say('Không ghi được nhật ký: '+e.message));
+async function markShared(ps){ for (const p of ps){ p.shared=true; await put(PH,p); } renderGrid(); }
+async function finishSession(){
+  if (!photos.length) return say('Chưa có ảnh nào trên máy.');
+  const n = photos.length, unshared = photos.filter(p=>!p.shared).length;
+  const msg = 'Kết thúc phiên chụp và XÓA '+n+' ảnh khỏi máy?'+(unshared ? '\n\nCẢNH BÁO: '+unshared+' ảnh CHƯA chia sẻ sẽ bị mất vĩnh viễn.' : '\n\nTất cả ảnh đã được chia sẻ.');
+  if (!confirm(msg)) return;
+  let logNote='';
+  if (inAppsScript() || API_URL){
+    const info = {photoCount:n,lat:gps?gps.lat:0,lng:gps?gps.lng:0,accuracy:gps?gps.accuracy:0,address:gps?gps.address:'',sessionId,unit:cfg.title,photographer:cfg.photographer};
+    try{ await (inAppsScript() ? gasRun('saveCaptureLog', info) : apiPost({action:'log', data:info})); logNote=' Đã ghi nhật ký.'; }
+    catch(e){ logNote=' (Không ghi được nhật ký: '+e.message+')'; }
+  }
+  for (const p of photos) await del(PH,p.id);
+  selectedIds.clear(); sessionId=makeId(); await loadPhotos(); renderGrid(); closeSheets();
+  say('Đã kết thúc phiên và xóa '+n+' ảnh khỏi máy.'+logNote, 5000);
 }
 
 /* Xem ảnh lớn */
@@ -921,7 +967,7 @@ function applyBrand(){
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
