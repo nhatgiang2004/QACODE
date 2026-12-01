@@ -47,16 +47,7 @@ video.mirror{transform:scaleX(-1)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px #f3a32333}
 .dot.ok{background:var(--green);box-shadow:0 0 0 3px #18a05833}
 .dot.bad{background:var(--red);box-shadow:0 0 0 3px #e5484d33}
-.stamp{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 14px 12px;pointer-events:none;
-  background:linear-gradient(180deg,#0000,#0000004d);text-shadow:0 1px 3px #000c;color:#fff}
-.st-logo{display:inline-grid;place-items:center;background:#fff;border-radius:3px;height:44px;min-width:44px;max-width:150px;padding:4px 8px;margin-bottom:6px;
   color:var(--navy);font-weight:800;font-size:12px;text-shadow:none}
-.st-logo img{max-height:36px;max-width:134px;object-fit:contain;display:block}
-.st-row{display:flex;align-items:stretch;gap:10px}
-.st-time{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;font-weight:300;font-size:46px;line-height:1;letter-spacing:-.5px}
-.st-bar{width:2px;background:var(--gold);margin:3px 0}
-.st-date{display:flex;flex-direction:column;justify-content:space-between;font-size:14px;padding:2px 0}
-.st-addr{font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.go{animation:flash .35s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
@@ -83,18 +74,31 @@ video.mirror{transform:scaleX(-1)}
 .spinner{width:38px;height:38px;border-radius:50%;border:3px solid #ffffff22;border-top-color:var(--gold);animation:spin .8s linear infinite;margin-bottom:14px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- Thanh điều khiển dưới ---------- */
-.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 26px calc(16px + var(--safe-b))}
-.thumb{justify-self:start;position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;background:#ffffff14;border:2px solid #ffffff30;display:grid;place-items:center}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb svg{width:24px;height:24px;opacity:.75}
-.badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#2c1d02;font-size:11px;font-weight:800;display:grid;place-items:center}
-.shutter{width:78px;height:78px;border-radius:50%;border:4px solid #fff;padding:4px;display:grid;place-items:center}
+/* ---------- Dock dưới ---------- */
+.dock{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:2px;margin:8px 10px 0;
+  padding:10px 4px calc(10px + var(--safe-b));background:#121a2b;border:1px solid #ffffff14;border-bottom:0;border-radius:22px 22px 0 0}
+.dk{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:2px 0}
+.dk b{font-size:11.5px;font-weight:800;letter-spacing:.1px;color:#e9eef6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dk:disabled{opacity:.35}
+.dk-ic{position:relative;width:46px;height:46px;border-radius:14px;background:#ffffff12;display:grid;place-items:center}
+.dk-ic svg{width:23px;height:23px}
+.dk-ic img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #ffffff40}
+.dk:active .dk-ic{background:#ffffff26}
+.dk-dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid #121a2b}
+.dk-dot.ok{background:var(--green)}.dk-dot.bad{background:var(--red)}
+.dk-center{margin-top:-20px}
+.dk-center b{color:var(--gold)}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#2c1d02;font-size:11px;font-weight:800;display:grid;place-items:center}
+.shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;padding:4px;display:grid;place-items:center;background:#121a2b;box-shadow:0 6px 18px #0008}
 .shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .shutter:active i{transform:scale(.88)}
 .shutter.busy i{background:var(--gold)}
-.side{justify-self:end;width:54px;height:54px;border-radius:50%;background:#ffffff14;display:grid;place-items:center}
-.side svg{width:24px;height:24px}
+.stampc{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.gps-card{background:#f7f8fa;border:1px solid var(--sheet-line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.55}
+.gps-card .k{color:var(--sheet-muted);font-size:12px;font-weight:700}
+.gps-warn{background:#fff7e6;border-color:#f5d38a}
+.gps-bad{background:#fff1f1;border-color:#f3b5b5}
+.gps-card ol{margin:6px 0 0;padding-left:18px}
 
 /* ---------- Bottom sheet ---------- */
 .backdrop{position:fixed;inset:0;background:#02060ccc;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -167,8 +171,8 @@ video.mirror{transform:scaleX(-1)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stage{margin:0 16px}}
 @media (orientation:landscape) and (max-height:500px){
-  .topbar{padding-top:6px;padding-bottom:6px}.controls{padding-top:8px;padding-bottom:calc(8px + var(--safe-b))}
-  .shutter{width:64px;height:64px}.stamp{display:none}
+  .topbar{padding-top:6px;padding-bottom:6px}.dock{padding-top:6px}.dk b{display:none}.dk-center{margin-top:0}
+  .shutter{width:60px;height:60px}
 }
 </style>
 </head>
@@ -177,26 +181,14 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <button class="iconbtn" id="btnGps" aria-label="Cập nhật vị trí" onclick="getGPS(true)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
-    </button>
-    <button class="iconbtn" aria-label="Cấu hình" onclick="openSheet('settings')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
   </header>
 
   <section class="stage" id="stage">
     <video id="video" autoplay playsinline muted webkit-playsinline></video>
     <div class="chips">
-      <div class="chip" id="gpsChip" onclick="getGPS(true)"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
-      <div class="chip"><span id="clock">--:--</span></div>
+      <div class="chip" id="gpsChip" onclick="openGpsSheet()"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
     </div>
-    <div class="stamp" id="stamp">
-      <div class="st-logo" id="stLogo">BƯU ĐIỆN</div>
-      <div class="st-row"><div class="st-time" id="stTime">--:--</div><i class="st-bar"></i>
-        <div class="st-date"><span id="stDate"></span><span id="stWd"></span></div></div>
-      <div class="st-addr" id="stAddr">Đang lấy vị trí…</div>
-    </div>
+    <canvas id="stampCanvas" class="stampc"></canvas>
     <div class="flash" id="flash"></div>
 
     <div class="overlay show" id="overlay">
@@ -207,13 +199,13 @@ video.mirror{transform:scaleX(-1)}
       <h2 id="ovTitle">Đang mở camera…</h2>
       <p id="ovText">Nếu trình duyệt hỏi, hãy chọn <b>Cho phép</b> để dùng camera.</p>
       <div class="ov-actions" id="ovActions" hidden>
-        <button class="btn btn-gold" id="ovRetry" onclick="startCamera(true)">Cho phép &amp; mở camera</button>
+        <button class="btn btn-gold" id="ovRetry" onclick="startCamera(true)">Thử lại</button>
         <button class="btn btn-ghost" onclick="nativeCapture()">Chụp bằng ứng dụng Camera của máy</button>
       </div>
       <details class="guide" id="ovGuide" hidden>
         <summary>Hướng dẫn cấp lại quyền camera</summary>
         <h4>Android – Chrome</h4>
-        <ol><li>Chạm biểu tượng ⓘ hoặc 🔒 cạnh thanh địa chỉ.</li><li>Chọn <b>Quyền</b> → <b>Máy ảnh</b> → <b>Cho phép</b>.</li><li>Tải lại trang rồi bấm “Cho phép &amp; mở camera”.</li></ol>
+        <ol><li>Chạm biểu tượng ⓘ hoặc 🔒 cạnh thanh địa chỉ.</li><li>Chọn <b>Quyền</b> → <b>Máy ảnh</b> → <b>Cho phép</b>.</li><li>Tải lại trang, camera sẽ tự bật.</li></ol>
         <h4>iPhone – Safari</h4>
         <ol><li>Chạm <b>aA</b> trên thanh địa chỉ → <b>Cài đặt trang web</b> → <b>Camera</b> → <b>Cho phép</b>.</li><li>Hoặc: Cài đặt → Safari → Camera → <b>Hỏi</b> / <b>Cho phép</b>.</li><li>Kiểm tra Cài đặt → Thời gian sử dụng → Bị giới hạn: không chặn Camera.</li></ol>
         <h4>Đang mở trong Zalo / Facebook / Messenger</h4>
@@ -224,14 +216,12 @@ video.mirror{transform:scaleX(-1)}
     </div>
   </section>
 
-  <nav class="controls">
-    <button class="thumb" id="thumbBtn" aria-label="Ảnh đã chụp" onclick="openSheet('gallery')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-    </button>
-    <button class="shutter" id="shutter" aria-label="Chụp ảnh" onclick="capture()"><i></i></button>
-    <button class="side" id="flipBtn" style="visibility:hidden" aria-label="Đổi camera trước/sau" onclick="flipCamera()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="m15 11-1.5-1.5L12 11"/><path d="M9 15a3 3 0 0 0 4.5-2.6V9.6"/><path d="m9 13 1.5 1.5L12 13"/><path d="M15 11a3 3 0 0 0-4.5 2.6"/></svg>
-    </button>
+  <nav class="dock">
+    <button class="dk" id="thumbBtn" onclick="openSheet('gallery')"><span class="dk-ic" id="thumbIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><b>Ảnh đã chụp</b></button>
+    <button class="dk" onclick="openGpsSheet()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 1 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><i class="dk-dot" id="dockGpsDot"></i></span><b>Vị trí</b></button>
+    <div class="dk dk-center"><button class="shutter" id="shutter" aria-label="Chụp ảnh" onclick="capture()"><i></i></button><b>CHỤP ẢNH</b></div>
+    <button class="dk" id="flipBtn" disabled onclick="flipCamera()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2M9.5 16.5v-2h2"/></svg></span><b>Đổi camera</b></button>
+    <button class="dk" onclick="openSheet('settings')"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><b>Cài đặt</b></button>
   </nav>
 </div>
 
@@ -298,6 +288,14 @@ video.mirror{transform:scaleX(-1)}
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
 
+<!-- Vị trí -->
+<section class="sheet" id="gpsSheet" aria-label="Vị trí">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Vị trí chụp ảnh</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
+  <div class="sheet-body" id="gpsBody"></div>
+  <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="getGPS(true)">Định vị lại ngay</button></div>
+</section>
+
 <!-- Xem ảnh -->
 <div class="viewer" id="viewer">
   <div class="vtop"><button class="iconbtn" onclick="closeViewer()" aria-label="Đóng" style="font-size:22px">×</button></div>
@@ -328,7 +326,7 @@ let cfg = {logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photogra
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
    Để trống: app vẫn chạy; địa chỉ tra bằng OpenStreetMap, không ghi nhật ký Sheets,
    logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzdpT-8OBybZ97ct8dK-4JCsEo4C3UEVSnjyCpOPwE-tzFXR2TuiPPdgzD4qrQWJ7Cv/exec';
+const API_URL = '';
 
 const inAppsScript = () => !!(window.google && google.script && google.script.run);
 function gasRun(fn, ...args){ return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)); }
@@ -373,7 +371,7 @@ const CAM_MSG = {
   inapp:      ['Trình duyệt trong Zalo/Facebook không hỗ trợ camera', 'Bấm ⋯ ở góc trên → “Mở bằng trình duyệt” (Chrome/Safari). Hoặc dùng nút bên dưới để chụp bằng ứng dụng Camera của máy.', false],
   unsupported:['Trình duyệt không hỗ trợ camera trực tiếp', 'Hãy cập nhật Chrome/Safari mới nhất, hoặc chụp bằng ứng dụng Camera của máy — ảnh vẫn được đóng dấu GPS, giờ, logo.', false],
   iframe:     ['Trang đang bị chặn quyền camera', 'Trang được nhúng trong khung không cho phép camera. Hãy mở trực tiếp đường dẫn ứng dụng trong Chrome/Safari, hoặc chụp bằng ứng dụng Camera của máy.', false],
-  NotAllowedError:['Chưa được cấp quyền camera', 'Bạn hoặc trình duyệt đã chặn camera cho trang này. Bấm nút bên dưới; nếu không thấy hộp thoại hỏi quyền, xem hướng dẫn để bật lại.', true],
+  NotAllowedError:['Chưa được cấp quyền camera', 'Trình duyệt đang chặn camera cho trang này. Mở hướng dẫn bên dưới để bật lại quyền, sau đó tải lại trang – camera sẽ tự chạy.', true],
   NotFoundError:  ['Không tìm thấy camera', 'Thiết bị không có camera hoặc camera đã bị tắt trong cài đặt hệ thống.', true],
   NotReadableError:['Camera đang được ứng dụng khác sử dụng', 'Đóng Zalo, cuộc gọi video hoặc ứng dụng Camera đang mở, rồi bấm thử lại.', true],
   OverconstrainedError:['Camera không hỗ trợ cấu hình yêu cầu', 'Bấm thử lại; ứng dụng sẽ dùng cấu hình camera mặc định.', true],
@@ -395,10 +393,11 @@ function showOverlay(mode, errName, detail){
   $('ovTitle').textContent = m[0];
   $('ovText').textContent = m[1] || ('Lỗi: '+(detail||errName));
   $('ovRetry').hidden = !m[2];
-  $('ovRetry').textContent = errName==='NeedTap' ? 'Bật camera' : (errName==='NotAllowedError' ? 'Cho phép & mở camera' : 'Thử lại');
+  $('ovRetry').textContent = 'Thử lại';
   $('ovGuide').open = false; if (errName==='native') $('ovGuide').hidden = true;
 }
 
+window.addEventListener('pageshow', ()=>{ if (!cfg.nativeMode && !cam.stream && !cam.starting && db) startCamera(false); });
 function stopTracks(){
   if (cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null;}
   video.srcObject=null;
@@ -437,12 +436,16 @@ async function startCamera(fromUser){
   const actualFacing = track.getSettings ? track.getSettings().facingMode : '';
   video.classList.toggle('mirror', actualFacing ? actualFacing==='user' : f==='user');
   track.addEventListener('ended', ()=>{ if (cam.wanted && !document.hidden) showOverlay('error','NotReadableError'); });
-  try { await video.play(); }
-  catch(e){ showOverlay('error','NeedTap'); return; }
   showOverlay('hide');
+  try { await video.play(); }
+  catch(e){ // Một số trình duyệt chặn tự phát: tự phát lại ở lần chạm đầu tiên, không cần nút
+    const resume=()=>{ video.play().catch(()=>{}); };
+    ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev, resume, {once:true, passive:true}));
+    video.addEventListener('loadedmetadata', resume, {once:true});
+  }
   // Chỉ hiện nút đổi camera khi máy có hơn 1 camera
   try { const ds = await navigator.mediaDevices.enumerateDevices(); cam.deviceCount = ds.filter(d=>d.kind==='videoinput').length; } catch(e){}
-  $('flipBtn').style.visibility = cam.deviceCount>1 ? 'visible' : 'hidden';
+  $('flipBtn').disabled = cam.deviceCount<2;
 }
 
 function flipCamera(){ cam.facing = cam.facing==='environment' ? 'user' : 'environment'; startCamera(true); }
@@ -451,7 +454,7 @@ function camLive(){ return !!(cam.stream && cam.stream.active && video.videoWidt
 // Tắt camera khi chuyển ứng dụng (tiết kiệm pin, nhả camera cho app khác), bật lại khi quay về
 document.addEventListener('visibilitychange', ()=>{
   if (document.hidden){ if (cam.stream){ stopTracks(); cam.wanted = true; } }
-  else if (cam.wanted && !cam.stream && !cameraBlocker()) startCamera(false);
+  else if (cam.wanted && !cfg.nativeMode && !cam.stream && !cameraBlocker()) startCamera(false);
 });
 
 // Lần đầu: nếu quyền đã bị chặn thì không gọi camera (tránh lỗi im lặng), hiển thị hướng dẫn ngay
@@ -463,11 +466,11 @@ async function autoStartCamera(){
     if (navigator.permissions && navigator.permissions.query){
       const st = await navigator.permissions.query({name:'camera'});
       if (st.state==='denied'){ showOverlay('error','NotAllowedError'); }
-      st.onchange = ()=>{ if (st.state==='granted' && !cam.stream) startCamera(true); };
+      st.onchange = ()=>{ if (st.state!=='denied' && !cam.stream) startCamera(true); };
       if (st.state==='denied') return;
     }
   }catch(e){ /* Safari cũ không hỗ trợ query camera */ }
-  startCamera(false);
+  return startCamera(false);
 }
 
 /* ===================== Chụp bằng ứng dụng Camera của máy (dự phòng) ===================== */
@@ -490,7 +493,51 @@ function loadImage(blob){return new Promise((ok,no)=>{const u=URL.createObjectUR
    - Địa chỉ tra nền, chỉ tra lại khi di chuyển > 40 m. */
 const GPS_KEY='VNPOST_LAST_GPS', GPS_CACHE_MS=10*60*1000;
 let watchId=null, geoBusy=null, lastGeo=null, gpsWaiters=[];
-function setGpsChip(text, state){ $('gpsChipText').textContent=text; $('gpsDot').className='dot'+(state?' '+state:''); }
+let gpsErr=null, geoErr='', gpsPerm='', gpsStartedAt=0;
+function setGpsChip(text, state){ $('gpsChipText').textContent=text; $('gpsDot').className='dot'+(state?' '+state:''); $('dockGpsDot').className='dk-dot'+(state?' '+state:'');
+  if ($('gpsSheet').classList.contains('show')) renderGpsSheet(); }
+function gpsBlocker(){
+  if (!window.isSecureContext) return 'insecure';
+  if (!navigator.geolocation) return inAppBrowser() ? 'inapp' : 'unsupported';
+  const pol=document.permissionsPolicy||document.featurePolicy;
+  try{ if (pol && pol.allowsFeature && !pol.allowsFeature('geolocation')) return 'iframe'; }catch(e){}
+  return null;
+}
+const GPS_REASON = {
+  insecure:['Trang không chạy HTTPS','Trình duyệt chỉ cho phép định vị trên trang https://. Hãy mở bằng link GitHub Pages (https://….github.io/…).'],
+  inapp:['Trình duyệt trong Zalo/Facebook không hỗ trợ định vị','Bấm ⋯ ở góc trên → “Mở bằng trình duyệt” (Chrome/Safari).'],
+  unsupported:['Trình duyệt không hỗ trợ định vị','Hãy mở bằng Chrome (Android) hoặc Safari (iPhone) bản mới.'],
+  iframe:['Trang đang bị nhúng, không được phép định vị','Hãy mở trực tiếp link ứng dụng (GitHub Pages), không mở qua trang Apps Script hay khung nhúng.'],
+  1:['Chưa được cấp quyền vị trí','Quyền vị trí của trang đang bị chặn, hoặc dịch vụ định vị của điện thoại đang tắt.'],
+  2:['Điện thoại không xác định được vị trí','Dịch vụ định vị (GPS) đang tắt hoặc không có tín hiệu. Bật Vị trí/GPS, ra gần cửa sổ hoặc ngoài trời.'],
+  3:['Định vị quá lâu','Chưa bắt được tín hiệu. Bật Wi-Fi (giúp định vị nhanh hơn), ra gần cửa sổ hoặc ngoài trời, rồi bấm “Định vị lại ngay”.']
+};
+function openGpsSheet(){ openSheet('gpsSheet'); }
+function renderGpsSheet(){
+  const b=$('gpsBody'), esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  let h='';
+  if (gps){
+    const age=Math.round((Date.now()-gps.time)/1000);
+    h+=`<div class="gps-card${gps.cached?' gps-warn':''}"><div class="k">TỌA ĐỘ</div>${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)} &nbsp;•&nbsp; sai số ±${Math.round(gps.accuracy)} m
+      <div class="k" style="margin-top:8px">ĐỊA CHỈ</div>${gps.address?esc(gps.address):(geoErr?'Không tra được địa chỉ ('+esc(geoErr)+'). Ảnh sẽ ghi tọa độ GPS thay cho địa chỉ.':'Đang tra địa chỉ…')}
+      <div class="k" style="margin-top:8px">CẬP NHẬT</div>${gps.cached?'Vị trí đã lưu từ '+Math.max(1,Math.round(age/60))+' phút trước – đang chờ vị trí mới':(age<60?age+' giây trước':Math.round(age/60)+' phút trước')}</div>`;
+  }
+  const block=gpsBlocker(), key = block || (gpsErr && !(gps && !gps.cached) ? gpsErr.code : null);
+  if (key){
+    const r=GPS_REASON[key]||['Không lấy được vị trí',''];
+    h+=`<div class="gps-card gps-bad"><b>${r[0]}</b><br>${r[1]}${gpsErr&&gpsErr.message&&!block?'<br><span class="k">Chi tiết: '+esc(gpsErr.message)+'</span>':''}</div>`;
+  } else if (!gps){
+    const sec=Math.round((Date.now()-gpsStartedAt)/1000);
+    h+=`<div class="gps-card gps-warn"><b>Đang tìm vị trí… (${sec}s)</b><br>Nếu trình duyệt hỏi quyền Vị trí, hãy chọn <b>Cho phép</b>.</div>`;
+  }
+  if (gpsPerm) h+=`<p class="note">Quyền vị trí của trang: <b>${{granted:'Đã cho phép',denied:'Đang bị chặn',prompt:'Chưa hỏi / sẽ hỏi'}[gpsPerm]||gpsPerm}</b></p>`;
+  h+=`<details class="gps-card" ${key?'open':''}><summary style="font-weight:700;cursor:pointer">Cách bật định vị</summary>
+    <div class="k" style="margin-top:8px">ANDROID – CHROME</div><ol><li>Kéo thanh thông báo xuống, bật <b>Vị trí</b>.</li><li>Chạm 🔒 / ⓘ cạnh thanh địa chỉ → <b>Quyền</b> → <b>Vị trí</b> → <b>Cho phép</b>.</li><li>Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí → <b>Cho phép</b>, bật <b>Vị trí chính xác</b>.</li></ol>
+    <div class="k" style="margin-top:8px">IPHONE – SAFARI</div><ol><li>Cài đặt → Quyền riêng tư &amp; Bảo mật → <b>Dịch vụ định vị: Bật</b>.</li><li>Trong đó → <b>Trang web Safari</b> → <b>Khi dùng ứng dụng</b>, bật <b>Vị trí chính xác</b>.</li><li>Trên Safari: chạm <b>aA</b> → Cài đặt trang web → Vị trí → <b>Cho phép</b>.</li></ol>
+    <div class="k" style="margin-top:8px">ĐANG MỞ TRONG ZALO</div><ol><li>Bấm ⋯ → <b>Mở bằng trình duyệt</b>.</li></ol></details>`;
+  b.innerHTML=h;
+}
+setInterval(()=>{ if ($('gpsSheet').classList.contains('show')) renderGpsSheet(); }, 1000);
 function distM(a,b){ const R=6371000,toR=Math.PI/180,dLa=(b.lat-a.lat)*toR,dLo=(b.lng-a.lng)*toR;
   const x=Math.sin(dLa/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
 function refreshGpsChip(){
@@ -506,7 +553,7 @@ function acceptPos(p){
   if (gps && !gps.cached && np.accuracy > gps.accuracy*1.5 && np.time-gps.time < 30000) return;
   if (lastGeo && distM(lastGeo,np) < 40) np.address = lastGeo.address;
   else if (gps && gps.address && distM(gps,np) < 40) np.address = gps.address;
-  gps = np; saveGpsCache(); refreshGpsChip(); updateStamp();
+  gps = np; gpsErr = null; saveGpsCache(); refreshGpsChip(); updateStamp();
   gpsWaiters.splice(0).forEach(f=>f(true));
   if (!gps.address) geocodeNow();
 }
@@ -514,19 +561,23 @@ function geocodeNow(){
   if (geoBusy) return geoBusy;
   const cur = gps; if (!cur) return Promise.resolve();
   geoBusy = Promise.race([reverseGeocode(cur.lat,cur.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))])
-    .then(a=>{ if (!a) return; lastGeo={lat:cur.lat,lng:cur.lng,address:a}; cur.address=a;
+    .then(a=>{ if (!a){ geoErr='không có kết quả'; return; } geoErr=''; lastGeo={lat:cur.lat,lng:cur.lng,address:a}; cur.address=a;
       if (gps && gps!==cur && !gps.address && distM(gps,cur)<40) gps.address=a; saveGpsCache(); })
-    .catch(()=>{})
+    .catch(e=>{ geoErr = e && e.message==='timeout' ? 'máy chủ phản hồi chậm' : 'không kết nối được máy chủ tra địa chỉ'; })
     .finally(()=>{ geoBusy=null; refreshGpsChip(); updateStamp(); if (gps && !gps.address && gps!==cur) geocodeNow(); });
   return geoBusy;
 }
 function gpsError(e){
-  if (gps) return;
-  const msg = e.code===1 ? 'Chưa cấp quyền vị trí – chạm để thử lại' : e.code===3 ? 'Đang tìm tín hiệu GPS…' : 'Không lấy được GPS – chạm để thử lại';
+  if (e.code===1) gpsPerm='denied';
+  gpsErr = e; if (gps && !gps.cached) return;
+  const msg = e.code===1 ? 'Chưa cấp quyền vị trí – chạm để xem' : e.code===3 ? 'Đang tìm tín hiệu GPS… – chạm để xem' : 'Không lấy được vị trí – chạm để xem';
   setGpsChip(msg, e.code===3 ? '' : 'bad');
 }
 function startGPS(){
-  if (!navigator.geolocation){ setGpsChip('Thiết bị không hỗ trợ định vị','bad'); return; }
+  const block=gpsBlocker();
+  if (block){ setGpsChip(GPS_REASON[block][0]+' – chạm để xem','bad'); return; }
+  if (!gpsStartedAt) gpsStartedAt=Date.now();
+  try{ navigator.permissions && navigator.permissions.query({name:'geolocation'}).then(st=>{ gpsPerm=st.state; st.onchange=()=>{ gpsPerm=st.state; if (st.state==='granted'){ stopGPS(); startGPS(); } }; }).catch(()=>{}); }catch(e){}
   if (!gps){
     try{ const c=JSON.parse(localStorage.getItem(GPS_KEY)||'null');
       if (c && Date.now()-c.time < GPS_CACHE_MS){ gps={...c,cached:true}; lastGeo=c.address?{lat:c.lat,lng:c.lng,address:c.address}:null; refreshGpsChip(); updateStamp(); }
@@ -537,11 +588,14 @@ function startGPS(){
   navigator.geolocation.getCurrentPosition(acceptPos, ()=>{}, {enableHighAccuracy:false, maximumAge:5*60*1000, timeout:6000});
   // Chính xác: GPS theo dõi liên tục
   if (watchId===null) watchId = navigator.geolocation.watchPosition(acceptPos, gpsError, {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
+  // Sau 10 giây vẫn chưa có vị trí mới: thử lại bằng vị trí mạng, chấp nhận vị trí cũ của hệ điều hành
+  clearTimeout(startGPS.retry);
+  startGPS.retry = setTimeout(()=>{ if (!gps || gps.cached) navigator.geolocation.getCurrentPosition(acceptPos, gpsError, {enableHighAccuracy:false, maximumAge:Infinity, timeout:15000}); }, 10000);
 }
 function stopGPS(){ if (watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
 // Bấm vào ô vị trí / nút định vị: làm mới ngay
 function getGPS(manual){
-  if (manual){ say('Đang cập nhật vị trí…',1500); stopGPS(); if (gps) gps.cached = true; startGPS();
+  if (manual){ say('Đang cập nhật vị trí…',1500); gpsErr=null; gpsStartedAt=Date.now(); stopGPS(); if (gps) gps.cached = true; startGPS();
     navigator.geolocation && navigator.geolocation.getCurrentPosition(acceptPos, e=>{ if (e.code===1) say('Hãy cho phép quyền Vị trí cho trang này trong cài đặt trình duyệt.',4500); }, {enableHighAccuracy:true, maximumAge:0, timeout:20000}); }
   else startGPS();
   return Promise.resolve(!!gps);
@@ -557,19 +611,28 @@ function vnParts(d){
   const g=t=>(f.find(x=>x.type===t)||{}).value||''; let hh=g('hour'); if (hh==='24') hh='00';
   return {hm:hh+':'+g('minute'), dmy:g('day')+'/'+g('month')+'/'+g('year'), wd:WD[g('weekday')]||''};
 }
-function addressText(){
-  if (!gps) return 'Chưa xác định được vị trí';
+function addressText(preview){
+  if (!gps) return preview && !gpsErr && !gpsBlocker() ? 'Đang xác định vị trí…' : 'Chưa xác định được vị trí';
   return gps.address || ('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6));
 }
-let stLogoUrl=null;
-function updateStamp(){
-  const box=$('stLogo'); box.innerHTML=''; if (stLogoUrl){ URL.revokeObjectURL(stLogoUrl); stLogoUrl=null; }
-  if (cfg.logo){ stLogoUrl=URL.createObjectURL(cfg.logo); const i=document.createElement('img'); i.src=stLogoUrl; box.append(i); }
-  else box.textContent = cfg.title || 'BƯU ĐIỆN VIỆT NAM';
-  $('stAddr').textContent = cfg.showAddress===false && gps ? ('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)) : addressText();
+// Màn hình chụp hiển thị đúng dấu sẽ in lên ảnh (vẽ bằng cùng hàm drawWatermark)
+let stampBusy=false, stampKey='';
+async function updateStamp(force){
+  const c=$('stampCanvas'); if (!c || stampBusy) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2), w=Math.round(c.clientWidth*dpr), h=Math.round(c.clientHeight*dpr);
+  if (!w || !h) return;
+  const key=[w,h,vnParts().hm,!!gpsErr,gps&&gps.lat,gps&&gps.address,gps&&gps.accuracy,JSON.stringify({...cfg,logo:!!cfg.logo}),logoCache.blob===cfg.logo].join('|');
+  if (!force && key===stampKey) return;
+  stampBusy=true;
+  try{
+    if (c.width!==w||c.height!==h){ c.width=w; c.height=h; }
+    const x=c.getContext('2d'); x.clearRect(0,0,w,h);
+    await drawWatermark(x,w,h,new Date(),true);
+    stampKey=key;
+  } finally { stampBusy=false; }
 }
-function tick(){ const t=vnParts(); $('stTime').textContent=t.hm; $('stDate').textContent=t.dmy; $('stWd').textContent=t.wd; $('clock').textContent=t.hm; }
-setInterval(tick, 1000); tick();
+function tick(){ updateStamp(); }
+setInterval(tick, 1000); window.addEventListener('resize', ()=>updateStamp(true));
 
 /* ===================== Đóng dấu & lưu ảnh ===================== */
 function wrapLines(ctx, text, maxW, maxLines){
@@ -586,12 +649,18 @@ function wrapLines(ctx, text, maxW, maxLines){
 }
 
 // Dấu ảnh theo mẫu: [logo trên nền trắng] / GIỜ:PHÚT | ngày + thứ / địa chỉ
-async function drawWatermark(ctx, w, h, when){
+const logoCache={blob:null,img:null};
+async function getLogoImg(){
+  if (!cfg.logo) return null;
+  if (logoCache.blob!==cfg.logo){ try{ logoCache.img=await loadImage(cfg.logo); }catch(e){ logoCache.img=null; } logoCache.blob=cfg.logo; }
+  return logoCache.img;
+}
+async function drawWatermark(ctx, w, h, when, preview){
   const s = Math.min(w,h)/1000, m = 34*s;
   const FONT = 'Roboto, "Segoe UI", Arial, sans-serif';
   const COND = '"Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif';
   const t = vnParts(when), maxW = w - m*2;
-  let logo = null; if (cfg.logo){ try { logo = await loadImage(cfg.logo); } catch(e){} }
+  const logo = await getLogoImg();
 
   // Khối logo (nền trắng)
   const boxH = 120*s, boxPad = 12*s; let boxW;
@@ -601,7 +670,7 @@ async function drawWatermark(ctx, w, h, when){
   // Các dòng dưới cùng
   const lines=[];
   ctx.font=`${44*s}px ${FONT}`;
-  const addr = (cfg.showAddress!==false) ? addressText() : (gps ? '' : 'Chưa xác định được vị trí');
+  const addr = (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
   if (addr) wrapLines(ctx, addr, maxW, 2).forEach(x=>lines.push({t:x,f:ctx.font,lh:56*s}));
   ctx.font=`${32*s}px ${FONT}`;
   const g=[]; if (gps && cfg.showGps) g.push('GPS: '+gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)); if (gps && cfg.showAccuracy) g.push('±'+Math.round(gps.accuracy)+' m');
@@ -698,7 +767,7 @@ async function processAndSave(source, w, h, when){
 async function loadPhotos(){
   photos = (await all(PH)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   for (const id of [...selectedIds]) if (!photos.some(p=>p.id===id)) selectedIds.delete(id);
-  const t=$('thumbBtn'); t.querySelectorAll('img,.badge').forEach(n=>n.remove());
+  const t=$('thumbIc'); t.querySelectorAll('img,.badge').forEach(n=>n.remove());
   t.querySelector('svg').style.display = photos.length ? 'none' : '';
   if (photos.length){
     const im=document.createElement('img'), u=URL.createObjectURL(photos[0].blob); im.src=u; im.onload=()=>URL.revokeObjectURL(u); t.append(im);
@@ -775,6 +844,7 @@ function openSheet(id){
   closeSheets(true);
   if (id==='gallery') renderGrid();
   if (id==='settings') fillSettings();
+  if (id==='gpsSheet') renderGpsSheet();
   $(id).classList.add('show'); $('backdrop').classList.add('show');
 }
 function closeSheets(){ document.querySelectorAll('.sheet.show').forEach(s=>s.classList.remove('show')); $('backdrop').classList.remove('show'); }
@@ -847,8 +917,14 @@ async function init(){
     // Lần đầu dùng trên máy này: mời người dùng nhập tên/logo của riêng họ
     if (!saved) setTimeout(()=>{ openSheet('settings'); say('Chào mừng! Hãy nhập tên hiển thị và logo của bạn.',4500); }, 600);
   }catch(e){ say('Không mở được bộ nhớ ảnh: '+e.message, 5000); }
-  startGPS();
-  autoStartCamera();
+  // Hai hộp thoại xin quyền cùng lúc có thể khiến trình duyệt tự bỏ qua hộp thoại Vị trí.
+  // Nếu quyền vị trí đã có → định vị ngay; nếu chưa → xin quyền camera trước, xong mới xin vị trí.
+  let geoGranted=false;
+  try{ geoGranted = navigator.permissions && (await navigator.permissions.query({name:'geolocation'})).state==='granted'; }catch(e){}
+  if (geoGranted) startGPS();
+  const camDone = autoStartCamera();
+  if (!geoGranted){ await Promise.race([camDone, new Promise(r=>setTimeout(r,8000))]); startGPS(); }
+  updateStamp(true);
 }
 init();
 </script>

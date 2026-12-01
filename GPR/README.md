@@ -42,6 +42,11 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Chụp bằng chức năng chụp ảnh của camera (ImageCapture, ảnh gốc) trên Android Chrome; iPhone dùng khung hình độ phân giải cao nhất.
 - Muốn dùng hẳn ứng dụng Camera của máy: Cấu hình → Cách chụp → bật "Chụp bằng ứng dụng Camera của máy".
 
+## 6. Không xác định được vị trí
+- Bấm **Vị trí** trên thanh dưới: app hiện tọa độ, địa chỉ, trạng thái quyền và lý do cụ thể nếu chưa có vị trí (bị chặn quyền, GPS tắt, không có tín hiệu, mở trong Zalo, trang không HTTPS…), kèm hướng dẫn bật cho Android/iPhone.
+- App xin quyền camera trước, xong mới xin quyền vị trí (hai hộp thoại cùng lúc có thể làm trình duyệt bỏ qua hộp thoại vị trí).
+- Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
+
 ## Lưu ý
 - Ảnh chỉ lưu trên trình duyệt của máy; xóa dữ liệu trình duyệt hoặc đổi máy có thể mất ảnh.
 - Giờ và GPS do thiết bị cung cấp, có thể bị giả lập; dấu ảnh không phải chứng cứ chống giả mạo tuyệt đối.
