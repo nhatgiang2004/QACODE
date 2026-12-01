@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.11.0">
+<meta name="app-version" content="2.12.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -221,7 +221,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.11.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.12.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -238,8 +238,8 @@ video.mirror{transform:scaleX(-1)}
       <div id="ovIconWrap" class="ov-icon" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="#f3a323" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </div>
-      <h2 id="ovTitle">Đang mở camera…</h2>
-      <p id="ovText">Nếu trình duyệt hỏi, hãy chọn <b>Cho phép</b> để dùng camera.</p>
+      <h2 id="ovTitle" hidden></h2>
+      <p id="ovText" hidden></p>
       <details class="guide" id="ovGuide" hidden>
         <summary>Hướng dẫn cấp lại quyền camera</summary>
         <h4>Android – Chrome</h4>
@@ -323,7 +323,7 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.11.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.12.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -413,7 +413,7 @@ function del(s,k){return new Promise((ok,no)=>{const t=db.transaction(s,'readwri
 /* ===================== Trạng thái chung ===================== */
 const $ = id => document.getElementById(id);
 const video = $('video');
-let cfg = {logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:false,showAccuracy:false,showPhotographer:true,nativeMode:false};
+let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true,nativeMode:false};
 
 /* ===================== KẾT NỐI MÁY CHỦ (Apps Script) =====================
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
@@ -481,7 +481,8 @@ function showOverlay(mode, errName, detail){
   const loading = mode==='loading';
   $('ovSpin').hidden=!loading; $('ovIconWrap').hidden=loading;
   $('ovGuide').hidden=loading;
-  if (loading){ $('ovTitle').textContent='Đang mở camera…'; $('ovText').innerHTML='Nếu trình duyệt hỏi, hãy chọn <b>Cho phép</b> để dùng camera.'; return; }
+  $('ovTitle').hidden=loading; $('ovText').hidden=loading;
+  if (loading) return;   // đang mở camera: chỉ hiện vòng xoay, không thông báo
   const m = CAM_MSG[errName] || CAM_MSG.other;
   $('ovTitle').textContent = m[0];
   $('ovText').textContent = m[1] || ('Lỗi: '+(detail||errName));
@@ -1275,7 +1276,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.12.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
@@ -1306,10 +1307,12 @@ async function init(){
   try{
     await openDB();
     const saved = await get(CF,'watermark'); if (saved && saved.value) cfg = {...cfg, ...saved.value};
+    // Nâng cấp cấu hình cũ 1 lần: bật hiển thị địa chỉ, tọa độ GPS, độ chính xác GPS
+    if (saved && saved.value && (saved.value.cfgV||0) < 2){ cfg.showAddress=true; cfg.showGps=true; cfg.showAccuracy=true; cfg.cfgV=2; put(CF,{key:'watermark',value:cfg}); }
     if (cfg.nativeMode){ cfg.nativeMode=false; put(CF,{key:'watermark',value:cfg}); }  /* luôn dùng khung chụp trong app (có dấu trực tiếp) */
     applyBrand(); await loadPhotos();
     // Lần đầu dùng trên máy này: mời người dùng nhập tên/logo của riêng họ
-    if (!saved) setTimeout(()=>{ openSheet('settings'); say('Chào mừng! Hãy nhập tên hiển thị và logo của bạn.',4500); }, 600);
+    /* Không hiện bảng cấu hình khi mở lần đầu – camera chạy ngay; người dùng tự vào Cài đặt khi cần */
   }catch(e){ say('Không mở được bộ nhớ ảnh: '+e.message, 5000); }
   // Hai hộp thoại xin quyền cùng lúc có thể khiến trình duyệt tự bỏ qua hộp thoại Vị trí.
   // Nếu quyền vị trí đã có → định vị ngay; nếu chưa → xin quyền camera trước, xong mới xin vị trí.

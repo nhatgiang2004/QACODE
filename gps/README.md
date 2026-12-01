@@ -28,7 +28,7 @@ Muốn có địa chỉ Google Maps, tải logo từ Google Drive và ghi nhật
 Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên không còn gặp trang cảnh báo của Google.
 
 ## 3. Nhiều người dùng
-- Mỗi điện thoại có cấu hình riêng: **Tên hiển thị (đơn vị)**, **Người chụp**, **logo**, dòng bổ sung. Lần đầu mở app sẽ tự hiện bảng cấu hình.
+- Mỗi điện thoại có cấu hình riêng: **Tên hiển thị (đơn vị)**, **Người chụp**, **logo**, dòng bổ sung. Vào Cài đặt để nhập thông tin (lần đầu mở app camera chạy ngay, không hiện bảng cấu hình).
 - Logo: chọn ảnh từ máy, hoặc **dán link ảnh** (link trực tiếp hoặc link chia sẻ Google Drive ở chế độ "Bất kỳ ai có đường liên kết") rồi bấm **Tải** → **Lưu cấu hình**. Logo hiển thị ở đầu app và trên ảnh chụp.
 
 ## 4. Lỗi camera
@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.11.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.12.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
