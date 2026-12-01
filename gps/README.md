@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.10.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.11.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
@@ -61,11 +61,14 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 
 ## 9. Gửi link qua Zalo
 - Trình duyệt bên trong Zalo không cho lấy GPS. Khi nhân viên bấm link trong Zalo, app hiện màn hình **"Mở bằng trình duyệt để định vị"**:
-  - Android: tự mở Chrome (1 lần) và có nút **Mở bằng Chrome**.
-  - iPhone: nút **Mở bằng Safari** (iOS 17 trở lên), hoặc làm theo hướng dẫn bấm ⋯ → Mở bằng trình duyệt / Sao chép link.
+  - App **tự chuyển ngay** sang Chrome (Android) / Safari (iPhone, iOS 17+). Chỉ khi không chuyển được mới hiện hướng dẫn bấm ⋯ → Mở bằng trình duyệt / Sao chép link.
   - Có tùy chọn "Tiếp tục trong Zalo" kèm hướng dẫn cấp quyền Vị trí cho Zalo (có máy vẫn không được).
 - Khi đã mở trong Chrome/Safari, app gợi ý **Thêm vào màn hình chính**. Từ lần sau nhân viên mở app bằng biểu tượng trên màn hình, không cần qua Zalo nữa.
 - Mẫu tin nhắn gửi nhân viên: "Bấm link → chọn Mở bằng Chrome/Safari → Cho phép Camera và Vị trí → Thêm vào màn hình chính."
+
+## 10. Chia sẻ ảnh qua Zalo
+- App chuẩn bị sẵn bản gửi nhẹ (cạnh dài 2048 px) ngay khi chọn ảnh, chỉ gửi file ảnh (không kèm chữ), tối đa 10 ảnh mỗi lượt; còn lại bấm **Gửi tiếp**.
+- Nếu máy không chia sẻ trực tiếp được, ảnh được lưu về máy để đính kèm trong Zalo.
 
 ## Lưu ý
 - Ảnh chỉ lưu trên trình duyệt của máy; xóa dữ liệu trình duyệt hoặc đổi máy có thể mất ảnh.

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.10.0">
+<meta name="app-version" content="2.11.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -221,7 +221,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.10.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.11.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -323,7 +323,7 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.10.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.11.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -375,11 +375,12 @@ video.mirror{transform:scaleX(-1)}
 </div>
 
 <div class="upd" id="updBar"><span id="updText">Có phiên bản mới.</span><button onclick="applyUpdate()">Cập nhật</button></div>
+<div class="gate" id="splash" hidden><div class="gate-box"><div class="spinner" style="margin:0 auto 16px"></div><h2>Đang mở bằng trình duyệt…</h2><p>Nếu được hỏi, chọn <b>Mở</b> để chuyển sang Safari/Chrome.</p></div></div>
 <!-- Màn hình khi mở link trong Zalo / Facebook -->
 <div class="gate" id="gate" hidden>
   <div class="gate-box">
     <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.1-7-11.6a7 7 0 0 1 14 0c0 5.5-7 11.6-7 11.6z"/><circle cx="12" cy="9.8" r="2.6"/></svg></div>
-    <h2>Mở bằng trình duyệt để định vị</h2>
+    <h2>Chưa tự mở được trình duyệt</h2>
     <p>Bạn đang mở app trong <b id="gateApp">Zalo</b>. Trình duyệt của Zalo <b>không cho lấy vị trí GPS</b>, nên ảnh sẽ không có địa chỉ.</p>
     <button class="btn btn-gold gate-main" id="gateOpen" onclick="openInBrowser()">Mở bằng Chrome</button>
     <div class="gate-steps" id="gateSteps">
@@ -680,11 +681,11 @@ function copyLink(){ const u=cleanUrl();
   (navigator.clipboard&&navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>say('Đã sao chép link. Mở Safari/Chrome và dán vào thanh địa chỉ.',5000))
   .catch(()=>{ prompt('Sao chép link này rồi dán vào Safari/Chrome:', u); }); }
 // Mở trang hiện tại bằng trình duyệt thật (thoát khỏi trình duyệt trong Zalo)
-function openInBrowser(){
+function openInBrowser(auto){
   const u=cleanUrl();
   if (IS_ANDROID) location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
   else if (IS_IOS) location.href='x-safari-'+u;        // iOS 17+: mở thẳng Safari
-  setTimeout(()=>{ if (!document.hidden){ $('gateSteps').scrollIntoView({behavior:'smooth'}); say('Nếu chưa mở được, làm theo các bước bên dưới.',4000); } }, 1500);
+  if (!auto) setTimeout(()=>{ if (!document.hidden){ $('gateSteps').scrollIntoView({behavior:'smooth'}); say('Nếu chưa mở được, làm theo các bước bên dưới.',4000); } }, 1500);
 }
 function showGate(){
   const app = inZalo() ? 'Zalo' : (/FBAN|FBAV|FB_IAB|Messenger/i.test(UA) ? 'Facebook/Messenger' : 'ứng dụng chat');
@@ -944,7 +945,7 @@ async function processAndSave(source, w, h, when){
   await put(PH,{id:makeId(),blob,createdAt:when.toISOString(),
     lat:gps?gps.lat:null,lng:gps?gps.lng:null,accuracy:gps?gps.accuracy:null,address:gps?gps.address:'',sessionId});
   await loadPhotos();
-  showReview(blob);
+  showReview(blob); if (photos[0]) prepareShare([photos[0]]);
   if (!gps) say('Đã lưu ảnh (chưa có vị trí).');
 }
 
@@ -973,41 +974,95 @@ function renderGrid(){
     el.innerHTML=`<img alt="" loading="lazy"><span class="tick">${selectedIds.has(p.id)?'✓':''}</span><button class="zoom" aria-label="Xem ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><time></time>${p.shared?'<span class="shared">Đã chia sẻ</span>':''}${p.imported?'<span class="shared" style="top:auto;bottom:22px;background:#d92d20">Tải lên</span>':''}`;
     el.querySelector('img').src=u;
     el.querySelector('time').textContent=new Date(p.createdAt).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
-    el.onclick=()=>{ selectedIds.has(p.id)?selectedIds.delete(p.id):selectedIds.add(p.id); renderGrid(); };
+    el.onclick=()=>{ selectedIds.has(p.id)?selectedIds.delete(p.id):selectedIds.add(p.id); pendingShare=[]; renderGrid(); };
     el.querySelector('.zoom').onclick=ev=>{ ev.stopPropagation(); openViewer(p.id); };
     g.append(el);
   }
   const n=selectedIds.size;
-  $('shareBtn').textContent = n ? `Chia sẻ Zalo (${n})` : 'Chia sẻ Zalo';
+  if (pendingShare.length && pendingShare.some(p=>!photos.find(x=>x.id===p.id))) pendingShare=[];
   $('delBtn').textContent = n ? `Xóa (${n})` : 'Xóa';
-  $('shareBtn').disabled = $('delBtn').disabled = !n;
+  $('delBtn').disabled = !n; updateShareBtn(); prepareShare(selectedPhotos());
   $('selAllBtn').textContent = (n && n===photos.length) ? 'Bỏ chọn' : 'Chọn tất cả';
   $('selAllBtn').hidden = !photos.length;
 }
-function toggleSelectAll(){ if (selectedIds.size===photos.length) selectedIds.clear(); else photos.forEach(p=>selectedIds.add(p.id)); renderGrid(); }
+function toggleSelectAll(){ pendingShare=[]; if (selectedIds.size===photos.length) selectedIds.clear(); else photos.forEach(p=>selectedIds.add(p.id)); renderGrid(); }
 const selectedPhotos = () => photos.filter(p=>selectedIds.has(p.id));
 
-async function sharePhotos(ps){
-  if (!ps.length) return say('Hãy chọn ảnh cần chia sẻ.');
-  const fs = ps.map((p,i)=>new File([p.blob],'VNPOST_'+p.createdAt.slice(0,19).replace(/[-:T]/g,'')+'_'+(i+1)+'.jpg',{type:'image/jpeg'}));
-  try{
-    if (navigator.share && navigator.canShare && navigator.canShare({files:fs})){
-      await navigator.share({files:fs, title:'VNPOST CAMERA', text:'Ảnh ghi nhận hiện trường'});
-      await markShared(ps);
-      say('Đã chia sẻ. Gửi xong, bấm “Kết thúc phiên chụp” để xóa ảnh khỏi máy.',5000);
-    } else {
-      for (const f of fs){ const u=URL.createObjectURL(f),a=document.createElement('a'); a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,350)); URL.revokeObjectURL(u); }
-      await markShared(ps);
-      say('Ảnh đã tải xuống máy; mở Zalo và đính kèm ảnh.',4500);
-    }
-  }catch(e){ if (e.name!=='AbortError') say('Chia sẻ lỗi: '+e.message); }
+/* ---------- Chia sẻ qua Zalo ----------
+   Lỗi hay gặp trước đây: ảnh gốc quá nặng (4–6 MB/ảnh), gửi quá nhiều ảnh một lần, kèm chữ (Zalo nhận lỗi),
+   và gọi chia sẻ sau khi xử lý lâu nên trình duyệt chặn. Cách làm mới:
+   - Chuẩn bị sẵn bản gửi (cạnh dài 2048 px, ~0,5 MB) ngay khi chọn ảnh → bấm Chia sẻ là gửi ngay.
+   - Chỉ gửi file ảnh (không kèm chữ), tối đa 10 ảnh / 20 MB mỗi lượt; còn lại bấm "Gửi tiếp".
+   - Lỗi thì tự chuyển sang lưu ảnh về máy để đính kèm trong Zalo. */
+const SHARE_MAX_FILES=10, SHARE_MAX_BYTES=20*1024*1024, SHARE_EDGE=2048;
+const shareCache=new Map(), sharePrep=new Map();
+let sharing=false, pendingShare=[];
+function shareName(p){ return 'VNPOST_'+p.createdAt.slice(0,19).replace(/[-:]/g,'').replace('T','_')+'_'+p.id.slice(-4)+'.jpg'; }
+function makeShareFile(p){
+  if (shareCache.has(p.id)) return Promise.resolve(shareCache.get(p.id));
+  if (sharePrep.has(p.id)) return sharePrep.get(p.id);
+  const job=(async()=>{
+    let blob=p.blob;
+    try{
+      const img=await loadImage(p.blob), r=Math.min(1, SHARE_EDGE/Math.max(img.naturalWidth,img.naturalHeight));
+      if (r<1 || p.blob.size>1.5*1024*1024){
+        const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*r); c.height=Math.round(img.naturalHeight*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.85)) || p.blob;
+      }
+    }catch(e){}
+    const f=new File([blob], shareName(p), {type:'image/jpeg', lastModified:Date.now()});
+    shareCache.set(p.id,f); sharePrep.delete(p.id); return f;
+  })();
+  sharePrep.set(p.id,job); return job;
 }
-function shareSelected(){ return sharePhotos(selectedPhotos()); }
+function prepareShare(ps){ ps.forEach(p=>{ makeShareFile(p).catch(()=>{}); }); }
+async function saveToDevice(ps){
+  for (const p of ps){ const f=await makeShareFile(p), u=URL.createObjectURL(f), a=document.createElement('a');
+    a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,400)); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+}
+function updateShareBtn(){
+  const n=selectedIds.size;
+  $('shareBtn').textContent = pendingShare.length ? `Gửi tiếp ${pendingShare.length} ảnh` : (n ? `Chia sẻ Zalo (${n})` : 'Chia sẻ Zalo');
+  $('shareBtn').disabled = !(n || pendingShare.length);
+}
+async function sharePhotos(ps){
+  if (sharing) return; if (!ps.length) return say('Hãy chọn ảnh cần chia sẻ.');
+  // Lấy lô ảnh: tối đa 10 ảnh và 20 MB
+  let files=[], used=[], bytes=0;
+  const ready = ps.every(p=>shareCache.has(p.id));
+  if (!ready){ say('Đang chuẩn bị ảnh…',1500); for (const p of ps.slice(0,SHARE_MAX_FILES)) await makeShareFile(p); }
+  for (const p of ps){ const f=shareCache.get(p.id); if (!f) break;
+    if (files.length>=SHARE_MAX_FILES || (files.length && bytes+f.size>SHARE_MAX_BYTES)) break;
+    files.push(f); used.push(p); bytes+=f.size; }
+  const rest = ps.slice(used.length);
+  const canWebShare = navigator.share && navigator.canShare && navigator.canShare({files});
+  sharing=true;
+  try{
+    if (canWebShare){
+      await navigator.share({files});                    // chỉ gửi ảnh, không kèm chữ
+      await markShared(used);
+      pendingShare = rest; updateShareBtn();
+      if (rest.length){ prepareShare(rest); say(`Đã gửi ${used.length} ảnh. Bấm “Gửi tiếp ${rest.length} ảnh” để gửi phần còn lại.`,5000); }
+      else say('Đã chia sẻ. Gửi xong, bấm “Kết thúc phiên chụp” để xóa ảnh khỏi máy.',5000);
+    } else {
+      await saveToDevice(ps); await markShared(ps); pendingShare=[]; updateShareBtn();
+      say('Máy không hỗ trợ chia sẻ trực tiếp: ảnh đã được lưu về máy. Mở Zalo → chọn ảnh từ thư viện để gửi.',6000);
+    }
+  }catch(e){
+    if (e.name==='AbortError'){ /* người dùng đóng bảng chia sẻ – không phải lỗi */ }
+    else if (e.name==='NotAllowedError'){ prepareShare(ps); say('Trình duyệt yêu cầu bấm lại: hãy bấm Chia sẻ thêm một lần.',4500); }
+    else { try{ await saveToDevice(used.length?used:ps); }catch(_){}
+      say('Không chia sẻ trực tiếp được ('+(e.name||'lỗi')+'). Ảnh đã lưu về máy – mở Zalo và chọn ảnh từ thư viện.',6500); }
+  } finally { sharing=false; }
+}
+function shareSelected(){ return sharePhotos(pendingShare.length ? pendingShare : selectedPhotos()); }
 async function deleteSelected(){
   const ps=selectedPhotos(); if (!ps.length) return say('Chưa chọn ảnh.');
   if (!confirm('Xóa '+ps.length+' ảnh khỏi máy? Không thể khôi phục.')) return;
-  for (const p of ps) await del(PH,p.id); selectedIds.clear(); await loadPhotos(); renderGrid(); say('Đã xóa '+ps.length+' ảnh.');
+  for (const p of ps) await del(PH,p.id); dropShareCache(ps.map(p=>p.id)); selectedIds.clear(); await loadPhotos(); renderGrid(); say('Đã xóa '+ps.length+' ảnh.');
 }
+function dropShareCache(ids){ ids.forEach(id=>{ shareCache.delete(id); }); }
 async function markShared(ps){ for (const p of ps){ p.shared=true; await put(PH,p); } renderGrid(); }
 async function finishSession(){
   if (!photos.length) return say('Chưa có ảnh nào trên máy.');
@@ -1021,16 +1076,17 @@ async function finishSession(){
     catch(e){ logNote=' (Không ghi được nhật ký: '+e.message+')'; }
   }
   for (const p of photos) await del(PH,p.id);
+  shareCache.clear(); pendingShare=[];
   selectedIds.clear(); sessionId=makeId(); await loadPhotos(); renderGrid(); closeSheets();
   say('Đã kết thúc phiên và xóa '+n+' ảnh khỏi máy.'+logNote, 5000);
 }
 
 /* Xem ảnh lớn */
 let viewerUrl=null;
-function openViewer(id){ const p=photos.find(x=>x.id===id); if(!p) return; viewerId=id; viewerUrl=URL.createObjectURL(p.blob); $('viewerImg').src=viewerUrl; $('viewer').classList.add('show'); }
+function openViewer(id){ const p=photos.find(x=>x.id===id); if(!p) return; prepareShare([p]); viewerId=id; viewerUrl=URL.createObjectURL(p.blob); $('viewerImg').src=viewerUrl; $('viewer').classList.add('show'); }
 function closeViewer(){ $('viewer').classList.remove('show'); if(viewerUrl) URL.revokeObjectURL(viewerUrl); viewerUrl=null; viewerId=null; }
 function shareOne(){ const p=photos.find(x=>x.id===viewerId); if(p) sharePhotos([p]); }
-async function deleteOne(){ if(!viewerId||!confirm('Xóa ảnh này khỏi máy?')) return; await del(PH,viewerId); selectedIds.delete(viewerId); closeViewer(); await loadPhotos(); renderGrid(); say('Đã xóa ảnh.'); }
+async function deleteOne(){ if(!viewerId||!confirm('Xóa ảnh này khỏi máy?')) return; await del(PH,viewerId); dropShareCache([viewerId]); selectedIds.delete(viewerId); closeViewer(); await loadPhotos(); renderGrid(); say('Đã xóa ảnh.'); }
 
 /* ===================== Bottom sheet ===================== */
 function openSheet(id){
@@ -1219,7 +1275,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
@@ -1241,8 +1297,12 @@ if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigat
 /* ===================== Khởi động ===================== */
 async function init(){
   // Mở trong Zalo/Facebook: hiện hướng dẫn mở bằng trình duyệt trước khi xin quyền camera/vị trí
-  if (needGate()){ showGate(); if (IS_ANDROID){ let tried=false; try{ tried=!!sessionStorage.getItem('VNPOST_AUTO_OPEN'); sessionStorage.setItem('VNPOST_AUTO_OPEN','1'); }catch(e){ tried=true; }
-    if (!tried) setTimeout(()=>{ try{ openInBrowser(); }catch(e){} }, 400); }  /* tự mở Chrome 1 lần, tránh vòng lặp */ await new Promise(r=>gateResolve=r); }
+  if (needGate()){
+    // Tự chuyển sang Chrome (Android) / Safari (iPhone) ngay; chỉ hiện hướng dẫn nếu không chuyển được.
+    let tried=false; try{ tried=!!sessionStorage.getItem('VNPOST_AUTO_OPEN'); sessionStorage.setItem('VNPOST_AUTO_OPEN','1'); }catch(e){ tried=true; }
+    if (!tried && (IS_ANDROID || IS_IOS)){ $('splash').hidden=false; try{ openInBrowser(true); }catch(e){} await new Promise(r=>setTimeout(r,1800)); $('splash').hidden=true; }
+    showGate(); await new Promise(r=>gateResolve=r);
+  }
   try{
     await openDB();
     const saved = await get(CF,'watermark'); if (saved && saved.value) cfg = {...cfg, ...saved.value};
