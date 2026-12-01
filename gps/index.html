@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.7.1">
+<meta name="app-version" content="2.7.2">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -201,7 +201,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.1</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.2</span>
   </header>
 
   <section class="stage" id="stage">
@@ -310,7 +310,7 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.7.1</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.7.2</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -334,9 +334,11 @@ video.mirror{transform:scaleX(-1)}
         <li>Vị trí = GPS gốc trong ảnh. Không có thì ghi “Không có dữ liệu vị trí gốc”.</li>
         <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN”. Không dùng giờ/vị trí hiện tại.</li>
         <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
-      <details class="gps-card"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
-        <div class="field" style="border:0"><label for="newPass">Mật khẩu mới</label><div class="pw"><input id="newPass" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('newPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-        <button class="sbtn s-soft" style="width:100%" onclick="makePassHash()">Tạo mã mật khẩu</button>
+      <details class="gps-card" id="pwBox"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
+        <div class="field" style="border:0;padding:6px 0"><label for="oldPass">Mật khẩu hiện tại</label><div class="pw"><input id="oldPass" type="password" autocomplete="current-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('oldPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="field" style="border:0;padding:6px 0"><label for="newPass">Mật khẩu mới (tối thiểu 6 ký tự)</label><div class="pw"><input id="newPass" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('newPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="field" style="border:0;padding:6px 0"><label for="newPass2">Nhập lại mật khẩu mới</label><div class="pw"><input id="newPass2" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('newPass2',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <button class="sbtn s-primary" style="width:100%;margin-top:6px" onclick="savePassword()">Lưu mật khẩu mới</button>
         <p class="note" id="newHash" style="word-break:break-all"></p></details>
       <button class="sbtn s-danger" style="width:100%;margin-top:6px" onclick="adminLogout()">Thoát quyền Admin</button>
     </div>
@@ -1036,15 +1038,37 @@ async function adminLogin(){
   try{
     if (inAppsScript()) ok = await gasRun('checkAdmin', pw);
     else if (API_URL) ok = (await apiPost({action:'admin', password:pw})).valid;
-    else ok = (await sha256(pw)) === ADMIN_PASS_SHA256;
+    else ok = (await sha256(pw)) === adminHash();
   }catch(e){ return say('Không kiểm tra được mật khẩu: '+e.message); }
   $('adminPass').value=''; $('adminPass').type='password';
   if (!ok) return say('Sai mật khẩu Admin.');
   adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin (15 phút).');
 }
 function adminLogout(){ adminUntil=0; renderAdmin(); closeSheets(); }
-async function makePassHash(){ const v=$('newPass').value; if (v.length<6) return say('Mật khẩu tối thiểu 6 ký tự.');
-  $('newHash').innerHTML='Mở <b>index.html</b>, thay giá trị <b>ADMIN_PASS_SHA256</b> bằng mã sau rồi upload lại:<br><code>'+(await sha256(v))+'</code>'; }
+// Mật khẩu đang dùng: mật khẩu đã đổi trên máy này (localStorage) hoặc mật khẩu mặc định trong code
+const ADMIN_KEY='VNPOST_ADMIN_HASH';
+const adminHash = () => { try{ return localStorage.getItem(ADMIN_KEY) || ADMIN_PASS_SHA256; }catch(e){ return ADMIN_PASS_SHA256; } };
+async function savePassword(){
+  const o=$('oldPass').value, n=$('newPass').value, n2=$('newPass2').value;
+  if (!o || !n) return say('Nhập đủ mật khẩu hiện tại và mật khẩu mới.');
+  if (n.length<6) return say('Mật khẩu mới tối thiểu 6 ký tự.');
+  if (n!==n2) return say('Hai lần nhập mật khẩu mới không khớp.');
+  try{
+    if (inAppsScript() || API_URL){
+      // Có máy chủ: đổi mật khẩu trên máy chủ, áp dụng cho mọi máy
+      const r = inAppsScript() ? await gasRun('changeAdmin', o, n) : await apiPost({action:'changeAdmin', password:o, newPassword:n});
+      if (!(r===true || (r && r.changed))) return say('Mật khẩu hiện tại không đúng.');
+      $('newHash').textContent='Đã đổi mật khẩu trên máy chủ – áp dụng cho mọi máy.';
+    } else {
+      if ((await sha256(o)) !== adminHash()) return say('Mật khẩu hiện tại không đúng.');
+      const h = await sha256(n);
+      localStorage.setItem(ADMIN_KEY, h);
+      $('newHash').innerHTML='Đã lưu mật khẩu mới trên máy này. Muốn áp dụng cho <b>mọi máy</b>: thay giá trị <b>ADMIN_PASS_SHA256</b> trong index.html bằng mã sau rồi upload lại:<br><code>'+h+'</code>';
+    }
+    ['oldPass','newPass','newPass2'].forEach(id=>{ $(id).value=''; $(id).type='password'; });
+    say('Đã lưu mật khẩu Admin mới.',4000);
+  }catch(e){ say('Không đổi được mật khẩu: '+e.message,5000); }
+}
 
 // Đọc EXIF của JPEG: DateTimeOriginal (+ OffsetTimeOriginal) và GPS
 function parseExif(buf){
@@ -1109,7 +1133,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 let newVersion = null;
 async function checkVersion(manual){
   try{
