@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.9.0">
+<meta name="app-version" content="2.10.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -65,7 +65,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* ---------- Khung camera ---------- */
 .stage{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:22px;overflow:hidden;background:#000}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}
 video.mirror{transform:scaleX(-1)}
 .chips{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}
 .chip{pointer-events:auto;display:flex;align-items:center;gap:6px;max-width:70%;padding:7px 10px;border-radius:999px;
@@ -122,7 +122,13 @@ video.mirror{transform:scaleX(-1)}
 .shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .shutter:active i{transform:scale(.88)}
 .shutter.busy i{background:var(--gold)}
-.stampc{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.stampc{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.chips{-webkit-transform:translateZ(0);transform:translateZ(0)}
+.review{position:absolute;inset:0;z-index:5;background:#000;display:none;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.review.show{display:block;animation:rv .25s ease-out}
+.review img{width:100%;height:100%;object-fit:contain}
+.review span{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#18a058;color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px}
+@keyframes rv{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .gps-card{background:#f7f8fa;border:1px solid var(--sheet-line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.55}
 .gps-card .k{color:var(--sheet-muted);font-size:12px;font-weight:700}
 .gps-warn{background:#fff7e6;border-color:#f5d38a}
@@ -215,7 +221,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.9.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.10.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -224,6 +230,7 @@ video.mirror{transform:scaleX(-1)}
       <div class="chip" id="gpsChip" onclick="inAppBrowser()&&(!gps||gps.cached)?openInChrome():openGpsSheet()"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
     </div>
     <canvas id="stampCanvas" class="stampc"></canvas>
+    <div class="review" id="review" onclick="hideReview()"><img id="reviewImg" alt="Ảnh vừa chụp"><span>✓ Đã lưu ảnh</span></div>
     <div class="flash" id="flash"></div>
 
     <div class="overlay show" id="overlay" onclick="if(!event.target.closest('details') && !cfg.nativeMode) startCamera(true)"><div class="ov-inner">
@@ -315,12 +322,8 @@ video.mirror{transform:scaleX(-1)}
       <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Nhập ảnh có sẵn (cần mật khẩu)</button>
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
-    <div class="group-title">Cách chụp</div>
-    <div class="group">
-      <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
-    </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.9.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.10.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -774,7 +777,7 @@ async function updateStamp(force){
   try{
     if (c.width!==w||c.height!==h){ c.width=w; c.height=h; }
     const x=c.getContext('2d'); x.clearRect(0,0,w,h);
-    await drawWatermark(x,w,h,new Date(),true);
+    try{ await drawWatermark(x,w,h,new Date(),true); }catch(e){ console.error('stamp',e); }
     stampKey=key;
   } finally { stampBusy=false; }
 }
@@ -806,10 +809,10 @@ async function getLogoImg(){
 //  [logo trên nền trắng 140]  ↓39  [GIỜ:PHÚT cao 100, chữ mảnh hẹp] | [ngày / thứ]  ↓62  [địa chỉ 31]
 const SANS='StampSans, Roboto, "Segoe UI", Arial, sans-serif';
 const TIMEF='StampTime, "Roboto Condensed", sans-serif-condensed, "Arial Narrow", Roboto, Arial, sans-serif';
-const fontsReady = (async()=>{ try{ await Promise.all([
+const fontsReady = (async()=>{ try{ await Promise.race([new Promise(r=>setTimeout(r,2500)), Promise.all([
   document.fonts.load('400 100px StampTime','0123456789:'),
   document.fonts.load('400 40px StampSans','Thứ Ba 01/12/2026 Quốc Lộ ạ'),
-  document.fonts.load('500 40px StampSans','BƯU ĐIỆN')]); }catch(e){} })();
+  document.fonts.load('500 40px StampSans','BƯU ĐIỆN')])]); }catch(e){} })();
 // opts (chỉ dùng cho Admin nhập ảnh có sẵn): {imported:true, time:Date|null, gps:{lat,lng,address}|null}
 async function drawWatermark(ctx, w, h, when, preview, opts){
   await fontsReady;
@@ -884,6 +887,13 @@ async function drawWatermark(ctx, w, h, when, preview, opts){
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
+// Xem lại ảnh vừa chụp (đã đóng dấu) trong 1,5 giây – giống các app camera đóng dấu
+let reviewUrl=null, reviewTimer=null;
+function showReview(blob){
+  hideReview(); reviewUrl=URL.createObjectURL(blob); $('reviewImg').src=reviewUrl; $('review').classList.add('show');
+  reviewTimer=setTimeout(hideReview,1500);
+}
+function hideReview(){ clearTimeout(reviewTimer); $('review').classList.remove('show'); if (reviewUrl){ URL.revokeObjectURL(reviewUrl); reviewUrl=null; } }
 let busy=false;
 // Chụp ảnh tĩnh bằng ImageCapture.takePhoto() (chức năng chụp ảnh của camera, độ phân giải ảnh gốc)
 // Máy không hỗ trợ (iPhone) thì lấy khung hình độ phân giải cao nhất của camera.
@@ -934,7 +944,8 @@ async function processAndSave(source, w, h, when){
   await put(PH,{id:makeId(),blob,createdAt:when.toISOString(),
     lat:gps?gps.lat:null,lng:gps?gps.lng:null,accuracy:gps?gps.accuracy:null,address:gps?gps.address:'',sessionId});
   await loadPhotos();
-  say(gps ? 'Đã chụp và lưu ảnh trên máy.' : 'Đã lưu ảnh (chưa có vị trí).');
+  showReview(blob);
+  if (!gps) say('Đã lưu ảnh (chưa có vị trí).');
 }
 
 /* ===================== Thư viện ảnh ===================== */
@@ -1039,7 +1050,7 @@ let draftLogo, draftLogoUrl='';
 function fillSettings(){
   draftLogo = cfg.logo;
   $('watermarkTitle').value=cfg.title; $('watermarkNote').value=cfg.note; $('photographer').value=cfg.photographer||'';
-  $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false; $('nativeMode').checked=!!cfg.nativeMode;
+  $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false;
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
   previewLogo();
 }
@@ -1079,8 +1090,7 @@ async function loadLogoUrl(){
 async function saveSettings(){
   cfg.logo=draftLogo||null; cfg.logoUrl=draftLogo?draftLogoUrl:''; cfg.photographer=$('photographer').value.trim();
   cfg.showPhotographer=$('showPhotographer').checked;
-  const modeChanged = !!cfg.nativeMode !== $('nativeMode').checked; cfg.nativeMode=$('nativeMode').checked;
-  if (modeChanged){ if (cfg.nativeMode){ cam.wanted=false; stopTracks(); showOverlay('error','native'); } else startCamera(true); }
+
   cfg.title=$('watermarkTitle').value.trim()||'BƯU ĐIỆN VIỆT NAM'; cfg.note=$('watermarkNote').value.trim();
   cfg.showAddress=$('showAddress').checked; cfg.showGps=$('showGps').checked; cfg.showAccuracy=$('showAccuracy').checked;
   await put(CF,{key:'watermark',value:cfg}); applyBrand(); closeSheets(); say('Đã lưu cấu hình trên máy.');
@@ -1209,7 +1219,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
@@ -1236,6 +1246,7 @@ async function init(){
   try{
     await openDB();
     const saved = await get(CF,'watermark'); if (saved && saved.value) cfg = {...cfg, ...saved.value};
+    if (cfg.nativeMode){ cfg.nativeMode=false; put(CF,{key:'watermark',value:cfg}); }  /* luôn dùng khung chụp trong app (có dấu trực tiếp) */
     applyBrand(); await loadPhotos();
     // Lần đầu dùng trên máy này: mời người dùng nhập tên/logo của riêng họ
     if (!saved) setTimeout(()=>{ openSheet('settings'); say('Chào mừng! Hãy nhập tên hiển thị và logo của bạn.',4500); }, 600);

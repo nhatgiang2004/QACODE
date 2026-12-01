@@ -33,7 +33,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 
 ## 4. Lỗi camera
 - App tự nhận diện nguyên nhân (chưa cấp quyền, mở trong Zalo/Facebook, camera bị app khác dùng, không có HTTPS) và hiện hướng dẫn.
-- Camera tự mở khi vào app và tự thử lại khi lỗi tạm thời. Muốn dùng ứng dụng Camera của máy: Cài đặt → Cách chụp.
+- Camera tự mở khi vào app và tự thử lại khi lỗi tạm thời.
 - Quyền camera được lưu theo tên miền `<tên-tài-khoản>.github.io`. Lỡ bấm "Chặn" thì vào cài đặt trang web của trình duyệt để bật lại.
 
 ## 5. Dấu ảnh, GPS, cách chụp
@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.9.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.10.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
