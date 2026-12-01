@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.7.2">
+<meta name="app-version" content="2.9.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -45,7 +45,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .titles{min-width:0;flex:1}
 .ver{flex:none;font-size:11px;font-weight:800;color:#2c1d02;background:var(--gold);padding:5px 9px;border-radius:999px;cursor:pointer}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + var(--safe-t));z-index:45;display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#0b4a87;color:#fff;box-shadow:0 8px 24px #0007;font-size:13.5px;max-width:696px;margin:0 auto}
-.upd.show{display:flex}.upd span{flex:1}.upd button{background:var(--gold);color:#2c1d02;font-weight:800;border-radius:10px;padding:9px 12px}
+.upd.show{display:flex}
+.gate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 20%,#16233a,#070b13 75%);overflow:auto;display:flex;padding:calc(20px + var(--safe-t)) 18px calc(20px + var(--safe-b))}
+.gate[hidden]{display:none}
+.gate-box{margin:auto;width:100%;max-width:420px;text-align:center}
+.gate-ic{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:#f3a32322;color:var(--gold);display:grid;place-items:center}
+.gate-ic svg{width:36px;height:36px}
+.gate h2{margin:0 0 8px;font-size:20px}
+.gate p{margin:0 0 18px;color:#b8c4d6;font-size:14px;line-height:1.55}
+.gate-main{width:100%;font-size:16px;min-height:54px}
+.gate-steps{margin-top:16px;text-align:left;background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;color:#dfe7f2}
+.gate-steps ol,.gate .guide ol{margin:8px 0 10px;padding-left:20px;line-height:1.6;color:#b8c4d6}
+.gate-steps .btn{width:100%;min-height:44px}
+.gate .guide{margin-top:12px;text-align:left}.upd span{flex:1}.upd button{background:var(--gold);color:#2c1d02;font-weight:800;border-radius:10px;padding:9px 12px}
 .titles h1{margin:0;font-size:16px;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .titles small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:var(--muted);letter-spacing:.6px;margin-top:2px}
 .iconbtn{width:42px;height:42px;border-radius:12px;background:#ffffff12;display:grid;place-items:center;flex:none}
@@ -71,7 +83,7 @@ video.mirror{transform:scaleX(-1)}
 .overlay{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
   text-align:center;padding:24px 22px;background:radial-gradient(circle at 50% 30%,#16233a,#070b13 75%);overflow:auto}
 .overlay.show{display:flex}
-.overlay>:first-child{margin-top:auto}.overlay>:last-child{margin-bottom:auto}
+.ov-inner{margin:auto;display:flex;flex-direction:column;align-items:center;width:100%}
 .ov-icon{width:64px;height:64px;border-radius:20px;background:#ffffff10;display:grid;place-items:center;margin-bottom:14px}
 .ov-icon svg{width:32px;height:32px}
 .overlay h2{margin:0 0 8px;font-size:18px}
@@ -90,20 +102,22 @@ video.mirror{transform:scaleX(-1)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Dock dưới ---------- */
-.dock{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:2px;margin:8px 10px 0;
-  padding:10px 4px calc(10px + var(--safe-b));background:#121a2b;border:1px solid #ffffff14;border-bottom:0;border-radius:22px 22px 0 0}
-.dk{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:2px 0}
-.dk b{font-size:11.5px;font-weight:800;letter-spacing:.1px;color:#e9eef6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:0;margin:8px 0 0;
+  padding:8px 6px calc(8px + var(--safe-b));background:#0e1524;border-top:1px solid #ffffff14}
+.dk{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px 0;color:#aab6c8;transition:color .15s}
+.dk b{font-size:11px;font-weight:800;letter-spacing:.2px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dk:disabled{opacity:.35}
-.dk-ic{position:relative;width:46px;height:46px;border-radius:14px;background:#ffffff12;display:grid;place-items:center}
-.dk-ic svg{width:23px;height:23px}
-.dk-ic img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #ffffff40}
-.dk:active .dk-ic{background:#ffffff26}
-.dk-dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid #121a2b}
+.dk-ic{position:relative;width:52px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .15s}
+.dk-ic svg{width:24px;height:24px}
+.dk-ic img{width:30px;height:30px;object-fit:cover;border-radius:8px;border:1.5px solid #ffffffb0}
+.dk:active .dk-ic{background:#ffffff1a}
+.dk.active{color:var(--gold)}
+.dk.active .dk-ic{background:#f3a32326}
+.dk-dot{position:absolute;top:3px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #0e1524}
 .dk-dot.ok{background:var(--green)}.dk-dot.bad{background:var(--red)}
-.dk-center{margin-top:-20px}
+.dk-center{margin-top:-26px;color:#fff}
 .dk-center b{color:var(--gold)}
-.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#2c1d02;font-size:11px;font-weight:800;display:grid;place-items:center}
+.badge{position:absolute;top:-6px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:#2c1d02;font-size:11px;font-weight:800;display:grid;place-items:center}
 .shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;padding:4px;display:grid;place-items:center;background:#121a2b;box-shadow:0 6px 18px #0008}
 .shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .shutter:active i{transform:scale(.88)}
@@ -201,7 +215,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.7.2</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.9.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -212,17 +226,13 @@ video.mirror{transform:scaleX(-1)}
     <canvas id="stampCanvas" class="stampc"></canvas>
     <div class="flash" id="flash"></div>
 
-    <div class="overlay show" id="overlay">
+    <div class="overlay show" id="overlay" onclick="if(!event.target.closest('details') && !cfg.nativeMode) startCamera(true)"><div class="ov-inner">
       <div id="ovSpin" class="spinner"></div>
       <div id="ovIconWrap" class="ov-icon" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="#f3a323" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </div>
       <h2 id="ovTitle">Đang mở camera…</h2>
       <p id="ovText">Nếu trình duyệt hỏi, hãy chọn <b>Cho phép</b> để dùng camera.</p>
-      <div class="ov-actions" id="ovActions" hidden>
-        <button class="btn btn-gold" id="ovRetry" onclick="startCamera(true)">Thử lại</button>
-        <button class="btn btn-ghost" onclick="nativeCapture()">Chụp bằng ứng dụng Camera của máy</button>
-      </div>
       <details class="guide" id="ovGuide" hidden>
         <summary>Hướng dẫn cấp lại quyền camera</summary>
         <h4>Android – Chrome</h4>
@@ -233,16 +243,16 @@ video.mirror{transform:scaleX(-1)}
         <ol><li>Trình duyệt trong ứng dụng thường chặn camera.</li><li>Bấm <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari).</li></ol>
         <h4>Camera đang bận</h4>
         <ol><li>Đóng các ứng dụng khác đang dùng camera (Zalo, gọi video, Camera…).</li><li>Thử lại.</li></ol>
-      </details>
+      </details></div>
     </div>
   </section>
 
   <nav class="dock">
-    <button class="dk" id="thumbBtn" onclick="openSheet('gallery')"><span class="dk-ic" id="thumbIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><b>Ảnh đã chụp</b></button>
-    <button class="dk" onclick="openGpsSheet()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 1 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><i class="dk-dot" id="dockGpsDot"></i></span><b>Vị trí</b></button>
+    <button class="dk" id="thumbBtn" data-sheet="gallery" onclick="openSheet('gallery')"><span class="dk-ic" id="thumbIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="15" height="15" rx="2.5"/><path d="M7 2.5h11.5A2.5 2.5 0 0 1 21 5v11.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m3.5 18 4.2-4.2a1.5 1.5 0 0 1 2.1 0L13 17l1.6-1.6a1.5 1.5 0 0 1 2.1 0L18 16.7"/></svg></span><b>Ảnh đã chụp</b></button>
+    <button class="dk" data-sheet="gpsSheet" onclick="openGpsSheet()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.1-7-11.6a7 7 0 0 1 14 0c0 5.5-7 11.6-7 11.6z"/><circle cx="12" cy="9.8" r="2.6"/></svg><i class="dk-dot" id="dockGpsDot"></i></span><b>Vị trí</b></button>
     <div class="dk dk-center"><button class="shutter" id="shutter" aria-label="Chụp ảnh" onclick="capture()"><i></i></button><b>CHỤP ẢNH</b></div>
-    <button class="dk" id="flipBtn" disabled onclick="flipCamera()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2M9.5 16.5v-2h2"/></svg></span><b>Đổi camera</b></button>
-    <button class="dk" onclick="openSheet('settings')"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><b>Cài đặt</b></button>
+    <button class="dk" id="flipBtn" disabled onclick="flipCamera()"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M8.6 13.4a3.5 3.5 0 0 1 6-2.6l.6.6"/><path d="M15.4 13.6a3.5 3.5 0 0 1-6 2.6l-.6-.6"/><path d="M15.4 9.6v2h-2M8.6 17.4v-2h2"/></svg></span><b>Đổi camera</b></button>
+    <button class="dk" data-sheet="settings" onclick="openSheet('settings')"><span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4"/><circle cx="16" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17.5" r="2"/></svg></span><b>Cài đặt</b></button>
   </nav>
 </div>
 
@@ -310,7 +320,7 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch"><span>Chụp bằng ứng dụng Camera của máy<br><small style="color:var(--sheet-muted);font-size:12px">Ảnh gốc độ phân giải cao nhất, không hiển thị khung ngắm trong app</small></span><input id="nativeMode" type="checkbox"></label>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.7.2</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.9.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -362,6 +372,26 @@ video.mirror{transform:scaleX(-1)}
 </div>
 
 <div class="upd" id="updBar"><span id="updText">Có phiên bản mới.</span><button onclick="applyUpdate()">Cập nhật</button></div>
+<!-- Màn hình khi mở link trong Zalo / Facebook -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.1-7-11.6a7 7 0 0 1 14 0c0 5.5-7 11.6-7 11.6z"/><circle cx="12" cy="9.8" r="2.6"/></svg></div>
+    <h2>Mở bằng trình duyệt để định vị</h2>
+    <p>Bạn đang mở app trong <b id="gateApp">Zalo</b>. Trình duyệt của Zalo <b>không cho lấy vị trí GPS</b>, nên ảnh sẽ không có địa chỉ.</p>
+    <button class="btn btn-gold gate-main" id="gateOpen" onclick="openInBrowser()">Mở bằng Chrome</button>
+    <div class="gate-steps" id="gateSteps">
+      <b>Nếu nút trên không mở được:</b>
+      <ol id="gateList"></ol>
+      <button class="btn btn-ghost" onclick="copyLink()">Sao chép link</button>
+    </div>
+    <details class="guide" style="max-width:none">
+      <summary>Vẫn muốn dùng trong Zalo?</summary>
+      <ol id="gateZaloPerm"></ol>
+      <button class="btn btn-ghost" style="width:100%;margin:6px 0 10px" onclick="dismissGate()">Tiếp tục trong Zalo</button>
+    </details>
+  </div>
+</div>
+<div class="upd" id="installBar" style="background:#121a2b;border:1px solid #ffffff22"><span id="installText">Thêm VNPOST CAMERA vào màn hình chính để mở nhanh, không cần qua Zalo.</span><button id="installBtn" onclick="installApp()">Thêm</button><button onclick="hideInstall()" style="background:none;color:#fff;padding:9px 6px" aria-label="Đóng">✕</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -427,15 +457,15 @@ function cameraBlocker(){
 
 const CAM_MSG = {
   insecure:   ['Cần kết nối bảo mật HTTPS', 'Trình duyệt chỉ cho phép camera trên trang HTTPS. Hãy mở bằng đường dẫn https://….github.io/…', false],
-  inapp:      ['Trình duyệt trong Zalo/Facebook không hỗ trợ camera', 'Bấm ⋯ ở góc trên → “Mở bằng trình duyệt” (Chrome/Safari). Hoặc dùng nút bên dưới để chụp bằng ứng dụng Camera của máy.', false],
-  unsupported:['Trình duyệt không hỗ trợ camera trực tiếp', 'Hãy cập nhật Chrome/Safari mới nhất, hoặc chụp bằng ứng dụng Camera của máy — ảnh vẫn được đóng dấu GPS, giờ, logo.', false],
-  iframe:     ['Trang đang bị chặn quyền camera', 'Trang được nhúng trong khung không cho phép camera. Hãy mở trực tiếp đường dẫn ứng dụng trong Chrome/Safari, hoặc chụp bằng ứng dụng Camera của máy.', false],
+  inapp:      ['Trình duyệt trong Zalo/Facebook không hỗ trợ camera', 'Bấm ⋯ ở góc trên → “Mở bằng trình duyệt” (Chrome/Safari). ', false],
+  unsupported:['Trình duyệt không hỗ trợ camera trực tiếp', 'Hãy cập nhật Chrome/Safari mới nhất.', false],
+  iframe:     ['Trang đang bị chặn quyền camera', 'Trang được nhúng trong khung không cho phép camera. Hãy mở trực tiếp đường dẫn ứng dụng trong Chrome/Safari.', false],
   NotAllowedError:['Chưa được cấp quyền camera', 'Trình duyệt đang chặn camera cho trang này. Mở hướng dẫn bên dưới để bật lại quyền, sau đó tải lại trang – camera sẽ tự chạy.', true],
   NotFoundError:  ['Không tìm thấy camera', 'Thiết bị không có camera hoặc camera đã bị tắt trong cài đặt hệ thống.', true],
-  NotReadableError:['Camera đang được ứng dụng khác sử dụng', 'Đóng Zalo, cuộc gọi video hoặc ứng dụng Camera đang mở, rồi bấm thử lại.', true],
-  OverconstrainedError:['Camera không hỗ trợ cấu hình yêu cầu', 'Bấm thử lại; ứng dụng sẽ dùng cấu hình camera mặc định.', true],
+  NotReadableError:['Camera đang được ứng dụng khác sử dụng', 'Đóng Zalo, cuộc gọi video hoặc ứng dụng Camera đang mở. App sẽ tự mở lại camera.', true],
+  OverconstrainedError:['Camera không hỗ trợ cấu hình yêu cầu', 'Ứng dụng đang thử lại với cấu hình camera mặc định.', true],
   SecurityError:  ['Trình duyệt chặn camera vì lý do bảo mật', 'Mở trực tiếp đường dẫn ứng dụng trong Chrome/Safari (không mở trong khung nhúng hoặc ứng dụng chat).', true],
-  native:         ['Chế độ Camera của máy', 'Bấm nút chụp tròn bên dưới để mở ứng dụng Camera của điện thoại. Ảnh gốc sẽ được tự động đóng dấu logo, giờ và địa chỉ.', false],
+  native:         ['Chế độ Camera của máy', 'Bấm nút CHỤP ẢNH để mở Camera của điện thoại. Ảnh được tự động đóng dấu logo, giờ và địa chỉ.', false],
   NeedTap:        ['Chạm để bật camera', 'Trình duyệt yêu cầu bạn chạm một lần để bắt đầu hiển thị camera.', true],
   other:          ['Không mở được camera', '', true]
 };
@@ -446,13 +476,11 @@ function showOverlay(mode, errName, detail){
   ov.classList.add('show');
   const loading = mode==='loading';
   $('ovSpin').hidden=!loading; $('ovIconWrap').hidden=loading;
-  $('ovActions').hidden=loading; $('ovGuide').hidden=loading;
+  $('ovGuide').hidden=loading;
   if (loading){ $('ovTitle').textContent='Đang mở camera…'; $('ovText').innerHTML='Nếu trình duyệt hỏi, hãy chọn <b>Cho phép</b> để dùng camera.'; return; }
   const m = CAM_MSG[errName] || CAM_MSG.other;
   $('ovTitle').textContent = m[0];
   $('ovText').textContent = m[1] || ('Lỗi: '+(detail||errName));
-  $('ovRetry').hidden = !m[2];
-  $('ovRetry').textContent = 'Thử lại';
   $('ovGuide').open = false; if (errName==='native') $('ovGuide').hidden = true;
 }
 
@@ -487,8 +515,12 @@ async function startCamera(fromUser){
     if (name==='TrackStartError' || name==='AbortError') name='NotReadableError';
     if (name==='DevicesNotFoundError') name='NotFoundError';
     if (name==='NotAllowedError' && inAppBrowser()) name='inapp';
-    showOverlay('error', name, err && err.message); return;
+    showOverlay('error', name, err && err.message);
+    // Lỗi tạm thời (camera bận, cấu hình…) → tự thử lại tối đa 3 lần, không cần bấm nút
+    if (!['NotAllowedError','inapp','SecurityError','NotFoundError'].includes(name) && (cam.retries=(cam.retries||0)+1) <= 3) setTimeout(()=>{ if(!cam.stream) startCamera(false); }, 1500*cam.retries);
+    return;
   }
+  cam.retries = 0;
   video.srcObject = cam.stream;
   video.muted = true; video.setAttribute('playsinline','');
   const track = cam.stream.getVideoTracks()[0];
@@ -638,11 +670,52 @@ function gpsError(e){
   setGpsChip(msg, e.code===3 ? '' : 'bad');
 }
 // Zalo/Facebook: trình duyệt trong app thường không trả về vị trí (treo im lặng)
-function openInChrome(){
-  const u=location.href;
-  if (/Android/i.test(navigator.userAgent)) location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
-  else { try{ navigator.clipboard.writeText(u); }catch(e){} say('Đã sao chép link. Bấm ⋯ → “Mở bằng trình duyệt” hoặc dán link vào Safari.',6000); }
+const UA=navigator.userAgent, IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), IS_ANDROID=/Android/i.test(UA);
+const inZalo=()=>/Zalo/i.test(UA);
+function cleanUrl(){ const u=new URL(location.href); u.hash=''; return u.toString(); }
+function copyLink(){ const u=cleanUrl();
+  (navigator.clipboard&&navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>say('Đã sao chép link. Mở Safari/Chrome và dán vào thanh địa chỉ.',5000))
+  .catch(()=>{ prompt('Sao chép link này rồi dán vào Safari/Chrome:', u); }); }
+// Mở trang hiện tại bằng trình duyệt thật (thoát khỏi trình duyệt trong Zalo)
+function openInBrowser(){
+  const u=cleanUrl();
+  if (IS_ANDROID) location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+  else if (IS_IOS) location.href='x-safari-'+u;        // iOS 17+: mở thẳng Safari
+  setTimeout(()=>{ if (!document.hidden){ $('gateSteps').scrollIntoView({behavior:'smooth'}); say('Nếu chưa mở được, làm theo các bước bên dưới.',4000); } }, 1500);
 }
+function showGate(){
+  const app = inZalo() ? 'Zalo' : (/FBAN|FBAV|FB_IAB|Messenger/i.test(UA) ? 'Facebook/Messenger' : 'ứng dụng chat');
+  $('gateApp').textContent = app;
+  $('gateOpen').textContent = IS_IOS ? 'Mở bằng Safari' : 'Mở bằng Chrome';
+  $('gateList').innerHTML = IS_IOS
+    ? '<li>Bấm nút <b>⋯</b> hoặc biểu tượng <b>la bàn/chia sẻ</b> ở góc trên/dưới màn hình '+app+'.</li><li>Chọn <b>Mở bằng Safari</b> / <b>Mở trong trình duyệt</b>.</li><li>Hoặc bấm “Sao chép link” rồi dán vào Safari.</li>'
+    : '<li>Bấm nút <b>⋮</b> hoặc <b>⋯</b> ở góc phải trên màn hình '+app+'.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Chrome).</li><li>Hoặc bấm “Sao chép link” rồi dán vào Chrome.</li>';
+  $('gateZaloPerm').innerHTML = IS_IOS
+    ? '<li>Cài đặt → <b>'+app+'</b> → <b>Vị trí</b> → <b>Khi dùng ứng dụng</b>, bật <b>Vị trí chính xác</b>.</li><li>Cài đặt → Quyền riêng tư &amp; Bảo mật → <b>Dịch vụ định vị: Bật</b>.</li><li>Mở lại link trong '+app+'. Một số phiên bản '+app+' vẫn không cho định vị dù đã cấp quyền.</li>'
+    : '<li>Cài đặt điện thoại → Ứng dụng → <b>'+app+'</b> → Quyền → <b>Vị trí</b> → <b>Chỉ cho phép khi dùng ứng dụng</b>, bật <b>Dùng vị trí chính xác</b>.</li><li>Bật <b>Vị trí/GPS</b> trên thanh thông báo.</li><li>Mở lại link trong '+app+'. Một số phiên bản '+app+' vẫn không cho định vị dù đã cấp quyền.</li>';
+  $('gate').hidden=false;
+}
+function dismissGate(){ try{ sessionStorage.setItem('VNPOST_GATE_SKIP','1'); }catch(e){} $('gate').hidden=true; gateResolve && gateResolve(); }
+let gateResolve=null;
+function needGate(){ if (!inAppBrowser()) return false; try{ return !sessionStorage.getItem('VNPOST_GATE_SKIP'); }catch(e){ return true; } }
+
+// Gợi ý thêm vào màn hình chính (chỉ khi đang ở Chrome/Safari thật)
+let installEvt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; });
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+function maybeShowInstall(){
+  if (isStandalone() || inAppBrowser()) return;
+  try{ if (localStorage.getItem('VNPOST_INSTALL_HIDE')) return; }catch(e){}
+  if (IS_IOS){ $('installText').innerHTML='Thêm vào màn hình chính: bấm <b>Chia sẻ</b> <span style="font-size:15px">⎋</span> → <b>Thêm vào MH chính</b>. Lần sau mở thẳng app, không qua Zalo.'; $('installBtn').hidden=true; }
+  $('installBar').classList.add('show');
+}
+async function installApp(){
+  if (installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null; if (r.outcome==='accepted') hideInstall(); }
+  else say('Bấm ⋮ trên Chrome → “Thêm vào màn hình chính” (Cài đặt ứng dụng).',5000);
+}
+function hideInstall(){ $('installBar').classList.remove('show'); try{ localStorage.setItem('VNPOST_INSTALL_HIDE','1'); }catch(e){} }
+
+function openInChrome(){ return openInBrowser(); }
 let gpsHangTimer=null;
 function startGPS(){
   const block=gpsBlocker();
@@ -834,7 +907,8 @@ document.addEventListener('pointerdown', ()=>{ if (!gps) locateOnGesture(); }, {
 async function capture(){
   if (busy) return;
   locateOnGesture();
-  if (!camLive()){ nativeCapture(); return; }   // Chế độ Camera của máy, hoặc camera trong app không chạy
+  if (cfg.nativeMode){ nativeCapture(); return; }   // Chỉ khi bật chế độ Camera của máy trong Cài đặt
+  if (!camLive()){ startCamera(true); say('Đang mở camera, vui lòng chụp lại sau giây lát.'); return; }
   busy=true; $('shutter').classList.add('busy');
   const when = new Date();
   try{
@@ -955,8 +1029,10 @@ function openSheet(id){
   if (id==='gpsSheet') renderGpsSheet();
   if (id==='adminSheet') renderAdmin();
   $(id).classList.add('show'); $('backdrop').classList.add('show');
+  document.querySelectorAll('.dk[data-sheet]').forEach(b=>b.classList.toggle('active', b.dataset.sheet===id));
 }
-function closeSheets(){ document.querySelectorAll('.sheet.show').forEach(s=>s.classList.remove('show')); $('backdrop').classList.remove('show'); }
+function closeSheets(){ document.querySelectorAll('.sheet.show').forEach(s=>s.classList.remove('show')); $('backdrop').classList.remove('show');
+  document.querySelectorAll('.dk.active').forEach(b=>b.classList.remove('active')); }
 
 /* ===================== Cấu hình ===================== */
 let draftLogo, draftLogoUrl='';
@@ -1133,7 +1209,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.9.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
@@ -1154,6 +1230,9 @@ if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigat
 
 /* ===================== Khởi động ===================== */
 async function init(){
+  // Mở trong Zalo/Facebook: hiện hướng dẫn mở bằng trình duyệt trước khi xin quyền camera/vị trí
+  if (needGate()){ showGate(); if (IS_ANDROID){ let tried=false; try{ tried=!!sessionStorage.getItem('VNPOST_AUTO_OPEN'); sessionStorage.setItem('VNPOST_AUTO_OPEN','1'); }catch(e){ tried=true; }
+    if (!tried) setTimeout(()=>{ try{ openInBrowser(); }catch(e){} }, 400); }  /* tự mở Chrome 1 lần, tránh vòng lặp */ await new Promise(r=>gateResolve=r); }
   try{
     await openDB();
     const saved = await get(CF,'watermark'); if (saved && saved.value) cfg = {...cfg, ...saved.value};
@@ -1170,6 +1249,7 @@ async function init(){
   if (!geoGranted){ await Promise.race([camDone, new Promise(r=>setTimeout(r,8000))]); startGPS(); }
   updateStamp(true);
   checkVersion(false);
+  setTimeout(maybeShowInstall, 4000);
 }
 init();
 </script>
