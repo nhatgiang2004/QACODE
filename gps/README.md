@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.12.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.13.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
@@ -74,3 +74,10 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Ảnh chỉ lưu trên trình duyệt của máy; xóa dữ liệu trình duyệt hoặc đổi máy có thể mất ảnh.
 - Giờ và GPS do thiết bị cung cấp, có thể bị giả lập; dấu ảnh không phải chứng cứ chống giả mạo tuyệt đối.
 - Repository Public nghĩa là ai cũng xem được mã nguồn (không chứa ảnh hay dữ liệu của người dùng). URL Apps Script trong `index.html` cũng sẽ công khai.
+
+## 11. Mẫu dấu ảnh (v2.13.0)
+
+- Trên màn hình chụp có nút **Mẫu**. Bấm vào sẽ mở bảng chọn 6 mẫu, mỗi mẫu có ảnh xem trước trực tiếp: VNPOST (mặc định), Thời gian & Vị trí, Điểm danh, Đã hoàn thành, Tuần tra, Dịch vụ.
+- Mẫu đã chọn áp dụng cho cả khung ngắm và ảnh chụp, và được lưu riêng trên từng máy.
+- Các mẫu Điểm danh, Đã hoàn thành, Tuần tra, Dịch vụ có ô để sửa nhãn (tên dịch vụ, chi tiết, số điện thoại...).
+- Khi cập nhật bản này, chỉ cần tải lên GitHub 2 tệp `index.html` và `version.json`.

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.12.0">
+<meta name="app-version" content="2.13.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -70,6 +70,14 @@ video.mirror{transform:scaleX(-1)}
 .chips{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}
 .chip{pointer-events:auto;display:flex;align-items:center;gap:6px;max-width:70%;padding:7px 10px;border-radius:999px;
   background:#0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;font-weight:600}
+.tplbtn{flex:none;color:#fff;font-weight:800;font-size:13px;border:1px solid #ffffff40}
+.tplbtn svg{width:16px;height:16px}
+.tplgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl{display:flex;flex-direction:column;gap:8px;padding:6px;border-radius:14px;border:2px solid transparent;background:#f7f8fa;text-align:center}
+.tpl canvas{width:100%;aspect-ratio:810/560;border-radius:9px;display:block}
+.tpl b{font-size:13.5px;color:var(--sheet-ink);font-weight:700;padding-bottom:2px}
+.tpl.sel{border-color:#0b63ce;background:#eef5ff}
+.tpl.sel b{color:#0b63ce}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 0 3px #f3a32333}
 .dot.ok{background:var(--green);box-shadow:0 0 0 3px #18a05833}
@@ -221,13 +229,14 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.12.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.13.0</span>
   </header>
 
   <section class="stage" id="stage">
     <video id="video" autoplay playsinline muted webkit-playsinline></video>
     <div class="chips">
       <div class="chip" id="gpsChip" onclick="inAppBrowser()&&(!gps||gps.cached)?openInChrome():openGpsSheet()"><i class="dot" id="gpsDot"></i><span id="gpsChipText">Đang định vị…</span></div>
+      <button class="chip tplbtn" onclick="openSheet('tplSheet')" aria-label="Chọn mẫu dấu ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Mẫu</span></button>
     </div>
     <canvas id="stampCanvas" class="stampc"></canvas>
     <div class="review" id="review" onclick="hideReview()"><img id="reviewImg" alt="Ảnh vừa chụp"><span>✓ Đã lưu ảnh</span></div>
@@ -323,9 +332,16 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.12.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.13.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
+</section>
+
+<!-- Mẫu dấu ảnh -->
+<section class="sheet" id="tplSheet" aria-label="Mẫu dấu ảnh">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Mẫu</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
+  <div class="sheet-body"><div class="tplgrid" id="tplGrid"></div><div id="tplFields" style="margin-top:14px"></div></div>
 </section>
 
 <!-- Admin -->
@@ -815,78 +831,224 @@ const fontsReady = (async()=>{ try{ await Promise.race([new Promise(r=>setTimeou
   document.fonts.load('400 100px StampTime','0123456789:'),
   document.fonts.load('400 40px StampSans','Thứ Ba 01/12/2026 Quốc Lộ ạ'),
   document.fonts.load('500 40px StampSans','BƯU ĐIỆN')])]); }catch(e){} })();
-// opts (chỉ dùng cho Admin nhập ảnh có sẵn): {imported:true, time:Date|null, gps:{lat,lng,address}|null}
-async function drawWatermark(ctx, w, h, when, preview, opts){
-  await fontsReady;
-  const u = Math.min(w,h)/810, m = 30*u, maxW = w - m*2;
-  const imp = !!(opts && opts.imported), G = imp ? opts.gps : gps;
-  const t = imp && !opts.time ? {hm:'--:--', dmy:'Không có', wd:'dữ liệu gốc'} : vnParts(imp ? opts.time : when);
-  const logo = await getLogoImg();
+/* ===================== MẪU DẤU ẢNH =====================
+   Một hàm vẽ duy nhất cho cả khung chụp (xem trực tiếp), ảnh chụp và ô xem trước trong bảng Mẫu. */
+const TPL_LIST=[
+  {id:'vnpost', name:'VNPOST (mặc định)'},
+  {id:'tg',     name:'Thời gian & Vị trí'},
+  {id:'dd',     name:'Điểm danh',     fields:[['label','Nhãn','Điểm danh']]},
+  {id:'ht',     name:'Đã hoàn thành', fields:[['label','Nhãn','Đã hoàn thành']]},
+  {id:'tt',     name:'Tuần tra',      fields:[['label','Tiêu đề','Tuần tra']]},
+  {id:'dv',     name:'Dịch vụ',       fields:[['title','Tên dịch vụ','Tên dịch vụ'],['detail','Chi tiết','Chi tiết dịch vụ'],['phone','Số điện thoại','']]}
+];
+function tplText(id,key){
+  const t=TPL_LIST.find(x=>x.id===id), f=t&&(t.fields||[]).find(x=>x[0]===key);
+  const v=cfg.tplText&&cfg.tplText[id]&&cfg.tplText[id][key];
+  return (v!=null && String(v).trim()!=='') ? String(v).trim() : (f?f[2]:'');
+}
+function shadowOn(ctx,u){ ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=5*u; ctx.shadowOffsetX=0; ctx.shadowOffsetY=1.5*u; }
+function shadowOff(ctx){ ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; }
+// Vẽ giờ chữ hẹp; trả về bề rộng
+function drawTime(ctx,txt,x,base,cap,targetW,color){
+  ctx.font=`400 ${cap/0.711}px ${TIMEF}`; ctx.fillStyle=color||'#fff';
+  const tw=ctx.measureText(txt).width, sx=tw>targetW?Math.max(.72,targetW/tw):1;
+  ctx.save(); ctx.translate(x,base); ctx.scale(sx,1); ctx.fillText(txt,0,0); ctx.restore();
+  return tw*sx;
+}
+// Dòng địa chỉ + dòng phụ, ngắt dòng theo bề rộng của từng mẫu
+function mkLines(ctx,D,maxW,addrSize){
+  const u=D.u, out=[], af=`400 ${(addrSize||33.5)*u}px ${SANS}`, ef=`400 ${25*u}px ${SANS}`;
+  if (D.addr){ ctx.font=af; wrapLines(ctx,D.addr,maxW,2).forEach(t=>out.push({t,f:af,lh:40*u,c:'#fff'})); }
+  ctx.font=ef; D.extra.forEach(x=>wrapLines(ctx,x,maxW,2).forEach(t=>out.push({t,f:ef,lh:36*u,c:'#f0f0f0'})));
+  return out;
+}
+function linesH(L){ return L.reduce((a,l)=>a+l.lh,0); }
+function drawLines(ctx,L,x,y){ for (const l of L){ y+=l.lh; ctx.font=l.f; ctx.fillStyle=l.c; ctx.fillText(l.t,x,y-8*0); } return y; }
+function rr(ctx,x,y,w,h,r){ roundRect(ctx,x,y,w,h,r); }
 
-  // Địa chỉ + dòng phụ
-  const addrFont = `400 ${33.5*u}px ${SANS}`, extraFont = `400 ${25*u}px ${SANS}`;
-  ctx.font = addrFont;
-  const addr = imp ? (G ? (cfg.showAddress!==false && G.address ? G.address : 'GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6)) : 'Không có dữ liệu vị trí gốc')
-                   : (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
-  const addrLines = addr ? wrapLines(ctx, addr, maxW, 2) : [];
-  ctx.font = extraFont;
-  const extra = [];
-  const g=[]; if (G && cfg.showGps && !(imp && !(cfg.showAddress!==false && G.address))) g.push('GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6)); if (G && cfg.showAccuracy && G.accuracy!=null) g.push('±'+Math.round(G.accuracy)+' m');
+const TPL_DRAW={
+  // 1) VNPOST: ô logo trắng, giờ lớn, vạch vàng, ngày/thứ, địa chỉ
+  vnpost: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t,logo}=D, BOX=140*u, GAP=39*u, CAP=100*u;
+    const L=mkLines(ctx,D,maxW); const below=L.length?62*u-40*u+linesH(L)+10*u:10*u;
+    const y0=h-m-(BOX+GAP+CAP+below);
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.22)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=2*u;
+    const pad=8*u; let boxW;
+    if (logo){ const lh=BOX-pad*2; boxW=Math.min(logo.naturalWidth*lh/logo.naturalHeight,440*u)+pad*2; }
+    else { ctx.font=`500 ${38*u}px ${SANS}`; boxW=Math.min(ctx.measureText(cfg.title||'BƯU ĐIỆN VIỆT NAM').width+44*u,maxW); }
+    ctx.fillStyle='#fff'; ctx.fillRect(m,y0,boxW,BOX); ctx.restore();
+    if (logo){ const lw=boxW-pad*2, lh=Math.min(BOX-pad*2,lw*logo.naturalHeight/logo.naturalWidth); ctx.drawImage(logo,m+pad,y0+(BOX-lh)/2,lw,lh); }
+    else { ctx.font=`500 ${38*u}px ${SANS}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle'; ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM',m+22*u,y0+BOX/2,boxW-44*u); ctx.textBaseline='alphabetic'; }
+    shadowOn(ctx,u);
+    const top=y0+BOX+GAP, base=top+CAP, tw=drawTime(ctx,t.hm,m-2*u,base,CAP,223*u);
+    const bx=m+tw+33*u; ctx.fillStyle='#f5a524'; ctx.fillRect(bx,top,3.5*u,CAP);
+    ctx.fillStyle='#ececec'; ctx.font=`400 ${33.5*u}px ${SANS}`; ctx.fillText(t.dmy,bx+25*u,top+24*u); ctx.fillText(t.wd,bx+25*u,base);
+    drawLines(ctx,L,m,base+22*u);
+    return y0;
+  },
+  // 2) Thời gian & Vị trí: không logo
+  tg: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t}=D, CAP=100*u, L=mkLines(ctx,D,maxW);
+    const y0=h-m-(CAP+(L.length?22*u+linesH(L):0)+10*u), base=y0+CAP;
+    shadowOn(ctx,u);
+    const tw=drawTime(ctx,t.hm,m-2*u,base,CAP,223*u), bx=m+tw+33*u;
+    ctx.fillStyle='#f5a524'; ctx.fillRect(bx,y0,3.5*u,CAP);
+    ctx.fillStyle='#ececec'; ctx.font=`400 ${33.5*u}px ${SANS}`; ctx.fillText(t.dmy,bx+25*u,y0+24*u); ctx.fillText(t.wd,bx+25*u,base);
+    drawLines(ctx,L,m,base+22*u);
+    return y0;
+  },
+  // 3) Điểm danh: thẻ nhãn vàng + giờ, khối thông tin có vạch vàng
+  dd: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t}=D, BH=76*u, ix=m+24*u, L=mkLines(ctx,D,maxW-24*u, 31);
+    const infoH=42*u+linesH(L);
+    const y0=h-m-(BH+16*u+infoH+10*u);
+    ctx.font=`700 ${32*u}px ${SANS}`; const label=tplText('dd','label'), lw=ctx.measureText(label).width+36*u;
+    ctx.font=`400 ${54/0.711*u}px ${TIMEF}`; const twid=Math.min(ctx.measureText(t.hm).width,170*u)+36*u;
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=2*u;
+    ctx.fillStyle='#fff'; rr(ctx,m,y0,lw+twid,BH,10*u); ctx.fill(); ctx.restore();
+    ctx.fillStyle='#f5a524'; rr(ctx,m+4*u,y0+4*u,lw-4*u,BH-8*u,8*u); ctx.fill();
+    ctx.fillStyle='#1d2939'; ctx.font=`700 ${32*u}px ${SANS}`; ctx.textBaseline='middle'; ctx.fillText(label,m+18*u,y0+BH/2+2*u); ctx.textBaseline='alphabetic';
+    drawTime(ctx,t.hm,m+lw+16*u,y0+BH/2+27*u,54*u,170*u,'#0b4a87');
+    shadowOn(ctx,u);
+    const top=y0+BH+16*u; ctx.fillStyle='#f5a524'; ctx.fillRect(m+2*u,top+6*u,5*u,infoH-6*u);
+    ctx.fillStyle='#fff'; ctx.font=`400 ${31*u}px ${SANS}`; ctx.fillText(t.dmy+'  '+t.wd,ix,top+34*u);
+    drawLines(ctx,L,ix,top+42*u-6*u);
+    return y0;
+  },
+  // 4) Đã hoàn thành: thẻ xanh có dấu tích
+  ht: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t}=D, BH=80*u, ix=m+24*u, L=mkLines(ctx,D,maxW-24*u,29);
+    const infoH=44*u+40*u+linesH(L);
+    const y0=h-m-(BH+16*u+infoH+10*u);
+    ctx.font=`400 ${52/0.711*u}px ${TIMEF}`; const tw=Math.min(ctx.measureText(t.hm).width,170*u), pw=tw+100*u;
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=2*u;
+    ctx.fillStyle='#12924f'; rr(ctx,m,y0,pw,BH,12*u); ctx.fill(); ctx.restore();
+    drawTime(ctx,t.hm,m+20*u,y0+BH/2+26*u,52*u,170*u,'#fff');
+    const cx=m+pw-38*u, cy=y0+BH/2, r=22*u;
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#12924f'; ctx.lineWidth=5*u; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(cx-10*u,cy+1*u); ctx.lineTo(cx-3*u,cy+8*u); ctx.lineTo(cx+11*u,cy-8*u); ctx.stroke();
+    shadowOn(ctx,u);
+    const top=y0+BH+16*u; ctx.fillStyle='#f5a524'; ctx.fillRect(m+2*u,top+6*u,5*u,infoH-6*u);
+    ctx.fillStyle='#fff'; ctx.font=`700 ${32*u}px ${SANS}`; ctx.fillText(tplText('ht','label'),ix,top+36*u);
+    ctx.font=`400 ${29*u}px ${SANS}`; ctx.fillText(t.dmy+'  '+t.wd,ix,top+44*u+32*u);
+    drawLines(ctx,L,ix,top+84*u-6*u);
+    return y0;
+  },
+  // 5) Tuần tra: bảng nền xanh đậm, thanh tiêu đề có khiên
+  tt: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t}=D, P=22*u, PW=Math.min(maxW,660*u), iw=PW-P*2, L=mkLines(ctx,D,iw-22*u,29);
+    const HH=58*u, ROW=80*u, PH=P+HH+16*u+ROW+linesH(L)+P;
+    const y0=h-m-PH;
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=10*u; ctx.shadowOffsetY=2*u;
+    ctx.fillStyle='rgba(16,52,36,.86)'; rr(ctx,m,y0,PW,PH,14*u); ctx.fill(); ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.06)'; rr(ctx,m,y0,PW,P+HH,14*u); ctx.fill();
+    // khiên
+    const sx=m+P, sy=y0+P+6*u, s=40*u;
+    ctx.fillStyle='#f5c542'; ctx.beginPath(); ctx.moveTo(sx+s/2,sy); ctx.lineTo(sx+s,sy+s*.18); ctx.quadraticCurveTo(sx+s,sy+s*.8,sx+s/2,sy+s*1.05); ctx.quadraticCurveTo(sx,sy+s*.8,sx,sy+s*.18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#103424'; ctx.lineWidth=4*u; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(sx+s*.3,sy+s*.52); ctx.lineTo(sx+s*.45,sy+s*.68); ctx.lineTo(sx+s*.72,sy+s*.38); ctx.stroke();
+    ctx.fillStyle='#f5c542'; ctx.font=`700 ${36*u}px ${SANS}`; ctx.fillText(tplText('tt','label').toUpperCase(),sx+s+16*u,y0+P+40*u,iw-s-16*u);
+    ctx.strokeStyle='#f5c542'; ctx.lineWidth=2*u; ctx.setLineDash([8*u,6*u]); ctx.beginPath(); ctx.moveTo(m+P,y0+P+HH+4*u); ctx.lineTo(m+PW-P,y0+P+HH+4*u); ctx.stroke(); ctx.setLineDash([]);
+    shadowOn(ctx,u);
+    const base=y0+P+HH+16*u+66*u, tw=drawTime(ctx,t.hm,m+P,base,66*u,170*u,'#f5c542');
+    ctx.fillStyle='#fff'; ctx.font=`400 ${30*u}px ${SANS}`; ctx.fillText(t.dmy,m+P+tw+24*u,base-34*u); ctx.fillText(t.wd,m+P+tw+24*u,base);
+    let y=base+14*u-6*u;
+    for (const l of L){ y+=l.lh; ctx.fillStyle='#f5c542'; ctx.fillRect(m+P,y-l.lh*0.55,7*u,22*u*(l.lh/40/u)); ctx.font=l.f; ctx.fillStyle=l.c; ctx.fillText(l.t,m+P+22*u,y); }
+    return y0;
+  },
+  // 6) Dịch vụ: tên dịch vụ, thời gian, chi tiết, số điện thoại
+  dv: async (ctx,w,h,D)=>{
+    const {u,m,maxW,t}=D, ix=m+24*u, iw=maxW-24*u;
+    ctx.font=`400 ${30*u}px ${SANS}`;
+    const det=tplText('dv','detail'), ph=tplText('dv','phone');
+    const detL=det?wrapLines(ctx,'Chi tiết: '+det,iw,2):[];
+    const L=mkLines(ctx,D,iw,29);
+    const infoH=42*u+detL.length*40*u+(ph?44*u:0)+linesH(L);
+    const y0=h-m-(52*u+12*u+infoH+10*u);
+    shadowOn(ctx,u);
+    ctx.fillStyle='#fff'; ctx.font=`700 ${40*u}px ${SANS}`; ctx.fillText(tplText('dv','title'),m,y0+42*u,maxW);
+    const top=y0+64*u; ctx.fillStyle='#f5a524'; ctx.fillRect(m+2*u,top+6*u,5*u,infoH-6*u);
+    let y=top; ctx.fillStyle='#fff'; ctx.font=`400 ${30*u}px ${SANS}`;
+    y+=42*u; ctx.fillText(t.dmy+'   '+t.hm+'   '+t.wd,ix,y-8*u);
+    detL.forEach(l=>{ y+=40*u; ctx.fillText(l,ix,y-8*u); });
+    if (ph){ y+=44*u; ctx.font=`400 ${30*u}px ${SANS}`; ctx.fillText('Điện thoại: ',ix,y-8*u); const lx=ix+ctx.measureText('Điện thoại: ').width;
+      ctx.fillStyle='#f5c542'; ctx.font=`700 ${32*u}px ${SANS}`; ctx.fillText(ph,lx,y-8*u); }
+    drawLines(ctx,L,ix,y-8*u);
+    return y0;
+  }
+};
+
+async function drawWatermark(ctx, w, h, when, preview, opts){
+  await fontsReady; opts=opts||{};
+  const u=Math.min(w,h)/810, m=30*u, maxW=w-m*2;
+  const imp=!!opts.imported, G = opts.sample || (imp ? opts.gps : gps);
+  const t = imp && !opts.time ? {hm:'--:--', dmy:'Không có', wd:'dữ liệu gốc'} : vnParts(imp ? opts.time : when);
+  let addr;
+  if (opts.sample) addr = cfg.showAddress!==false ? G.address : '';
+  else if (imp) addr = G ? (cfg.showAddress!==false && G.address ? G.address : 'GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6)) : 'Không có dữ liệu vị trí gốc';
+  else addr = (cfg.showAddress!==false) ? addressText(preview) : (gps ? '' : addressText(preview));
+  const extra=[], g=[];
+  if (G && cfg.showGps && !(imp && !(cfg.showAddress!==false && G.address))) g.push('GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6));
+  if (G && cfg.showAccuracy && G.accuracy!=null) g.push('±'+Math.round(G.accuracy)+' m');
   if (g.length) extra.push(g.join('  •  '));
   if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
-  if (cfg.note) wrapLines(ctx, cfg.note, maxW, 2).forEach(x=>extra.push(x));
-
-  const BOX=140*u, GAP=39*u, CAP=100*u;
-  const below = (addrLines.length ? 62*u + (addrLines.length-1)*40*u : 0) + extra.length*36*u + 10*u;
-  const y0 = h - m - (BOX + GAP + CAP + below);
-
-  // 1) Ô logo nền trắng
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.22)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=2*u;
-  const pad = 8*u; let boxW;
-  if (logo){ const lh=BOX-pad*2; boxW=Math.min(logo.naturalWidth*lh/logo.naturalHeight, 440*u)+pad*2; }
-  else { ctx.font=`500 ${38*u}px ${SANS}`; boxW=Math.min(ctx.measureText(cfg.title||'BƯU ĐIỆN VIỆT NAM').width+44*u, maxW); }
-  ctx.fillStyle='#fff'; ctx.fillRect(m, y0, boxW, BOX);
-  ctx.restore();
-  if (logo){ const lw=boxW-pad*2, lh=Math.min(BOX-pad*2, lw*logo.naturalHeight/logo.naturalWidth); ctx.drawImage(logo, m+pad, y0+(BOX-lh)/2, lw, lh); }
-  else { ctx.font=`500 ${38*u}px ${SANS}`; ctx.fillStyle='#0b4a87'; ctx.textBaseline='middle'; ctx.fillText(cfg.title||'BƯU ĐIỆN VIỆT NAM', m+22*u, y0+BOX/2, boxW-44*u); }
-  // Nhãn bắt buộc cho ảnh nhập từ thư viện: không thể nhầm với ảnh chụp tại chỗ
-  if (imp){
-    ctx.font=`700 ${30*u}px ${SANS}`; const lbl='ẢNH TẢI LÊN', lw2=ctx.measureText(lbl).width+32*u, lh2=54*u;
-    let lx=m+boxW+16*u, ly=y0+BOX-lh2; if (lx+lw2 > w-m){ lx=m; ly=y0-lh2-14*u; }
-    ctx.fillStyle='#d92d20'; ctx.fillRect(lx, ly, lw2, lh2);
-    ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(lbl, lx+16*u, ly+lh2/2+1*u);
-  }
-
-  // Bóng chữ nhẹ như mẫu
+  if (cfg.note) extra.push(cfg.note);
+  const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg()};
+  const id = opts.tpl || cfg.tpl || 'vnpost';
   ctx.save(); ctx.textBaseline='alphabetic';
-  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=5*u; ctx.shadowOffsetY=1.5*u;
-
-  // 2) Giờ lớn chữ mảnh, hẹp
-  const top = y0 + BOX + GAP, base = top + CAP;
-  ctx.font = `400 ${CAP/0.711}px ${TIMEF}`; ctx.fillStyle='#fff';
-  const tw = ctx.measureText(t.hm).width, target = 223*u, sx = tw > target ? Math.max(.72, target/tw) : 1;
-  ctx.save(); ctx.translate(m-2*u, base); ctx.scale(sx,1); ctx.fillText(t.hm, 0, 0); ctx.restore();
-  const timeW = tw*sx;
-
-  // 3) Vạch vàng
-  const bx = m + timeW + 33*u;
-  ctx.shadowBlur=2*u; ctx.fillStyle='#f5a524'; ctx.fillRect(bx, top, 3.5*u, CAP);
-  ctx.shadowBlur=5*u;
-
-  // 4) Ngày + thứ
-  ctx.fillStyle='#ececec'; ctx.font=`400 ${33.5*u}px ${SANS}`;
-  ctx.fillText(t.dmy, bx+25*u, top+24*u);
-  ctx.fillText(t.wd,  bx+25*u, base);
-
-  // 5) Địa chỉ + dòng phụ
-  let y = base;
-  ctx.fillStyle='#fff'; ctx.font=addrFont;
-  addrLines.forEach((l,i)=>{ y += i ? 40*u : 62*u; ctx.fillText(l, m, y); });
-  ctx.font=extraFont; ctx.fillStyle='#f0f0f0';
-  extra.forEach((l,i)=>{ y += (i||addrLines.length) ? 36*u : 50*u; ctx.fillText(l, m, y); });
-  ctx.restore();
+  let y0=h-m;
+  try{ y0 = await (TPL_DRAW[id]||TPL_DRAW.vnpost)(ctx,w,h,D); } finally { ctx.restore(); }
+  // Ảnh nhập từ thư viện: luôn có nhãn đỏ
+  if (imp){
+    ctx.save(); ctx.font=`700 ${30*u}px ${SANS}`; const lbl='ẢNH TẢI LÊN', lw=ctx.measureText(lbl).width+32*u, lh=54*u, ly=Math.max(m,y0-lh-14*u);
+    ctx.fillStyle='#d92d20'; ctx.fillRect(m,ly,lw,lh); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(lbl,m+16*u,ly+lh/2+1*u); ctx.restore();
+  }
 }
+
+/* ---------- Bảng chọn mẫu ---------- */
+const SAMPLE_GPS={lat:19.94604,lng:105.72003,accuracy:8,address:'Thị trấn Thiệu Hóa, Thanh Hóa'};
+async function renderTplSheet(){
+  const g=$('tplGrid'); g.innerHTML='';
+  const sample = gps && gps.address ? {lat:gps.lat,lng:gps.lng,accuracy:gps.accuracy,address:gps.address} : SAMPLE_GPS;
+  for (const t of TPL_LIST){
+    const card=document.createElement('button'); card.className='tpl'+((cfg.tpl||'vnpost')===t.id?' sel':''); card.type='button';
+    const c=document.createElement('canvas'); c.width=810; c.height=560; card.append(c);
+    const b=document.createElement('b'); b.textContent=t.name; card.append(b);
+    card.onclick=()=>selectTpl(t.id);
+    g.append(card);
+    const x=c.getContext('2d'); x.fillStyle='#6f7c8c'; x.fillRect(0,0,810,560);
+    drawWatermark(x,810,560,new Date(),true,{tpl:t.id,sample}).catch(()=>{});
+  }
+  renderTplFields();
+}
+function renderTplFields(){
+  const id=cfg.tpl||'vnpost', t=TPL_LIST.find(x=>x.id===id), box=$('tplFields');
+  if (!t.fields){ box.innerHTML='<p class="note" style="margin:0">Mẫu này dùng logo, tên đơn vị và các thông tin trong <b>Cài đặt</b>.</p>'; return; }
+  box.innerHTML='<div class="group-title" style="margin-top:0">Chỉnh sửa mẫu “'+t.name+'”</div>';
+  const grp=document.createElement('div'); grp.className='group';
+  for (const [k,label,def] of t.fields){
+    const f=document.createElement('div'); f.className='field';
+    const v=(cfg.tplText&&cfg.tplText[id]&&cfg.tplText[id][k])||'';
+    f.innerHTML=`<label>${label}</label><input type="${k==='phone'?'tel':'text'}" maxlength="60" placeholder="${def||'Để trống nếu không dùng'}">`;
+    const inp=f.querySelector('input'); inp.value=v;
+    inp.addEventListener('input',()=>{ cfg.tplText=cfg.tplText||{}; cfg.tplText[id]=cfg.tplText[id]||{}; cfg.tplText[id][k]=inp.value; saveTplSoon(); });
+    grp.append(f);
+  }
+  box.append(grp);
+}
+let tplSaveT=null;
+function saveTplSoon(){ clearTimeout(tplSaveT); tplSaveT=setTimeout(async()=>{ await put(CF,{key:'watermark',value:cfg}); updateStamp(true); renderTplSheetPreviewOnly(); },400); }
+function renderTplSheetPreviewOnly(){
+  const sample = gps && gps.address ? {lat:gps.lat,lng:gps.lng,accuracy:gps.accuracy,address:gps.address} : SAMPLE_GPS;
+  document.querySelectorAll('#tplGrid .tpl canvas').forEach((c,i)=>{ const x=c.getContext('2d'); x.fillStyle='#6f7c8c'; x.fillRect(0,0,810,560); drawWatermark(x,810,560,new Date(),true,{tpl:TPL_LIST[i].id,sample}).catch(()=>{}); });
+}
+async function selectTpl(id){
+  cfg.tpl=id; await put(CF,{key:'watermark',value:cfg});
+  document.querySelectorAll('#tplGrid .tpl').forEach((el,i)=>el.classList.toggle('sel',TPL_LIST[i].id===id));
+  renderTplFields(); updateStamp(true);
+  say('Đã chọn mẫu: '+TPL_LIST.find(x=>x.id===id).name,1800);
+}
+
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
 // Xem lại ảnh vừa chụp (đã đóng dấu) trong 1,5 giây – giống các app camera đóng dấu
@@ -1096,6 +1258,7 @@ function openSheet(id){
   if (id==='settings') fillSettings();
   if (id==='gpsSheet') renderGpsSheet();
   if (id==='adminSheet') renderAdmin();
+  if (id==='tplSheet') renderTplSheet();
   $(id).classList.add('show'); $('backdrop').classList.add('show');
   document.querySelectorAll('.dk[data-sheet]').forEach(b=>b.classList.toggle('active', b.dataset.sheet===id));
 }
@@ -1276,7 +1439,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
