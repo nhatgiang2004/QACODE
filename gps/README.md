@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.16.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.17.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
@@ -82,7 +82,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Các mẫu Điểm danh, Đã hoàn thành, Tuần tra, Dịch vụ có ô để sửa nhãn (tên dịch vụ, chi tiết, số điện thoại...).
 - Khi cập nhật bản này, chỉ cần tải lên GitHub 2 tệp `index.html` và `version.json`.
 
-## 12. Tài khoản Admin trong sheet NHAN_VIEN (v2.16.0)
+## 12. Tài khoản Admin trong sheet NHAN_VIEN (v2.17.0)
 
 Khi app đã kết nối Google Sheets (có API_URL), Admin đăng nhập bằng **Tên đăng nhập + Mật khẩu** lưu trong sheet **NHAN_VIEN**. Quên mật khẩu thì mở Sheets sửa lại, không phải sửa code.
 
@@ -95,7 +95,7 @@ Khi app đã kết nối Google Sheets (có API_URL), Admin đăng nhập bằng
 | nv002 | | Nguyễn Văn A | Nhân viên | Hoạt động |
 
 - Chỉ dòng có `Vai_Tro` = **Admin** mới đăng nhập được. Ghi `Khóa` ở `Trang_Thai` để chặn.
-- Tên cột viết có dấu cũng được ("Tên đăng nhập", "Mật khẩu", "Vai trò"...). Tên đăng nhập không phân biệt hoa/thường.
+- Tên sheet và tên cột viết có dấu hoặc không đều được ("Nhân viên", "Tên đăng nhập", "Mật khẩu", "Vai trò"…); dòng tiêu đề không cần nằm ở dòng 1. Tên đăng nhập không phân biệt hoa/thường; khoảng trắng thừa được bỏ qua. Vai trò nhận `Admin` hoặc `Quản trị`.
 - Nếu anh đã có sẵn sheet NHAN_VIEN, hàm setup **chỉ thêm các cột còn thiếu**, không xóa dữ liệu cũ.
 
 ### Các bước cài đặt (làm 1 lần, khoảng 5 phút)
@@ -107,13 +107,19 @@ Khi app đã kết nối Google Sheets (có API_URL), Admin đăng nhập bằng
 5. Sao chép **URL ứng dụng web** (kết thúc bằng `/exec`). Mở `index.html`, tìm dòng `const API_URL = '';` và dán vào giữa hai dấu nháy: `const API_URL = 'https://script.google.com/macros/s/…/exec';`
 6. Tải `index.html` và `version.json` lên GitHub. Mở app → Cài đặt → Quản trị: dòng dưới nút Đăng nhập phải hiện **✅ Đã kết nối sheet NHAN_VIEN**.
 
+### Tự kiểm tra ngay trong Apps Script
+Chọn hàm **testDangNhap** → sửa 2 dòng `TEN_DANG_NHAP`, `MAT_KHAU` trong hàm thành tài khoản cần thử → **Chạy** → xem **Nhật ký thực thi**. Nếu ở đây báo `"valid":true` mà app vẫn không vào được, lỗi nằm ở bước triển khai (bước 4) hoặc API_URL (bước 5).
+
+Nếu dự án Apps Script được tạo riêng (không mở từ file Sheets), điền ID file Sheets vào `const SHEET_ID = '…';` trong Code.gs.
+
 ### Dòng báo dưới nút Đăng nhập cho biết lỗi ở đâu
 
 | App báo | Nguyên nhân | Cách sửa |
 |---|---|---|
 | ⚠️ chưa kết nối Google Sheets (API_URL trống) | Chưa làm bước 5 | Dán URL /exec vào API_URL, tải lại index.html |
 | ⚠️ Máy chủ không trả dữ liệu đúng | URL sai, hoặc triển khai không phải "Bất kỳ ai" | Làm lại bước 4–5 |
-| ⚠️ Máy chủ đang chạy Code.gs bản cũ | Dán code mới nhưng chưa tạo **Phiên bản mới** | Làm lại bước 4 |
+| ⚠️ Máy chủ vẫn chạy Code.gs bản cũ | Dán code mới nhưng chưa tạo **Phiên bản mới** (lỗi hay gặp nhất) | Làm lại bước 4 |
+| ⚠️ thiếu cột Vai_Tro / chưa có Admin | Cột Vai trò trống | Ghi `Admin` (hoặc `Quản trị`) vào cột Vai_Tro |
 | ⚠️ Chưa có sheet NHAN_VIEN / thiếu cột | Chưa chạy setup | Làm bước 3 |
 | ⚠️ Chưa có dòng nào Vai_Tro = Admin | Chưa có Admin | Ghi `Admin` vào cột Vai_Tro |
 | "Sai mật khẩu" / "Không có tên đăng nhập này" | Nhập sai | Xem lại trong sheet |

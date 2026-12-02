@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.16.0">
+<meta name="app-version" content="2.17.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -229,7 +229,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.16.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.17.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -332,7 +332,7 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.16.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.17.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -438,7 +438,7 @@ let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',p
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
    Để trống: app vẫn chạy; địa chỉ tra bằng OpenStreetMap, không ghi nhật ký Sheets,
    logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzdpT-8OBybZ97ct8dK-4JCsEo4C3UEVSnjyCpOPwE-tzFXR2TuiPPdgzD4qrQWJ7Cv/exec';
+const API_URL = '';
 
 const inAppsScript = () => !!(window.google && google.script && google.script.run);
 function gasRun(fn, ...args){ return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)); }
@@ -1361,15 +1361,17 @@ function renderAdmin(){
     adminStatus().then(t=>{ box.innerHTML=t; }).catch(()=>{});
   }
   $('adminLogin').hidden=isAdmin(); $('adminPanel').hidden=!isAdmin(); if(!isAdmin()) setTimeout(()=>$('adminUser').focus(),300); }
+const NEED_CODE = '2.17';
 async function adminStatus(){
   try{
-    const st = inAppsScript() ? {admin:await gasRun('adminStatus')} : await apiGet({action:'status'});
+    const st = inAppsScript() ? {code:NEED_CODE, admin:await gasRun('adminStatus')} : await apiGet({action:'status'});
     const a = st.admin;
-    if (!a) return '⚠️ Máy chủ đang chạy Code.gs bản cũ. Dán Code.gs mới và <b>Triển khai → Phiên bản mới</b>.';
+    if (!a || !st.code || st.code < NEED_CODE) return '⚠️ Máy chủ vẫn chạy <b>Code.gs bản cũ</b>. Dán Code.gs mới → Lưu → <b>Triển khai → Quản lý bản triển khai → ✏️ → Phiên bản mới → Triển khai</b>.';
     if (!a.sheet) return '⚠️ '+esc(a.error||'Không đọc được sheet NHAN_VIEN.');
-    if (a.missing && a.missing.length) return '⚠️ Sheet NHAN_VIEN thiếu cột: <b>'+esc(a.missing.join(', '))+'</b>. Chạy lại hàm setupVNPostCamera.';
-    if (!a.admins) return '⚠️ Sheet NHAN_VIEN chưa có dòng nào Vai_Tro = <b>Admin</b>.';
-    return '✅ Đã kết nối sheet NHAN_VIEN ('+a.admins+' tài khoản Admin).';
+    if (a.missing && a.missing.length) return '⚠️ Sheet “'+esc(a.name)+'” thiếu cột: <b>'+esc(a.missing.join(', '))+'</b>. Chạy hàm setupVNPostCamera.';
+    if (!a.roleCol) return '⚠️ Sheet “'+esc(a.name)+'” thiếu cột <b>Vai_Tro</b>. Thêm cột Vai_Tro, ghi <b>Admin</b> cho tài khoản quản trị.';
+    if (!a.admins) return '⚠️ Sheet “'+esc(a.name)+'” có '+a.users+' tài khoản nhưng chưa dòng nào Vai_Tro = <b>Admin</b>.';
+    return '✅ Đã kết nối sheet “'+esc(a.name)+'”: '+a.users+' tài khoản, '+a.admins+' Admin.';
   }catch(e){ return '⚠️ '+esc(e.message); }
 }
 function esc(t){ return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -1387,7 +1389,7 @@ async function adminLogin(){
     }
   }catch(e){ return say('Không đăng nhập được: '+e.message, 6000); }
   $('adminPass').value=''; $('adminPass').type='password';
-  if (!ok) return say(reason || 'Sai tên đăng nhập hoặc mật khẩu.', 5000);
+  if (!ok) return say(reason || 'Máy chủ từ chối nhưng không nói lý do: thường do Code.gs bản cũ. Xem dòng báo dưới nút Đăng nhập.', 6000);
   adminUserId = user; adminName = name;
   adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin'+(name?' – '+name:'')+' (15 phút).');
 }
@@ -1481,7 +1483,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.17.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
