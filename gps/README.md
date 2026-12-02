@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.15.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.16.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
@@ -82,30 +82,46 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Các mẫu Điểm danh, Đã hoàn thành, Tuần tra, Dịch vụ có ô để sửa nhãn (tên dịch vụ, chi tiết, số điện thoại...).
 - Khi cập nhật bản này, chỉ cần tải lên GitHub 2 tệp `index.html` và `version.json`.
 
-## 12. Tài khoản Admin trong sheet NHAN_VIEN (v2.14.0)
+## 12. Tài khoản Admin trong sheet NHAN_VIEN (v2.16.0)
 
-Từ bản 2.14.0, khi app đã kết nối Google Sheets (có API_URL), mật khẩu Admin được kiểm tra theo sheet **NHAN_VIEN**. Quên mật khẩu thì chỉ cần mở Sheets sửa lại, không phải sửa code.
+Khi app đã kết nối Google Sheets (có API_URL), Admin đăng nhập bằng **Tên đăng nhập + Mật khẩu** lưu trong sheet **NHAN_VIEN**. Quên mật khẩu thì mở Sheets sửa lại, không phải sửa code.
 
-**Cài đặt lần đầu**
-1. Mở Google Sheets (file dùng cho app) → Tiện ích mở rộng → Apps Script → dán toàn bộ `apps-script/Code.gs` mới → Lưu.
-2. Chọn hàm `setupVNPostCamera` → Chạy (cấp quyền khi được hỏi). Sheet `NHAN_VIEN` được tạo với 1 Admin mẫu: `ADMIN01` / `VNPost@2026`.
-3. Triển khai → Quản lý bản triển khai → sửa bản đang dùng → Phiên bản: **Phiên bản mới** → Triển khai. (Nếu chưa từng triển khai: Triển khai mới → Ứng dụng web, Thực thi: Tôi, Quyền truy cập: Bất kỳ ai.)
-4. Sao chép URL `…/exec`, dán vào `const API_URL = '…';` trong `index.html`, rồi tải `index.html` + `version.json` lên GitHub.
+### Cấu trúc sheet NHAN_VIEN
 
-**Cấu trúc sheet NHAN_VIEN**
-
-| Ma_NV | Ho_Ten | Vai_Tro | Mat_Khau | Trang_Thai |
+| Ten_Dang_Nhap | Mat_Khau | Ho_Ten | Vai_Tro | Trang_Thai |
 |---|---|---|---|---|
-| ADMIN01 | Lê Tuấn | Admin | (mật khẩu) | Hoạt động |
-| NV002 | Nguyễn Văn A | Nhân viên | | Hoạt động |
+| admin | VNPost@2026 | Quản trị viên | Admin | Hoạt động |
+| tuanle | (mật khẩu riêng) | Lê Tuấn | Admin | Hoạt động |
+| nv002 | | Nguyễn Văn A | Nhân viên | Hoạt động |
 
-- Chỉ dòng có `Vai_Tro` = **Admin** mới đăng nhập được. Ghi `Khóa` ở `Trang_Thai` để chặn một Admin.
-- Trong app: Cài đặt → Quản trị → nhập **Mã nhân viên** + **Mật khẩu**. Bấm "Lưu mật khẩu mới" sẽ ghi mật khẩu mới vào cột `Mat_Khau` của đúng dòng đó.
-- Cột `Mat_Khau` để định dạng **Văn bản thuần** (để mật khẩu như `001234` không bị mất số 0).
-- **Không chia sẻ file Sheets này cho nhân viên**, vì cột Mat_Khau là mật khẩu thật. Nhân viên chỉ cần link app.
+- Chỉ dòng có `Vai_Tro` = **Admin** mới đăng nhập được. Ghi `Khóa` ở `Trang_Thai` để chặn.
+- Tên cột viết có dấu cũng được ("Tên đăng nhập", "Mật khẩu", "Vai trò"...). Tên đăng nhập không phân biệt hoa/thường.
+- Nếu anh đã có sẵn sheet NHAN_VIEN, hàm setup **chỉ thêm các cột còn thiếu**, không xóa dữ liệu cũ.
 
-**Chưa có API_URL** (để trống): app dùng mật khẩu mặc định `VNPost@2026` (không có ô Mã nhân viên). Nếu từng đổi mật khẩu trên một máy thì máy đó dùng mật khẩu mới; nếu quên, xóa dữ liệu trang web (Cài đặt trình duyệt → Xóa dữ liệu trang) để quay về mật khẩu mặc định (thao tác này xóa cả ảnh đang lưu trong app, hãy gửi ảnh trước).
+### Các bước cài đặt (làm 1 lần, khoảng 5 phút)
+
+1. Mở file Google Sheets của app → **Tiện ích mở rộng → Apps Script**.
+2. Xóa hết code cũ, dán toàn bộ `apps-script/Code.gs` mới → bấm **Lưu**.
+3. Ở thanh trên chọn hàm **setupVNPostCamera** → bấm **Chạy** → cấp quyền khi được hỏi. Quay lại Sheets sẽ thấy sheet NHAN_VIEN (có sẵn tài khoản `admin` / `VNPost@2026` nếu chưa có Admin nào). Đổi mật khẩu ngay trong ô Mat_Khau.
+4. **Triển khai → Quản lý bản triển khai → ✏️ Sửa → Phiên bản: Phiên bản mới → Triển khai.** (Lần đầu: Triển khai → Bản triển khai mới → Loại: Ứng dụng web → Thực thi với tư cách: **Tôi** → Người có quyền truy cập: **Bất kỳ ai** → Triển khai.)
+5. Sao chép **URL ứng dụng web** (kết thúc bằng `/exec`). Mở `index.html`, tìm dòng `const API_URL = '';` và dán vào giữa hai dấu nháy: `const API_URL = 'https://script.google.com/macros/s/…/exec';`
+6. Tải `index.html` và `version.json` lên GitHub. Mở app → Cài đặt → Quản trị: dòng dưới nút Đăng nhập phải hiện **✅ Đã kết nối sheet NHAN_VIEN**.
+
+### Dòng báo dưới nút Đăng nhập cho biết lỗi ở đâu
+
+| App báo | Nguyên nhân | Cách sửa |
+|---|---|---|
+| ⚠️ chưa kết nối Google Sheets (API_URL trống) | Chưa làm bước 5 | Dán URL /exec vào API_URL, tải lại index.html |
+| ⚠️ Máy chủ không trả dữ liệu đúng | URL sai, hoặc triển khai không phải "Bất kỳ ai" | Làm lại bước 4–5 |
+| ⚠️ Máy chủ đang chạy Code.gs bản cũ | Dán code mới nhưng chưa tạo **Phiên bản mới** | Làm lại bước 4 |
+| ⚠️ Chưa có sheet NHAN_VIEN / thiếu cột | Chưa chạy setup | Làm bước 3 |
+| ⚠️ Chưa có dòng nào Vai_Tro = Admin | Chưa có Admin | Ghi `Admin` vào cột Vai_Tro |
+| "Sai mật khẩu" / "Không có tên đăng nhập này" | Nhập sai | Xem lại trong sheet |
+
+**Chưa có API_URL:** tên đăng nhập là `admin`, mật khẩu mặc định `VNPost@2026`. Nếu từng đổi mật khẩu trên một máy thì máy đó dùng mật khẩu đã đổi; quên thì xóa dữ liệu trang web để quay về mặc định (sẽ xóa cả ảnh đang lưu trong app, hãy gửi ảnh trước).
+
+**Không chia sẻ file Sheets này cho nhân viên** vì cột Mat_Khau là mật khẩu thật. Nhân viên chỉ cần link app.
 
 ## 13. Dòng "Giờ nhập" trên ảnh tải lên (v2.15.0)
 
-Ảnh Admin nhập vẫn giữ giờ chụp gốc (EXIF), GPS gốc, địa chỉ và mẫu dấu. App thêm một dòng `Giờ nhập: [giờ xử lý] • Admin: [Mã NV]` cùng nhãn đỏ "ẢNH TẢI LÊN". Giờ chụp gốc không bị thay.
+Ảnh Admin nhập vẫn giữ giờ chụp gốc (EXIF), GPS gốc, địa chỉ và mẫu dấu. App thêm một dòng `Giờ nhập: [giờ xử lý] • Admin: [tên đăng nhập]` cùng nhãn đỏ "ẢNH TẢI LÊN". Giờ chụp gốc không bị thay.
