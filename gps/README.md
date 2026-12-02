@@ -52,10 +52,13 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
-## 8. Admin – Nhập ảnh có sẵn
-- Cài đặt → Quản trị → **Nhập ảnh có sẵn** → nhập mật khẩu (mặc định `VNPost@2026`, **hãy đổi ngay**).
-- Ảnh được đóng dấu bằng **giờ chụp và GPS gốc (EXIF) trong file**, luôn kèm nhãn đỏ **ẢNH TẢI LÊN**. Thiếu dữ liệu gốc sẽ ghi "Không có dữ liệu gốc" – app không bao giờ dùng giờ/vị trí hiện tại cho ảnh nhập.
-- Ảnh đã gửi qua Zalo/Facebook thường bị xóa EXIF; hãy dùng ảnh gốc trong thư viện máy (JPEG).
+## 8. Admin – Tải ảnh và cập nhật ngày giờ
+- Cài đặt → Quản trị → đăng nhập bằng tài khoản Admin → **Tải 1 ảnh và cập nhật ngày giờ**.
+- Mỗi lần chọn một ảnh, app cập nhật **ngày/tháng/năm/thứ theo ngày tải lên tại Việt Nam**. Nếu ảnh có giờ-phút EXIF thì giữ nguyên giờ-phút đó; nếu không có thì dùng giờ hiện tại.
+- GPS vẫn lấy từ EXIF gốc (nếu có); không có GPS sẽ ghi "Không có dữ liệu vị trí gốc". Ảnh luôn có nhãn đỏ **ẢNH TẢI LÊN**.
+- Ảnh gửi qua Zalo/Facebook thường bị xóa EXIF GPS; hãy dùng ảnh gốc trong thư viện máy nếu cần giữ vị trí.
+- Đổi mật khẩu: màn hình Admin → Đổi mật khẩu → nhập mật khẩu hiện tại + mật khẩu mới → **Lưu mật khẩu mới**. Không có Code.gs: mật khẩu mới lưu trên máy đó; muốn áp dụng cho mọi máy thì dán mã hiển thị vào `ADMIN_PASS_SHA256` trong `index.html`. Có Code.gs: đổi trên máy chủ, áp dụng cho mọi máy.
+- Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), tài khoản Admin được kiểm tra trên máy chủ theo sheet `NHAN_VIEN` (xem mục 12).
 - Đổi mật khẩu: màn hình Admin → Đổi mật khẩu → nhập mật khẩu hiện tại + mật khẩu mới → **Lưu mật khẩu mới**. Không có Code.gs: mật khẩu mới lưu trên máy đó; muốn áp dụng cho mọi máy thì dán mã hiển thị vào `ADMIN_PASS_SHA256` trong `index.html`. Có Code.gs: đổi trên máy chủ, áp dụng cho mọi máy.
 - Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), tài khoản Admin được kiểm tra trên máy chủ theo sheet `NHAN_VIEN` (xem mục 12).
 

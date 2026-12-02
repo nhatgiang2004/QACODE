@@ -229,7 +229,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.17.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.18.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -329,10 +329,10 @@ video.mirror{transform:scaleX(-1)}
     <div class="group-title">Quản trị (Admin)</div>
     <div class="group" style="padding:12px 14px">
       <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Nhập ảnh có sẵn (cần mật khẩu)</button>
-      <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
+      <p class="note" style="margin-top:8px">ADMIN có thể tải từng ảnh lên để cập nhật <b>giờ, ngày, tháng, năm và thứ theo thời điểm tải lên tại Việt Nam</b>. GPS vẫn lấy từ dữ liệu gốc EXIF (nếu có); ảnh được giữ nguyên nội dung khác và có nhãn <b>“ẢNH TẢI LÊN”</b>.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.17.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.18.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -359,13 +359,13 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" id="adminSrc"></p>
     </div>
     <div id="adminPanel" hidden>
-      <button class="sbtn s-primary" style="width:100%" onclick="$('importInput').value='';$('importInput').click()">Chọn ảnh từ thư viện</button>
+      <button class="sbtn s-primary" style="width:100%" onclick="if(!isAdmin()){say('Chỉ Admin mới được tải ảnh.');return;} $('importInput').value='';$('importInput').click()">⬆️ Tải 1 ảnh và cập nhật ngày giờ</button>
       <div id="importLog" class="note" style="white-space:pre-line"></div>
-      <div class="gps-card" style="margin-top:14px"><b>Quy tắc</b><ol>
-        <li>Giờ trên dấu = giờ chụp gốc (EXIF) của ảnh. Không có thì ghi “Không có dữ liệu gốc”.</li>
-        <li>Vị trí = GPS gốc trong ảnh. Không có thì ghi “Không có dữ liệu vị trí gốc”.</li>
-        <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN” và dòng “Giờ nhập: [giờ xử lý] • Admin: [mã]”. Giờ chụp gốc không bị thay.</li>
-        <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
+      <div class="gps-card" style="margin-top:14px"><b>Quy tắc cập nhật</b><ol>
+        <li>Ngày, tháng, năm, thứ và giờ trên dấu ảnh được cập nhật theo ngày ADMIN tải ảnh lên (múi giờ Việt Nam); giờ-phút gốc EXIF được giữ lại nếu có.</li>
+        <li>GPS vẫn lấy từ EXIF gốc của ảnh; không có GPS thì ghi “Không có dữ liệu vị trí gốc”.</li>
+        <li>Giữ nguyên nội dung ảnh, chỉ bổ sung dấu ngày giờ mới và nhãn đỏ “ẢNH TẢI LÊN”.</li>
+        <li>Chức năng yêu cầu đăng nhập Admin và kiểm tra quyền trước khi xử lý.</li></ol></div>
       <details class="gps-card" id="pwBox"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
         <div class="field" style="border:0;padding:6px 0"><label for="oldPass">Mật khẩu hiện tại</label><div class="pw"><input id="oldPass" type="password" autocomplete="current-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('oldPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
         <div class="field" style="border:0;padding:6px 0"><label for="newPass">Mật khẩu mới (tối thiểu 6 ký tự)</label><div class="pw"><input id="newPass" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('newPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -376,7 +376,7 @@ video.mirror{transform:scaleX(-1)}
     </div>
   </div>
 </section>
-<input type="file" id="importInput" class="sr" accept="image/jpeg,image/*" multiple>
+<input type="file" id="importInput" class="sr" accept="image/jpeg,image/png,image/webp,image/*">
 
 <!-- Vị trí -->
 <section class="sheet" id="gpsSheet" aria-label="Vị trí">
@@ -438,7 +438,7 @@ let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',p
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
    Để trống: app vẫn chạy; địa chỉ tra bằng OpenStreetMap, không ghi nhật ký Sheets,
    logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwd3d1DsnAXrITdN4WTM_5Fm0le9NctMRwddnLRUPvl1RrVpnspV-bgLgpnvAlWYXm8/exec';
+const API_URL = '';
 
 const inAppsScript = () => !!(window.google && google.script && google.script.run);
 function gasRun(fn, ...args){ return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)); }
@@ -1457,13 +1457,20 @@ function exifDate(dt, tz){
 }
 $('importInput').addEventListener('change', async e=>{
   if (!isAdmin()){ say('Phiên Admin đã hết hạn, đăng nhập lại.'); renderAdmin(); return; }
-  const files=[...e.target.files]; if (!files.length) return;
+  const files=[...e.target.files].slice(0,1); if (!files.length) return;
   const log=$('importLog'); log.textContent='Đang xử lý '+files.length+' ảnh…';
   const lines=[];
   for (const f of files){
     try{
+      // Cập nhật ngày/tháng/năm/thứ theo ngày ADMIN tải lên tại Việt Nam.
+      // Giữ nguyên giờ-phút gốc EXIF nếu có; GPS cũng tiếp tục lấy từ EXIF.
       const ex = parseExif(await f.slice(0, 512*1024).arrayBuffer());
-      const time = exifDate(ex.dt, ex.tz);
+      const nowParts = vnParts(new Date());
+      const exifTime = exifDate(ex.dt, ex.tz);
+      const hm = exifTime ? vnParts(exifTime).hm : nowParts.hm;
+      const [dd, mo, yyyy] = nowParts.dmy.split('/');
+      const [hh, mi] = hm.split(':');
+      const time = new Date(`${yyyy}-${mo}-${dd}T${hh}:${mi}:00+07:00`);
       let g = ex.gps ? {lat:ex.gps.lat, lng:ex.gps.lng, accuracy:null, address:''} : null;
       if (g && cfg.showAddress!==false){ try{ g.address = await Promise.race([reverseGeocode(g.lat,g.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]) || ''; }catch(err){} }
       const img = await loadImage(f);
@@ -1474,7 +1481,7 @@ $('importInput').addEventListener('change', async e=>{
       const blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.92));
       await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),imported:true,originalTime:time?time.toISOString():null,importedAt:importAt.toISOString(),importedBy:importBy,
         lat:g?g.lat:null,lng:g?g.lng:null,accuracy:null,address:g?g.address:'',sessionId});
-      lines.push('✓ '+f.name+' — '+(time?'giờ gốc '+vnParts(time).hm+' '+vnParts(time).dmy:'KHÔNG có giờ gốc')+', '+(g?'có GPS gốc':'KHÔNG có GPS gốc'));
+      lines.push('✓ '+f.name+' — đã cập nhật '+vnParts(time).hm+' • '+vnParts(time).dmy+' • '+vnParts(time).wd+', '+(g?'giữ GPS gốc':'không có GPS gốc'));
     }catch(err){ lines.push('✗ '+f.name+' — '+(err.message||err)); }
     log.textContent=lines.join('\n');
   }
@@ -1483,7 +1490,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.18.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
