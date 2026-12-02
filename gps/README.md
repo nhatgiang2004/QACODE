@@ -55,7 +55,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 ## 8. Admin – Tải ảnh và cập nhật ngày giờ
 - Cài đặt → Quản trị → đăng nhập bằng tài khoản Admin → **Tải 1 ảnh và cập nhật ngày giờ**.
 - Mỗi lần chọn một ảnh, app cập nhật **ngày/tháng/năm/thứ theo ngày tải lên tại Việt Nam**. Nếu ảnh có giờ-phút EXIF thì giữ nguyên giờ-phút đó; nếu không có thì dùng giờ hiện tại.
-- GPS vẫn lấy từ EXIF gốc (nếu có); không có GPS sẽ ghi "Không có dữ liệu vị trí gốc". Ảnh luôn có nhãn đỏ **ẢNH TẢI LÊN**.
+- GPS vẫn lấy từ EXIF gốc (nếu có); nếu không lấy được GPS hiện tại thì phần tọa độ để trống, không chèn thông báo thiếu vị trí hoặc nhãn ảnh tải lên.
 - Ảnh gửi qua Zalo/Facebook thường bị xóa EXIF GPS; hãy dùng ảnh gốc trong thư viện máy nếu cần giữ vị trí.
 - Đổi mật khẩu: màn hình Admin → Đổi mật khẩu → nhập mật khẩu hiện tại + mật khẩu mới → **Lưu mật khẩu mới**. Không có Code.gs: mật khẩu mới lưu trên máy đó; muốn áp dụng cho mọi máy thì dán mã hiển thị vào `ADMIN_PASS_SHA256` trong `index.html`. Có Code.gs: đổi trên máy chủ, áp dụng cho mọi máy.
 - Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), tài khoản Admin được kiểm tra trên máy chủ theo sheet `NHAN_VIEN` (xem mục 12).
@@ -133,4 +133,4 @@ Nếu dự án Apps Script được tạo riêng (không mở từ file Sheets),
 
 ## 13. Dòng "Giờ nhập" trên ảnh tải lên (v2.15.0)
 
-Ảnh Admin nhập vẫn giữ giờ chụp gốc (EXIF), GPS gốc, địa chỉ và mẫu dấu. App thêm một dòng `Giờ nhập: [giờ xử lý] • Admin: [tên đăng nhập]` cùng nhãn đỏ "ẢNH TẢI LÊN". Giờ chụp gốc không bị thay.
+Ảnh Admin nhập vẫn giữ giờ chụp gốc (EXIF), GPS gốc, địa chỉ và mẫu dấu. Ảnh nhập không chèn tên tài khoản, mật khẩu, nhãn ảnh tải lên hoặc thông báo thiếu GPS. Giờ chụp gốc không bị thay.
