@@ -438,7 +438,7 @@ let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',p
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
    Để trống: app vẫn chạy; địa chỉ tra bằng OpenStreetMap, không ghi nhật ký Sheets,
    logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS). */
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwkTS01TegeAkdErCm95cSGWTXYarVqcEQDiR62wErvUbxpXnVsYeEZQfmd0C83JGrz/exec';
 
 const inAppsScript = () => !!(window.google && google.script && google.script.run);
 function gasRun(fn, ...args){ return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)); }
