@@ -48,7 +48,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Không tra được địa chỉ thì ảnh ghi tọa độ GPS thay cho địa chỉ.
 
 ## 7. Phiên bản
-- Số phiên bản hiện ở góc phải trên (ví dụ v2.13.0), trong Cài đặt và trong bảng Vị trí.
+- Số phiên bản hiện ở góc phải trên (ví dụ v2.15.0), trong Cài đặt và trong bảng Vị trí.
 - Khi cập nhật app: sửa `APP_VERSION` trong `index.html` **và** số trong `version.json` thành cùng một số mới (ví dụ 2.7.1), rồi upload cả hai file. Điện thoại đang mở bản cũ sẽ hiện thanh "Có phiên bản mới → Cập nhật".
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
@@ -57,7 +57,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Ảnh được đóng dấu bằng **giờ chụp và GPS gốc (EXIF) trong file**, luôn kèm nhãn đỏ **ẢNH TẢI LÊN**. Thiếu dữ liệu gốc sẽ ghi "Không có dữ liệu gốc" – app không bao giờ dùng giờ/vị trí hiện tại cho ảnh nhập.
 - Ảnh đã gửi qua Zalo/Facebook thường bị xóa EXIF; hãy dùng ảnh gốc trong thư viện máy (JPEG).
 - Đổi mật khẩu: màn hình Admin → Đổi mật khẩu → nhập mật khẩu hiện tại + mật khẩu mới → **Lưu mật khẩu mới**. Không có Code.gs: mật khẩu mới lưu trên máy đó; muốn áp dụng cho mọi máy thì dán mã hiển thị vào `ADMIN_PASS_SHA256` trong `index.html`. Có Code.gs: đổi trên máy chủ, áp dụng cho mọi máy.
-- Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), đặt `ADMIN_PASSWORD` trong Cài đặt dự án → Thuộc tính tập lệnh; khi đó mật khẩu được kiểm tra trên máy chủ.
+- Trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản (người rành kỹ thuật có thể vượt qua). Nếu dùng Code.gs (API_URL), tài khoản Admin được kiểm tra trên máy chủ theo sheet `NHAN_VIEN` (xem mục 12).
 
 ## 9. Gửi link qua Zalo
 - Trình duyệt bên trong Zalo không cho lấy GPS. Khi nhân viên bấm link trong Zalo, app hiện màn hình **"Mở bằng trình duyệt để định vị"**:
@@ -81,3 +81,31 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Mẫu đã chọn áp dụng cho cả khung ngắm và ảnh chụp, và được lưu riêng trên từng máy.
 - Các mẫu Điểm danh, Đã hoàn thành, Tuần tra, Dịch vụ có ô để sửa nhãn (tên dịch vụ, chi tiết, số điện thoại...).
 - Khi cập nhật bản này, chỉ cần tải lên GitHub 2 tệp `index.html` và `version.json`.
+
+## 12. Tài khoản Admin trong sheet NHAN_VIEN (v2.14.0)
+
+Từ bản 2.14.0, khi app đã kết nối Google Sheets (có API_URL), mật khẩu Admin được kiểm tra theo sheet **NHAN_VIEN**. Quên mật khẩu thì chỉ cần mở Sheets sửa lại, không phải sửa code.
+
+**Cài đặt lần đầu**
+1. Mở Google Sheets (file dùng cho app) → Tiện ích mở rộng → Apps Script → dán toàn bộ `apps-script/Code.gs` mới → Lưu.
+2. Chọn hàm `setupVNPostCamera` → Chạy (cấp quyền khi được hỏi). Sheet `NHAN_VIEN` được tạo với 1 Admin mẫu: `ADMIN01` / `VNPost@2026`.
+3. Triển khai → Quản lý bản triển khai → sửa bản đang dùng → Phiên bản: **Phiên bản mới** → Triển khai. (Nếu chưa từng triển khai: Triển khai mới → Ứng dụng web, Thực thi: Tôi, Quyền truy cập: Bất kỳ ai.)
+4. Sao chép URL `…/exec`, dán vào `const API_URL = '…';` trong `index.html`, rồi tải `index.html` + `version.json` lên GitHub.
+
+**Cấu trúc sheet NHAN_VIEN**
+
+| Ma_NV | Ho_Ten | Vai_Tro | Mat_Khau | Trang_Thai |
+|---|---|---|---|---|
+| ADMIN01 | Lê Tuấn | Admin | (mật khẩu) | Hoạt động |
+| NV002 | Nguyễn Văn A | Nhân viên | | Hoạt động |
+
+- Chỉ dòng có `Vai_Tro` = **Admin** mới đăng nhập được. Ghi `Khóa` ở `Trang_Thai` để chặn một Admin.
+- Trong app: Cài đặt → Quản trị → nhập **Mã nhân viên** + **Mật khẩu**. Bấm "Lưu mật khẩu mới" sẽ ghi mật khẩu mới vào cột `Mat_Khau` của đúng dòng đó.
+- Cột `Mat_Khau` để định dạng **Văn bản thuần** (để mật khẩu như `001234` không bị mất số 0).
+- **Không chia sẻ file Sheets này cho nhân viên**, vì cột Mat_Khau là mật khẩu thật. Nhân viên chỉ cần link app.
+
+**Chưa có API_URL** (để trống): app dùng mật khẩu mặc định `VNPost@2026` (không có ô Mã nhân viên). Nếu từng đổi mật khẩu trên một máy thì máy đó dùng mật khẩu mới; nếu quên, xóa dữ liệu trang web (Cài đặt trình duyệt → Xóa dữ liệu trang) để quay về mật khẩu mặc định (thao tác này xóa cả ảnh đang lưu trong app, hãy gửi ảnh trước).
+
+## 13. Dòng "Giờ nhập" trên ảnh tải lên (v2.15.0)
+
+Ảnh Admin nhập vẫn giữ giờ chụp gốc (EXIF), GPS gốc, địa chỉ và mẫu dấu. App thêm một dòng `Giờ nhập: [giờ xử lý] • Admin: [Mã NV]` cùng nhãn đỏ "ẢNH TẢI LÊN". Giờ chụp gốc không bị thay.

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="2.13.0">
+<meta name="app-version" content="2.15.0">
 <title>VNPOST CAMERA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -229,7 +229,7 @@ video.mirror{transform:scaleX(-1)}
   <header class="topbar">
     <div class="brand" id="brand">V</div>
     <div class="titles"><h1 id="appTitle">VNPOST CAMERA</h1><small id="appSub">CHỤP ẢNH XÁC THỰC HIỆN TRƯỜNG</small></div>
-    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.13.0</span>
+    <span class="ver" id="verTag" onclick="checkVersion(true)">v2.15.0</span>
   </header>
 
   <section class="stage" id="stage">
@@ -332,7 +332,7 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
-    <p class="note" style="text-align:center">Phiên bản <b>v2.13.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
+    <p class="note" style="text-align:center">Phiên bản <b>v2.15.0</b> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
   </div>
   <div class="sheet-foot"><button class="sbtn s-primary" style="width:100%" onclick="saveSettings()">Lưu cấu hình</button></div>
 </section>
@@ -350,10 +350,13 @@ video.mirror{transform:scaleX(-1)}
   <div class="sheet-head"><h3>Quản trị – Nhập ảnh có sẵn</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
   <div class="sheet-body">
     <div id="adminLogin">
-      <div class="group" style="padding:4px 14px"><div class="field"><label for="adminPass">Mật khẩu Admin</label>
+      <div class="group" style="padding:4px 14px"><div class="field"><label for="adminUser">Mã nhân viên (Ma_NV)</label>
+        <input id="adminUser" autocomplete="username" autocapitalize="characters" placeholder="VD: ADMIN01" onkeydown="if(event.key==='Enter')$('adminPass').focus()"></div>
+        <div class="field"><label for="adminPass">Mật khẩu Admin</label>
         <div class="pw"><input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
         <button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('adminPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div></div>
       <button class="sbtn s-primary" style="width:100%" onclick="adminLogin()">Đăng nhập</button>
+      <p class="note" id="adminSrc"></p>
     </div>
     <div id="adminPanel" hidden>
       <button class="sbtn s-primary" style="width:100%" onclick="$('importInput').value='';$('importInput').click()">Chọn ảnh từ thư viện</button>
@@ -361,7 +364,7 @@ video.mirror{transform:scaleX(-1)}
       <div class="gps-card" style="margin-top:14px"><b>Quy tắc</b><ol>
         <li>Giờ trên dấu = giờ chụp gốc (EXIF) của ảnh. Không có thì ghi “Không có dữ liệu gốc”.</li>
         <li>Vị trí = GPS gốc trong ảnh. Không có thì ghi “Không có dữ liệu vị trí gốc”.</li>
-        <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN”. Không dùng giờ/vị trí hiện tại.</li>
+        <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN” và dòng “Giờ nhập: [giờ xử lý] • Admin: [mã]”. Giờ chụp gốc không bị thay.</li>
         <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
       <details class="gps-card" id="pwBox"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
         <div class="field" style="border:0;padding:6px 0"><label for="oldPass">Mật khẩu hiện tại</label><div class="pw"><input id="oldPass" type="password" autocomplete="current-password"><button type="button" class="eye" aria-label="Hiện mật khẩu" onclick="togglePw('oldPass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -991,6 +994,7 @@ async function drawWatermark(ctx, w, h, when, preview, opts){
   if (G && cfg.showGps && !(imp && !(cfg.showAddress!==false && G.address))) g.push('GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6));
   if (G && cfg.showAccuracy && G.accuracy!=null) g.push('±'+Math.round(G.accuracy)+' m');
   if (g.length) extra.push(g.join('  •  '));
+  if (imp && opts.importAt){ const q=vnParts(opts.importAt); extra.push('Giờ nhập: '+q.hm+' '+q.dmy+(opts.importBy?'  •  Admin: '+opts.importBy:'')); }
   if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
   if (cfg.note) extra.push(cfg.note);
   const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg()};
@@ -1325,8 +1329,8 @@ function applyBrand(){
 
 /* ===================== Admin: nhập ảnh có sẵn =====================
    Mật khẩu mặc định: VNPost@2026 – HÃY ĐỔI (Cài đặt → Quản trị → Đổi mật khẩu → dán mã vào ADMIN_PASS_SHA256).
-   Lưu ý: trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản. Nếu có API_URL, mật khẩu được kiểm tra trên máy chủ
-   (Script Properties: ADMIN_PASSWORD), an toàn hơn. */
+   Lưu ý: trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản. Nếu có API_URL, tài khoản Admin được kiểm tra trên máy chủ
+   theo sheet NHAN_VIEN (Ma_NV | Ho_Ten | Vai_Tro | Mat_Khau | Trang_Thai), an toàn hơn và quản lý ngay trên Sheets. */
 const ADMIN_PASS_SHA256 = 'aecdf3251ad42ec9799c5735c81c4d2b32fa7384208314c6c6054e859e75f7c7';
 let adminUntil = 0;
 const isAdmin = () => Date.now() < adminUntil;
@@ -1337,18 +1341,27 @@ function togglePw(id, btn){ const i=$(id), show=i.type==='password'; i.type=show
   btn.innerHTML = show ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a19.6 19.6 0 0 1 5.1-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>'
                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'; i.focus(); }
 function openAdmin(){ openSheet('adminSheet'); }
-function renderAdmin(){ $('adminLogin').hidden=isAdmin(); $('adminPanel').hidden=!isAdmin(); if(!isAdmin()) setTimeout(()=>$('adminPass').focus(),300); }
+const useServer = () => inAppsScript() || !!API_URL;
+let adminUserId = '', adminName = '';
+function renderAdmin(){
+  $('adminSrc').innerHTML = useServer()
+    ? 'Tài khoản Admin lấy từ sheet <b>NHAN_VIEN</b> (dòng có Vai_Tro = Admin).'
+    : 'Chưa kết nối Google Sheets (API_URL trống) nên đang dùng mật khẩu mặc định trong app. Để quản lý Admin bằng sheet <b>NHAN_VIEN</b>, xem README mục 12.';
+  $('adminUser').closest('.field').hidden = !useServer();
+  $('adminLogin').hidden=isAdmin(); $('adminPanel').hidden=!isAdmin(); if(!isAdmin()) setTimeout(()=>$('adminPass').focus(),300); }
 async function adminLogin(){
-  const pw=$('adminPass').value; if (!pw) return say('Nhập mật khẩu.');
-  let ok=false;
+  const pw=$('adminPass').value, user=$('adminUser').value.trim(); if (!pw) return say('Nhập mật khẩu.');
+  let ok=false, name='';
   try{
-    if (inAppsScript()) ok = await gasRun('checkAdmin', pw);
-    else if (API_URL) ok = (await apiPost({action:'admin', password:pw})).valid;
-    else ok = (await sha256(pw)) === adminHash();
-  }catch(e){ return say('Không kiểm tra được mật khẩu: '+e.message); }
+    if (useServer()){
+      const r = inAppsScript() ? await gasRun('checkAdmin', pw, user) : await apiPost({action:'admin', password:pw, user});
+      ok = r===true || !!(r && r.valid); name = (r && r.name) || '';
+    } else ok = (await sha256(pw.trim())) === adminHash();
+  }catch(e){ return say('Không kiểm tra được mật khẩu: '+e.message, 5000); }
   $('adminPass').value=''; $('adminPass').type='password';
-  if (!ok) return say('Sai mật khẩu Admin.');
-  adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin (15 phút).');
+  if (!ok) return say(useServer() ? 'Sai mã nhân viên hoặc mật khẩu (kiểm tra sheet NHAN_VIEN).' : 'Sai mật khẩu Admin.', 4000);
+  adminUserId = user; adminName = name;
+  adminUntil = Date.now()+15*60*1000; renderAdmin(); say('Đã đăng nhập Admin'+(name?' – '+name:'')+' (15 phút).');
 }
 function adminLogout(){ adminUntil=0; renderAdmin(); closeSheets(); }
 // Mật khẩu đang dùng: mật khẩu đã đổi trên máy này (localStorage) hoặc mật khẩu mặc định trong code
@@ -1360,11 +1373,11 @@ async function savePassword(){
   if (n.length<6) return say('Mật khẩu mới tối thiểu 6 ký tự.');
   if (n!==n2) return say('Hai lần nhập mật khẩu mới không khớp.');
   try{
-    if (inAppsScript() || API_URL){
-      // Có máy chủ: đổi mật khẩu trên máy chủ, áp dụng cho mọi máy
-      const r = inAppsScript() ? await gasRun('changeAdmin', o, n) : await apiPost({action:'changeAdmin', password:o, newPassword:n});
+    if (useServer()){
+      // Có máy chủ: ghi mật khẩu mới vào cột Mat_Khau của sheet NHAN_VIEN, áp dụng cho mọi máy
+      const r = inAppsScript() ? await gasRun('changeAdmin', o, n, adminUserId) : await apiPost({action:'changeAdmin', password:o, newPassword:n, user:adminUserId});
       if (!(r===true || (r && r.changed))) return say('Mật khẩu hiện tại không đúng.');
-      $('newHash').textContent='Đã đổi mật khẩu trên máy chủ – áp dụng cho mọi máy.';
+      $('newHash').textContent='Đã cập nhật mật khẩu mới vào sheet NHAN_VIEN – áp dụng cho mọi máy.';
     } else {
       if ((await sha256(o)) !== adminHash()) return say('Mật khẩu hiện tại không đúng.');
       const h = await sha256(n);
@@ -1426,9 +1439,10 @@ $('importInput').addEventListener('change', async e=>{
       const img = await loadImage(f);
       const max=4032, r=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight)), W=Math.round(img.naturalWidth*r), H=Math.round(img.naturalHeight*r);
       const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(img,0,0,W,H);
-      await drawWatermark(x, W, H, null, false, {imported:true, time, gps:g});
+      const importAt = new Date(), importBy = adminUserId ? adminUserId.toUpperCase() : (adminName || 'Admin');
+      await drawWatermark(x, W, H, null, false, {imported:true, time, gps:g, importAt, importBy});
       const blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.92));
-      await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),imported:true,originalTime:time?time.toISOString():null,
+      await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),imported:true,originalTime:time?time.toISOString():null,importedAt:importAt.toISOString(),importedBy:importBy,
         lat:g?g.lat:null,lng:g?g.lng:null,accuracy:null,address:g?g.address:'',sessionId});
       lines.push('✓ '+f.name+' — '+(time?'giờ gốc '+vnParts(time).hm+' '+vnParts(time).dmy:'KHÔNG có giờ gốc')+', '+(g?'có GPS gốc':'KHÔNG có GPS gốc'));
     }catch(err){ lines.push('✗ '+f.name+' — '+(err.message||err)); }
@@ -1439,7 +1453,7 @@ $('importInput').addEventListener('change', async e=>{
 
 /* ===================== Phiên bản & cập nhật =====================
    Khi sửa app: tăng APP_VERSION ở đây VÀ trong version.json (cùng một số). */
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.15.0';
 let newVersion = null;
 async function checkVersion(manual){
   try{
