@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2f57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đốc đơn BCCP">
+<link rel="manifest" href="./manifest.json?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzl1jr5ETZyX1jjtysa_W5Vr3i6Yu9R6pnkqX2MucqFCCzyi47kBDKqWDTyIQK2amg2/exec";</script>
+
+<title>Đốc đơn hàng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: phần mềm nghiệp vụ của bưu cục: gọn, tin cậy, thao tác nhanh trên điện thoại.
+   IDEA: bảng điều khiển đốc đơn: mỗi đơn là một phiếu, 3 tin nhắn là 3 liên phiếu sẵn sàng gửi.
+   PICTURE: thanh bên xanh đậm, quy trình 3 bước Dán → Kiểm tra → Gửi, thẻ tin nhắn có nút chép lớn.
+   COLOUR and TYPE: xanh bưu chính đậm #0b2f57 chủ đạo, vàng #f5b800 nhấn; nền trắng xám; Be Vietnam Pro.
+   LAYOUT: máy tính: thanh bên + nội dung 2 cột; điện thoại: một cột, thanh điều hướng dưới đáy. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f2f4f8,#0b1118);--card:light-dark(#fff,#131c27);--ink:light-dark(#101b2a,#e9eef5);--mut:light-dark(#5d6b7c,#93a3b6);
+ --line:light-dark(#e2e7ef,#243143);--soft:light-dark(#f5f7fb,#18232f);--field:light-dark(#fff,#0f1720);
+ --nav:#0b2f57;--nav2:#0e3a6b;--pri:light-dark(#0e4b8f,#5ea2ef);--priBg:#0e4b8f;--priSoft:light-dark(#e8f0fb,#14304f);
+ --acc:#f5b800;--accSoft:light-dark(#fff5d6,#3a2f0c);--ok:light-dark(#15803d,#4ade80);--okSoft:light-dark(#e3f6ea,#123622);
+ --bad:light-dark(#c62828,#ff8a80);--badSoft:light-dark(#fdeaea,#3d1717);--shadow:0 1px 2px rgba(16,27,42,.06),0 4px 16px rgba(16,27,42,.06);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- khung ứng dụng ---------- */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:var(--nav);color:#dfe8f3;display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--acc);display:grid;place-items:center;color:var(--nav);flex:none}
+.logo svg{width:24px;height:24px;stroke-width:2}
+.brand b{display:block;color:#fff;font-size:17px;line-height:1.2}.brand small{font-size:12.5px;opacity:.7}
+.nav{display:grid;gap:4px}
+.nav-h{font-size:12px;opacity:.55;padding:14px 12px 4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;padding:11px 12px;border-radius:10px;font-size:15px;font-weight:500;text-align:left}
+.nav button:hover{background:rgba(255,255,255,.07)}
+.nav button.on{background:rgba(255,255,255,.12);color:#fff}
+.nav button.on svg{color:var(--acc)}
+.nav .cnt{margin-left:auto;background:var(--acc);color:var(--nav);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1)}
+.me div{flex:1;line-height:1.25}.me b{color:#fff;font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me small{font-size:12.5px;opacity:.7}
+.me button{border:0;background:transparent;color:inherit;padding:8px;border-radius:8px;min-height:40px}.me button:hover{background:rgba(255,255,255,.08)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;flex:none;background:var(--acc);color:var(--nav)}
+.content{padding:26px clamp(14px,3vw,36px) 48px;max-width:1280px;width:100%}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top h1{margin:0;font-size:clamp(24px,3.2vw,32px);line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--mut)}
+.mtop{display:none}
+.bnav{display:none}
+.demo{background:var(--accSoft);color:light-dark(#5a4300,#ffd966);border:1px solid light-dark(#f2dc93,#5c4a12);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+
+/* ---------- thành phần ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card+.card{margin-top:16px}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ch h2{margin:0;font-size:17px;line-height:1.3}.ch p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+.step{width:30px;height:30px;border-radius:50%;background:var(--priSoft);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.step.done{background:var(--ok);color:#fff}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+.sticky{position:sticky;top:20px}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g31{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.grid2>.card,.grid2>section>.card:first-child{margin-top:0}
+label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin:14px 0 6px;color:light-dark(#2b3a4c,#c4d0dd)}
+label .lock{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--pri);background:var(--priSoft);padding:1px 7px;border-radius:99px}
+label .lock svg{width:12px;height:12px}
+input,select,textarea{width:100%;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px var(--priSoft)}
+input.miss{border-color:light-dark(#f0b4b4,#6a2a2a)}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;white-space:nowrap;transition:background .15s,transform .05s}
+.btn:hover{background:var(--soft)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--priBg);border-color:var(--priBg);color:#fff}.btn.pri:hover{background:#0b3f79}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#2a1f00}.btn.acc:hover{background:#e6ad00}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mut)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:16px}
+.hint{font-size:13.5px;color:var(--mut);margin:6px 0 0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.p-wait{background:var(--accSoft);color:light-dark(#7a5a00,#ffd966)}.p-ok{background:var(--okSoft);color:var(--ok)}.p-back{background:var(--badSoft);color:var(--bad)}.p-info{background:var(--priSoft);color:var(--pri)}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--soft);margin-top:10px}
+.note svg{width:18px;height:18px;margin-top:2px}
+.note.ok{background:var(--okSoft);color:var(--ok)}.note.bad{background:var(--badSoft);color:var(--bad)}.note.info{background:var(--priSoft);color:var(--pri)}
+.paste{border:2px dashed var(--line);background:var(--soft);min-height:110px}
+.paste:focus{border-style:solid}
+.days{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--accSoft);margin-top:14px}
+.days b{font-size:28px;line-height:1;color:light-dark(#7a5a00,#ffd966)}
+.days span{font-size:14px;line-height:1.35}
+
+/* thẻ tin nhắn */
+.msg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.msg+.msg{margin-top:12px}
+.msg .mh{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.3}
+.msg .tag{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.t0{background:#e0ecff;color:#0e4b8f}.t1{background:#fff2c7;color:#7a5a00}.t2{background:#e4f4ea;color:#15803d}.t3{background:#f1e6ff;color:#6b3fb8}
+.msg .mh div{flex:1;line-height:1.25}.msg .mh b{font-size:15px}.msg .mh small{display:block;font-size:12.5px;color:var(--mut)}
+.msg .tx{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.msg.sent{border-color:light-dark(#b7e2c5,#1f5a35)}
+.msg.sent .mh small{color:var(--ok)}
+
+/* danh sách */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1 1 260px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.search input{padding-left:40px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:500;min-height:40px;white-space:nowrap}
+.seg button.on{background:var(--nav);border-color:var(--nav);color:#fff}
+.seg button span{opacity:.7;margin-left:4px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px}
+.oc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oc .ma{font-weight:700;font-size:16.5px;letter-spacing:.02em}
+.oc .who{font-weight:600}.oc .addr{color:var(--mut);font-size:14px}
+.oc .meta{display:flex;gap:6px;flex-wrap:wrap}
+.oc .ft{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;flex-wrap:wrap}
+.oc .ft select{width:auto;flex:1 1 150px;min-height:38px;padding:6px 10px;font-size:14px}
+.sd{display:flex;gap:4px}.sd i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--mut)}.sd i.y{background:var(--okSoft);color:var(--ok)}
+.empty{text-align:center;padding:48px 16px;color:var(--mut)}
+.empty svg{width:44px;height:44px;stroke-width:1.4;color:var(--line)}
+
+/* thống kê */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;display:flex;gap:12px;align-items:flex-start}
+.kpi .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:12.5px;color:var(--mut);font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.person{display:flex;align-items:center;gap:10px}.person b{display:block;font-size:14.5px}.person small{color:var(--mut);font-size:12.5px}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok)}
+.perm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 0;display:grid;gap:8px}.perm legend{font-size:13.5px;font-weight:600;padding:0 6px;color:var(--mut)}
+.chk{display:flex!important;align-items:center;gap:10px;margin:0!important;font-weight:500;cursor:pointer;min-height:36px}.chk input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--priBg)}
+.chk .tag{min-width:38px;text-align:center}
+.sup .gcell{display:inline-block;min-width:1.6em;text-align:right}
+.dchart{display:grid;gap:6px}
+.dchart div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:13.5px}
+.dchart .bar{height:14px}.dchart .bar i{background:var(--priBg)}
+.scroll{overflow-x:auto}
+.pv{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut)}
+code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:13px;white-space:nowrap}
+
+/* đăng nhập */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lart{background:var(--nav);color:#fff;padding:48px clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lart h2{font-size:clamp(30px,4vw,46px);line-height:1.08;margin:28px 0 12px;max-width:14ch;text-wrap:balance}
+.lart p{opacity:.8;max-width:42ch;margin:0}
+.lart svg.scene{width:100%;max-width:520px;height:auto;margin-top:24px}
+.lform{display:grid;place-items:center;padding:32px 20px}
+.lform form{width:100%;max-width:380px}
+.lform h1{font-size:28px;margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
+@media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
+
+.dbl{margin:8px 0 10px;padding-left:22px;color:var(--ink);font-size:14px}.dbl li{margin:2px 0}
+.tel{font-size:18px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.grp{margin:20px 0 10px;font-size:15.5px}.grp span{color:var(--mut);font-weight:500;margin-left:4px}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.crow>div{flex:1;line-height:1.3}.crow .btn{padding:6px 10px}.crow b{display:block;font-size:14.5px}.crow small{color:var(--mut);font-size:13px}
+.ldto{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 14px 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}.ldto small{color:var(--mut);margin-left:auto}.ldto select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+.lt{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.rad{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:14px;overflow-wrap:anywhere}.rad input{width:20px;height:20px;min-height:0;flex:none}
+.pw{position:relative}.pw input{padding-right:52px}
+.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mut);width:44px;height:44px;border-radius:8px;display:grid;place-items:center}
+.pw .eye:hover{color:var(--ink);background:var(--soft)}
+.msg .mf{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.msg .mf .btn{flex:1 1 90px}
+.btn.zalo{background:#0068ff;border-color:#0068ff;color:#fff}.btn.zalo:hover{background:#0057d6}
+.btn.viber{background:#7360f2;border-color:#7360f2;color:#fff}.btn.viber:hover{background:#5f4bd8}
+.btn.zalo svg,.btn.viber svg{width:18px;height:18px}
+.ks{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.sbar{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--soft)}.sbar i{display:block;height:100%}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}.kv span{color:var(--mut)}.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.big{font-size:22px;font-weight:700;color:var(--ok)}
+tr.tot td{background:var(--soft);font-weight:600}
+.content .card+.card{margin-top:16px}
+/* ---------- màn hình nhỏ ---------- */
+@media(max-width:1080px){.grid2{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ /* Thanh trên */
+ .mtop{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b2f57 0%,#0e4b8f 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:20;box-shadow:0 6px 20px rgba(11,47,87,.25)}
+ .mtop .logo{width:38px;height:38px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+ .mt-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+ .mt-t small{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mt-t b{font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mt-demo{font-size:11px;font-weight:700;background:rgba(245,184,0,.2);color:#ffd966;border:1px solid rgba(245,184,0,.45);border-radius:99px;padding:3px 9px;white-space:nowrap}
+ .mt-av{border:0;background:transparent;padding:0;border-radius:50%;min-height:0}.mt-av .av{width:38px;height:38px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+ .content{padding:16px 14px calc(110px + env(safe-area-inset-bottom))}
+ /* Tiêu đề trang: thanh trên đã có tên trang nên rút gọn */
+ .demo{display:none}
+ .top{margin-bottom:14px;align-items:stretch}.top h1{display:none}.top p{margin:0;font-size:14px;line-height:1.45}
+ .top>.row{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+ .top>.row .btn{min-height:46px;font-size:14px;font-weight:700;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* Dock menu */
+ .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border:1px solid var(--line);border-radius:22px;z-index:20;padding:6px 4px;box-shadow:0 10px 30px rgba(16,27,42,.18),0 2px 6px rgba(16,27,42,.08)}
+ .bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);padding:4px 0 2px;min-height:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .bnav .bi{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:99px;transition:background .2s,color .2s}
+ .bnav .bi svg{width:22px;height:22px;stroke-width:2}
+ .bnav .bl{font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.1;white-space:nowrap;color:var(--ink);opacity:.7}
+ .bnav button.on .bi{background:var(--priSoft);color:var(--pri)}.bnav button.on .bi svg{stroke-width:2.4}
+ .bnav button.on .bl{color:var(--pri);opacity:1}
+ .bnav .bdg{position:absolute;top:-3px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}
+ .bnav .fab .bi{width:54px;height:54px;margin-top:-26px;border-radius:18px;background:linear-gradient(135deg,#f5b800,#ffcf3f);color:#0b2f57;box-shadow:0 8px 18px rgba(245,184,0,.45),0 0 0 4px var(--card)}
+ .bnav .fab .bi svg{width:26px;height:26px;stroke-width:2.6}
+ .bnav .fab.on .bi{background:linear-gradient(135deg,#0b2f57,#0e4b8f);color:#fff;box-shadow:0 8px 18px rgba(11,47,87,.4),0 0 0 4px var(--card)}
+ .bnav .fab .bl{opacity:1}
+ /* Thẻ, chỉ số, bộ lọc */
+ .card{border-radius:18px;box-shadow:0 1px 2px rgba(16,27,42,.05),0 6px 18px rgba(16,27,42,.06)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .kpi{border-radius:16px;padding:14px;flex-direction:column;gap:8px}.kpi .ic{width:34px;height:34px;border-radius:10px}.kpi .ic svg{width:18px;height:18px}
+ .kpi b{font-size:26px;font-weight:800}.kpi span{font-size:13px;font-weight:600}
+ .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}
+ .toolbar{gap:10px}
+ .toolbar>.row{margin-left:0!important;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center}
+ .toolbar>.row input[type=date]{width:100%!important;min-width:0;padding:8px;font-size:14px}
+ .seg{margin:0 -14px;padding:2px 14px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+ .seg button{min-height:38px;padding:6px 14px;font-weight:600}
+ .seg button.on{font-weight:700}
+ .dsk{display:none}
+ .login{grid-template-columns:minmax(0,1fr)}
+ .lart{padding:28px 22px}.lart svg.scene,.lart .lfoot{display:none}.lart h2{margin:16px 0 6px;font-size:28px}
+ .top .row .btn{flex:1}
+}
+@media(max-width:520px){
+ .f2,.f3{grid-template-columns:minmax(0,1fr)}
+ .card{padding:16px}
+ .msg .mh .btn{padding:8px 12px}
+ table{font-size:13.5px}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+ .stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.stack td.n{text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}
+ .stack.sup tr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.stack.sup td:first-child,.stack.sup td:last-child{grid-column:1/-1}.stack.sup td{padding-inline-start:5.6em}.stack.sup td::before{width:5.2em;margin-inline-start:-5.6em}.stack.sup td:first-child{padding-inline-start:0}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="root"><p style="padding:24px">Đang tải…</p></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+// Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const API_URL = String(window.DD_API_URL || '').trim();
+const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
+const LIVE = GAS || REMOTE;
+async function remote(fn, args) {
+  let r;
+  // text/plain để trình duyệt không gửi yêu cầu kiểm tra CORS trước (Apps Script không trả lời được)
+  try { r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }), redirect: 'follow' }) }
+  catch (e) { throw new Error('Không kết nối được máy chủ. Kiểm tra mạng, hoặc link Apps Script chưa đặt quyền "Bất kỳ ai".') }
+  const t = await r.text(); let j;
+  try { j = JSON.parse(t) } catch (e) { throw new Error(/<html/i.test(t) ? 'Máy chủ Apps Script chưa có hàm doPost hoặc chưa triển khai phiên bản mới.' : 'Máy chủ trả về dữ liệu lạ.') }
+  if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ');
+  return j.data;
+}
+const api = (fn, ...args) => new Promise((res, rej) => {
+  if (GAS) google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...args);
+  else if (REMOTE) remote(fn, args).then(res, rej);
+  else setTimeout(() => { try { res(JSON.parse(JSON.stringify(Mock[fn](...args)))) } catch (e) { rej(e) } }, 120);
+});
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const vn = s => { if (!s) return ''; const [y,m,d] = s.slice(0,10).split('-'); return `${+d}/${+m}/${y}` };
+const today = () => iso(new Date());
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const KINDS = ['Gửi cho đơn vị bạn', 'Gửi cho Bưu điện tỉnh', 'Gửi cho Tổng Công ty', 'Gửi lãnh đạo đơn vị'];
+const SENT = ['GuiDonViBan', 'GuiBDTinh', 'GuiTCT', 'GuiLanhDao'];
+const STAT_CLASS = {'Đang đốc':'b-wait','Đã phát thành công':'b-ok','Chuyển hoàn':'b-back'};
+
+let S = { token: ls.get('dd_token'), user: null, templates: null, statuses: [], orders: [], view: 'dash', draft: null, stats: null, users: null, allOrders: null };
+
+let tt; function toast(s, err) { const t = $('toast'); t.textContent = s; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 2600) }
+async function call(fn, ...args) {
+  try { return await api(fn, S.token, ...args) }
+  catch (e) {
+    const m = String(e.message || e);
+    if (m.includes('PHIEN_HET_HAN')) { logoutLocal(); toast('Phiên đăng nhập hết hạn, hãy đăng nhập lại.', 1); }
+    else toast(m.replace(/^Error:\s*/, ''), 1);
+    throw e;
+  }
+}
+
+/* ============ TÁCH DỮ LIỆU DÁN TỪ TRANG TRA CỨU ============ */
+// Ngày đến BCP: ưu tiên "Đã xác nhận đến", rồi "Đã phân tuyến", rồi "Đã giao cho bưu tá".
+const STEPS = [['Đã xác nhận đến', /đã\s*xác\s*nhận\s*đến/i], ['Đã phân tuyến', /đã\s*phân\s*tuyến/i], ['Đã giao cho bưu tá', /đã\s*giao\s*cho\s*bưu\s*tá/i]];
+const DATE_RE = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/;
+const toIso = m => `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+function parsePaste(raw) {
+  const r = {}, info = [];
+  // Chuẩn hoá: dựng sẵn dấu tiếng Việt (NFC), bỏ khoảng trắng đặc biệt
+  const text = raw.normalize('NFC').replace(/\r/g, '').replace(/[   ]/g, ' ').replace(/[​-‍﻿]/g, '');
+  const lines = text.split('\n').map(s => s.replace(/\t+/g, '  ').trim()).filter(Boolean);
+  // Phần thông tin trên trang bccp có dạng "Nhãn:  giá trị", hai cặp mỗi dòng, cách nhau bằng phím Tab
+  const kv = {};
+  text.split('\n').forEach(l => l.split(/\t| {3,}/).forEach(c => {
+    const m = c.match(/^\s*([^:\d][^:]{1,60}?)\s*:+\s*(.*)$/);
+    if (m) { const k = m[1].toLowerCase().replace(/\s+/g, ' ').trim(); if (!(k in kv) || (!kv[k] && m[2].trim())) kv[k] = m[2].trim() }
+  }));
+  const get = (...keys) => { for (const k of keys) if (kv[k]) return kv[k]; return '' };
+  const CODE = /\b([A-Z]{2}\d{9}[A-Z]{2})\b/i;
+  const so = get('số hiệu', 'mã vận đơn', 'mã bưu gửi', 'số hiệu bưu gửi');
+  const ma = (so.match(CODE) || text.match(CODE) || [])[1] || (so.match(/^[A-Z0-9]{8,}/i) || [])[0];
+  if (ma) r.MaVanDon = ma.toUpperCase();
+  r.TenKhachHang = get('người nhận', 'tên người nhận', 'họ tên người nhận', 'khách hàng').replace(/\s*\/\s*\*+.*$/, '');
+  let dc = get('địa chỉ nhận', 'địa chỉ người nhận', 'địa chỉ phát');
+  // "Xã Mỹ Yên - Tây Ninh /Mã BC: 82607" → địa chỉ + mã BC
+  const bcm = dc.match(/\s*\/?\s*mã\s*bc\s*:?\s*(\d{4,6})\s*$/i);
+  if (bcm) { r.MaBC = bcm[1]; dc = dc.slice(0, bcm.index) }
+  r.DiaChi = dc.replace(/[\s\/,-]+$/, '').trim();
+  if (!r.MaBC) { const m = text.match(/mã\s*bc\s*:?\s*(\d{4,6})/i); if (m) r.MaBC = m[1] }
+  if (!r.MaBC) { const m = get('bưu cục phát').match(/^(\d{5})\b/); if (m) r.MaBC = m[1] }
+  if (!r.MaBC && (r.MaVanDon || r.DiaChi)) info.push('Không thấy “/Mã BC:” trong địa chỉ nhận, hãy nhập Mã BC bằng tay.');
+  const bt = get('bưu tá phát hàng'); if (bt && !/^\(?\s*\)?$/.test(bt)) info.push(`Bưu tá phát: ${bt}.`);
+  const bcp = get('bưu cục phát'); if (bcp) info.push(`Bưu cục phát: ${bcp}.`);
+  // tìm ngày theo các trạng thái mốc
+  const dateNear = i => { for (const d of [0, -1, 1, -2, 2, -3, 3]) { const l = lines[i + d]; const m = l && l.match(DATE_RE); if (m) return toIso(m) } return '' };
+  // (Mã BC lấy từ địa chỉ nhận, không lấy từ bảng hành trình)
+  const codeNear_unused = i => { for (const d of [0, -1, 1, -2, 2]) { const l = (lines[i + d] || '').replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}\b/g, '').replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, '').replace(/\b[A-Z]{2}\d{9}[A-Z]{2}\b/gi, ''); const m = l.match(/\b(\d{5,6})\s*-\s*\S/) || l.match(/\b(\d{5,6})\b/); if (m) return m[1] } return '' };
+  // Đọc bảng "Thông tin trạng thái": STT | Ngày | Giờ | Trạng thái | Tại bưu cục | Thời gian cập nhật
+  const ROW_RE = /^\s*(\d+)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+?)\s{2,}(\d{2,6}\s*-.*?)\s+\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/;
+  const rows = [];
+  text.split('\n').forEach(l => {
+    const c = l.split('\t').map(x => x.trim());
+    if (c.length >= 5 && /^\d+$/.test(c[0]) && DATE_RE.test(c[1]) && /\d{1,2}:\d{2}/.test(c[2])) rows.push({ d: toIso(c[1].match(DATE_RE)), t: c[2], st: c[3], bc: c[4] });
+    else { const m = l.match(ROW_RE); if (m) rows.push({ d: toIso(m[2].match(DATE_RE)), t: m[3], st: m[4].trim(), bc: m[5].trim() }) }
+  });
+  rows.forEach(x => { const [h, mi, se = '00'] = x.t.split(':'); x.t = `${pad(h)}:${pad(mi)}:${pad(se)}`; x.ts = x.d + ' ' + x.t; x.office = (x.bc.match(/^\s*(\d{2,6})/) || [])[1] || ''; x.bcName = x.bc.replace(/\s*\((?:Đ|Ð|D)T[^)]*\).*$/i, '').trim() });
+  let mk = null, after = [];
+  if (rows.length) {
+    // Mỗi trạng thái mốc lặp lại nhiều lần thì lấy thời gian CŨ NHẤT.
+    // "Đã xác nhận đến" chỉ tính tại bưu cục phát (bưu cục có "Đã phân tuyến"/"Đã giao cho bưu tá"), bỏ qua các lần qua khai thác trung chuyển.
+    const bcpOffice = (rows.find(x => STEPS[1][1].test(x.st) || STEPS[2][1].test(x.st)) || {}).office;
+    const ms = STEPS.map(([name, re], k) => {
+      let c = rows.filter(x => re.test(x.st));
+      if (k === 0 && bcpOffice) { const f = c.filter(x => x.office === bcpOffice); if (f.length) c = f }
+      c.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
+      return c[0] ? Object.assign({ name }, c[0]) : null;
+    });
+    ['NgayXacNhanDen', 'NgayPhanTuyen', 'NgayGiaoBuuTa'].forEach((k, i) => { if (ms[i]) r[k] = ms[i].d });
+    const found = ms.filter(Boolean);
+    if (found.length) {
+      mk = found.reduce((a, b) => b.ts > a.ts ? b : a);
+      r.NgayDenBCP = mk.d;
+      info.push('Mốc hành trình (lấy lần cũ nhất của mỗi trạng thái): ' + ms.map((m, i) => `${STEPS[i][0]} ${m ? vn(m.d) + ' ' + m.t.slice(0, 5) : '—'}`).join(' · ') + `. Ngày đến BCP = ${vn(mk.d)} (mốc muộn nhất).`);
+      after = rows.filter(x => x.ts > mk.ts);
+      r.DienBienSau = after.map(x => `${vn(x.d)} ${x.t.slice(0, 5)} ${x.st}`).join('; ');
+    }
+    const last = rows[rows.length - 1];
+    info.push(`Trạng thái cuối: “${last.st}” ngày ${vn(last.d)} ${last.t.slice(0, 5)} tại ${last.bcName}.`);
+  } else {
+    // Không đọc được dạng bảng: dò theo từng dòng, lấy ngày mới nhất
+    let best = null;
+    lines.forEach((l, i) => { for (const [name, re] of STEPS) if (re.test(l)) { const d = dateNear(i); if (d && d <= today() && (!best || d >= best.d)) best = { d, i, name } } });
+    if (best) { r.NgayDenBCP = best.d; info.push(`Ngày đến lấy theo trạng thái “${best.name}” ngày ${vn(best.d)}.`) }
+  }
+  if (!r.NgayDenBCP) info.push('Không thấy các trạng thái “Đã xác nhận đến”, “Đã phân tuyến”, “Đã giao cho bưu tá”. Hãy nhập ngày đến bằng tay.');
+  if (/phát\s*thành\s*công/i.test(rows.length ? rows.map(x => x.st).join('\n') : text)) info.push('Lưu ý: đơn đã có trạng thái “Phát thành công”, hãy kiểm tra lại có cần đốc không.');
+  Object.keys(r).forEach(k => { if (!r[k]) delete r[k] });
+  return { r, info, after };
+}
+
+
+/* ============ BIỂU TƯỢNG ============ */
+const P = {
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
+  list:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4"/>',
+  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  back:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.5-.5 4.9-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20V4M10 8h5M10 12h5"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s ? ` style="${s}"` : ''}>${P[n]}</svg>`;
+const initials = n => String(n || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
+const AVC = ['#f5b800', '#7cc4ff', '#9be3b4', '#ffb4a2', '#c9b6ff', '#ffd59e'];
+const avatar = (n, k) => `<span class="av" style="background:${AVC[[...String(k || n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length]};color:#0b2f57">${esc(initials(n))}</span>`;
+
+/* ============ SOẠN TIN ============ */
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
+function vars(o) {
+  const h = o._homnay || today();
+  return { hoten: S.user.HoTen || '', kyten: S.user.KyTen || S.user.HoTen, donvi: S.user.DonViNgan || '', ma: (o.MaVanDon || '').trim().toUpperCase(), tenkh: (o.TenKhachHang || '').trim(), diachi: (o.DiaChi || '').trim(), mabc: (o.MaBC || '').trim(), ngayden: vn(o.NgayDenBCP) || '…', homnay: vn(h), songay: o.NgayDenBCP ? daysBetween(o.NgayDenBCP, h) : '…' };
+}
+const autoNd = o => fill(S.templates.tnd, vars(o));
+function messages(o) { const v = vars(o); v.noidung = (o.NoiDung && o._ndCustom ? o.NoiDung : autoNd(o)).trim().replace(/[.\s]+$/, ''); return ['t0', 't1', 't2', 't3'].map(k => fill(S.templates[k] || '', v)) }
+function missingFixed(o) { return [['MaVanDon','Mã vận đơn'],['TenKhachHang','Tên khách hàng'],['DiaChi','Địa chỉ'],['NgayDenBCP','Ngày đến BCP']].filter(([k]) => !String(o[k] || '').trim()).map(x => x[1]) }
+const blankDraft = () => ({ ID: '', MaVanDon: '', TenKhachHang: '', DiaChi: '', MaBC: '', NgayDenBCP: '', NgayXacNhanDen: '', NgayPhanTuyen: '', NgayGiaoBuuTa: '', DienBienSau: '', NoiDung: '', GhiChu: '', _ndCustom: false, _homnay: today() });
+
+
+const TAGS = ['ĐV', 'BĐT', 'TCT', 'LĐ'], SHORT = ['Đơn vị bạn', 'Bưu điện tỉnh', 'Tổng Công ty', 'Lãnh đạo đơn vị'];
+// Nhóm gửi theo phân quyền của tài khoản (admin cấu hình ở trang Tài khoản). Chưa cấu hình: admin 3 nhóm, nhân viên 4 nhóm.
+const defPerms = role => role === 'admin' ? [0, 1, 2] : [0, 1, 2, 3];
+const permsOf = u => u && Array.isArray(u.QuyenGui) ? u.QuyenGui.map(Number) : defPerms(u && u.VaiTro);
+const kindsFor = () => permsOf(S.user).slice().sort();
+// Thông tin người nhận ghi vào nhật ký gửi (để thống kê theo lãnh đạo)
+function sendInfo(i, kenh, phone) {
+  const c = i === 3 ? ((phone && (S.contacts || []).find(x => phoneOf(x) === normPhone(phone))) || ldTarget()) : null;
+  return { kenh, nguoiNhan: c ? c['Họ và tên'] : '', soDT: c ? phoneOf(c) : '' };
+}
+const PILL = {'Đang đốc':'p-wait','Đã phát thành công':'p-ok','Chuyển hoàn':'p-back'};
+const FIXED = { MaVanDon: 1, TenKhachHang: 1, DiaChi: 1, NgayDenBCP: 1 };
+const field = (k, lbl, attrs = '', o) => `<label for="f_${k}">${lbl}${FIXED[k] ? ` <span class="lock">${ic('lock')}cố định</span>` : ''}</label><input id="f_${k}" value="${esc(o[k])}" ${attrs}>`;
+
+function viewCompose() {
+  const o = S.draft || (S.draft = blankDraft());
+  const pending = S.orders.filter(x => x.TrangThai === 'Đang đốc').length;
+  const todayN = S.orders.filter(x => (x.NgayTao || '').slice(0, 10) === today()).length;
+  return `${head('Soạn tin đốc đơn', `Hôm nay bạn đã đốc ${todayN} đơn · ${pending} đơn đang chờ phát`, `<button class="btn" data-a="new">${ic('plus')}Đơn mới</button>`)}
+  <div class="grid2">
+  <section>
+    <div class="card">
+      <div class="ch"><span class="step${o.MaVanDon ? ' done' : ''}">${o.MaVanDon ? ic('check', 'width:16px;height:16px') : '1'}</span><div><h2>Dán kết quả tra cứu</h2><p>Bôi đen toàn bộ trang định vị trên bccp, sao chép và dán vào ô dưới</p></div></div>
+      <textarea id="raw" class="paste" placeholder="Dán nội dung tra cứu vận đơn vào đây…"></textarea>
+      <div class="row mt"><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="_blank" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div>
+      <div id="parseInfo">${S.parseInfo || ''}</div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="step${missingFixed(o).length ? '' : ' done'}">${missingFixed(o).length ? '2' : ic('check', 'width:16px;height:16px')}</span><div><h2>Kiểm tra thông tin vận đơn</h2><p>${o.ID ? 'Đơn đã lưu · ' + esc(o.TrangThai || '') : 'Các ô có dấu khoá là mốc cố định, bắt buộc phải có'}</p></div></div>
+      ${field('MaVanDon', 'Mã vận đơn', 'autocomplete="off" autocapitalize="characters" placeholder="VD: CK371396910VN"', o)}
+      ${field('TenKhachHang', 'Tên khách hàng', 'placeholder="Họ tên người nhận"', o)}
+      ${field('DiaChi', 'Địa chỉ', 'placeholder="VD: Xã Kha Sơn - Thái Nguyên"', o)}
+      <div class="f2"><div>${field('NgayDenBCP', 'Ngày đến BCP', 'type="date"', o)}</div><div>${field('MaBC', 'Mã BC phát', 'inputmode="numeric" placeholder="VD: 82607"', o)}</div></div>
+      <div class="f3"><div><label for="f_NgayXacNhanDen">Đã xác nhận đến</label><input id="f_NgayXacNhanDen" type="date" value="${esc(o.NgayXacNhanDen)}"></div><div><label for="f_NgayPhanTuyen">Đã phân tuyến</label><input id="f_NgayPhanTuyen" type="date" value="${esc(o.NgayPhanTuyen)}"></div><div><label for="f_NgayGiaoBuuTa">Đã giao cho bưu tá</label><input id="f_NgayGiaoBuuTa" type="date" value="${esc(o.NgayGiaoBuuTa)}"></div></div>
+      <div id="days"></div>
+      <div id="dienbien"></div>
+      <label for="f_NoiDung">Nội dung hỗ trợ</label><textarea id="f_NoiDung">${esc(o._ndCustom ? o.NoiDung : autoNd(o))}</textarea>
+      <div class="row" style="justify-content:space-between"><p class="hint" id="ndHint"></p><button class="btn ghost sm" data-a="autoNd">Dùng nội dung mặc định</button></div>
+      <details class="mt"><summary class="hint" style="cursor:pointer">Tuỳ chọn thêm</summary>
+        <div class="f2"><div><label for="f__homnay">Ngày hôm nay</label><input id="f__homnay" type="date" value="${esc(o._homnay)}"></div><div><label for="f_GhiChu">Ghi chú nội bộ</label><input id="f_GhiChu" value="${esc(o.GhiChu)}"></div></div>
+      </details>
+      <div class="row mt"><button class="btn pri" data-a="save">${ic('check')}Lưu đơn</button></div>
+    </div>
+  </section>
+  <section class="card sticky">
+    <div class="ch"><span class="step" id="step3">3</span><div><h2>Gửi tin nhắn</h2><p>Bấm Zalo hoặc Viber để gửi ngay, hoặc Sao chép rồi dán. Hệ thống tự lưu đơn và ghi nhận đã gửi.</p></div></div>
+    <div id="msgs"></div>
+    <div id="ctSug"></div>
+  </section></div>`;
+}
+// Người nhận tin "Gửi lãnh đạo đơn vị": lãnh đạo đã khai báo trước, sau đó là các liên hệ khác (nếu cần chọn tay)
+function ldTargets() { const L = leaders(); return L.concat((S.contacts || []).filter(c => working(c) && phoneOf(c) && !L.includes(c))) }
+function ldTarget() { const T = ldTargets(), L = leaders(); if (S.ldKey) { const c = T.find(x => phoneOf(x) === S.ldKey); if (c) return c } return L[0] || null }
+function ldLine() {
+  const T = ldTargets(), cur = ldTarget(), L = leaders();
+  if (!T.length) return `<div class="note bad" style="margin:12px 14px 0">${ic('alert')}<span>Danh bạ chưa có ai có số điện thoại. Hãy nhờ quản trị viên khai báo lãnh đạo đơn vị trong Danh bạ.</span></div>`;
+  const opt = c => `<option value="${esc(phoneOf(c))}"${cur === c ? ' selected' : ''}>${esc(c['Họ và tên'])}${c['Chức danh'] ? ' - ' + esc(c['Chức danh']) : ''} (${esc(phoneOf(c))})</option>`;
+  return `${L.length ? '' : `<div class="note bad" style="margin:12px 14px 0">${ic('alert')}<span>Chưa khai báo lãnh đạo đơn vị trong Danh bạ. Hãy chọn người nhận bên dưới, hoặc nhờ quản trị viên khai báo.</span></div>`}
+  <div class="ldto">${ic('user', 'width:16px;height:16px')}<span>Gửi tới:</span><select id="ldSel" aria-label="Chọn người nhận">${cur ? '' : '<option value="">Chọn người nhận…</option>'}${L.length ? `<optgroup label="Lãnh đạo đơn vị">${L.map(opt).join('')}</optgroup>` : ''}<optgroup label="Danh bạ khác">${T.filter(c => !L.includes(c)).map(opt).join('')}</optgroup></select></div>`;
+}
+function renderMsgs() {
+  const o = S.draft; if (!o || !$('msgs')) return;
+  if (!o._ndCustom) $('f_NoiDung').value = autoNd(o);
+  $('ndHint').textContent = o._ndCustom ? 'Đang dùng nội dung tự gõ.' : 'Tự cập nhật theo ngày đến và ngày hôm nay.';
+  const v = vars(o);
+  $('days').innerHTML = o.NgayDenBCP ? `<div class="days"><b>${esc(v.songay)}</b><span>ngày kể từ khi đến BCP (${esc(v.ngayden)})<br>${(o.DienBienSau || '').trim() ? 'có diễn biến mới, xem danh sách bên dưới' : 'chưa có trạng thái phát mới'}</span></div>` : '';
+  const db = (o.DienBienSau || '').split(/;\s*/).filter(Boolean);
+  $('dienbien').innerHTML = db.length ? `<div class="note bad" style="display:block"><b>${ic('alert', 'width:16px;height:16px;vertical-align:-3px')} Có ${db.length} trạng thái mới sau mốc ngày đến:</b><ol class="dbl">${db.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="btn sm" data-a="addDB">Đưa diễn biến vào nội dung hỗ trợ</button></div>` : '';
+  const sug = contactsFor(o.DiaChi);
+  $('ctSug').innerHTML = sug.length ? `<h3 class="grp">Danh bạ ${esc(sug[0]['Tên tỉnh'])} <span>${sug.length}</span></h3>${sug.slice(0, 6).map(c => { const p = phoneOf(c); return `<div class="crow">${avatar(c['Họ và tên'], c['Họ và tên'] + c['Tên tỉnh'])}<div><b>${esc(c['Họ và tên'])}</b><small>${esc(c['Chức danh'] || '')}${p ? ' · ' + esc(phoneFmt(p)) : ''}</small></div>${p ? `<button class="btn sm pri" data-call="${esc(p)}" aria-label="Gọi ${esc(c['Họ và tên'])}">${ic('phone', 'width:16px;height:16px')}</button><button class="btn sm zalo" data-zalo="${esc(zaloPhone(p))}" aria-label="Zalo ${esc(c['Họ và tên'])}">${ZALO_IC}</button><button class="btn sm viber" data-viber="${esc(p)}" aria-label="Viber ${esc(c['Họ và tên'])}">${VIBER_IC}</button>` : ''}</div>` }).join('')}` : '';
+  for (const k in FIXED) { const el = $('f_' + k); if (el) el.classList.toggle('miss', !String(o[k] || '').trim()) }
+  const miss = missingFixed(o), m = messages(o), ks = kindsFor(), sentN = ks.filter(i => o[SENT[i]]).length;
+  $('step3').className = 'step' + (sentN === ks.length ? ' done' : ''); $('step3').innerHTML = sentN === ks.length ? ic('check', 'width:16px;height:16px') : '3';
+  $('msgs').innerHTML = (miss.length ? `<div class="note bad">${ic('alert')}<span>Còn thiếu mốc cố định: <b>${miss.join(', ')}</b>.</span></div><div style="height:12px"></div>` : '') +
+    (ks.length ? '' : `<div class="note bad">${ic('alert')}<span>Tài khoản của bạn chưa được phân quyền gửi nhóm nào. Hãy nhờ quản trị viên cấp quyền ở trang Tài khoản.</span></div>`) + ks.map(i => { const t = m[i], at = o[SENT[i]]; const dis = miss.length ? ' disabled' : ''; return `<div class="msg${at ? ' sent' : ''}"><div class="mh"><span class="tag t${i}">${TAGS[i]}</span><div><b>${KINDS[i]}</b><small>${at ? '✓ Đã gửi lúc ' + esc(at) : 'Chưa gửi'}</small></div></div>${i === 3 ? ldLine() : ''}<div class="tx">${esc(t)}</div><div class="mf"><button class="btn sm ${at ? '' : 'acc'}" data-copy="${i}"${dis}>${ic(at ? 'check' : 'copy', 'width:17px;height:17px')}${at ? 'Chép lại' : 'Sao chép'}</button>${i === 3 && ldTarget() ? `<button class="btn sm zalo" data-zalo="${esc(zaloPhone(phoneOf(ldTarget())))}" data-ldmsg="1"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-viber="${esc(phoneOf(ldTarget()))}" data-ldmsg="1"${dis}>${VIBER_IC}Viber</button>` : `<button class="btn sm zalo" data-send="zalo" data-src="${i}"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-send="viber" data-src="${i}"${dis}>${VIBER_IC}Viber</button>`}</div></div>` }).join('');
+}
+function readDraft() { for (const el of document.querySelectorAll('[id^=f_]')) S.draft[el.id.slice(2)] = el.value; }
+async function saveDraft(quiet) {
+  readDraft(); const o = S.draft;
+  const miss = missingFixed(o); if (miss.length) { toast('Còn thiếu: ' + miss.join(', '), 1); return null }
+  const payload = Object.assign({}, o, { NoiDung: o._ndCustom ? o.NoiDung : '' });
+  const saved = await call('saveOrder', payload);
+  Object.assign(o, saved); upsert(saved);
+  if (!quiet) toast('Đã lưu đơn ' + saved.MaVanDon);
+  return saved;
+}
+function upsert(x) { if (S.allOrders) { const j = S.allOrders.findIndex(o => o.ID === x.ID); if (j >= 0) S.allOrders[j] = x; else S.allOrders.unshift(x) } const i = S.orders.findIndex(o => o.ID === x.ID); if (i >= 0) S.orders[i] = x; else S.orders.unshift(x) }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy') } catch (e2) {} ta.remove(); return ok;
+  }
+}
+
+
+/* ============ DANH SÁCH ĐƠN ============ */
+function orderCard(o, admin) {
+  const d = o.NgayDenBCP ? daysBetween(o.NgayDenBCP, today()) : '';
+  const wait = o.TrangThai === 'Đang đốc';
+  return `<article class="oc"><div class="h"><span class="ma">${esc(o.MaVanDon)}</span><span class="pill ${PILL[o.TrangThai] || ''}">${esc(o.TrangThai)}</span></div>
+  <div><div class="who">${esc(o.TenKhachHang)}</div><div class="addr">${esc(o.DiaChi)}${o.MaBC ? ' · BC ' + esc(o.MaBC) : ''}</div></div>
+  <div class="meta">${wait && d !== '' ? `<span class="pill ${d >= 5 ? 'p-back' : 'p-wait'}">${ic('clock', 'width:14px;height:14px')}Treo ${d} ngày</span>` : ''}<span class="pill">Đến BCP ${esc(vn(o.NgayDenBCP))}</span>${admin ? `<span class="pill p-info">${esc(o.HoTenNV)}</span>` : ''}</div>
+  <div class="sd">${SENT.map((k, i) => `<i class="${o[k] ? 'y' : ''}" title="${SHORT[i]}${o[k] ? ': ' + esc(o[k]) : ''}">${o[k] ? '✓ ' : ''}${TAGS[i]}</i>`).join('')}</div>
+  ${o.GhiChu ? `<div class="hint" style="margin:0">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
+  <div class="ft"><select data-status="${esc(o.ID)}" aria-label="Trạng thái đơn ${esc(o.MaVanDon)}">${S.statuses.map(s => `<option${s === o.TrangThai ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+  <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Soạn tin</button><button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button></div></article>`;
+}
+function filterBar(f, src, idq, admin) {
+  const cnt = s => src.filter(o => !s || o.TrangThai === s).length;
+  return `<div class="toolbar"><div class="search">${ic('search')}<input id="${idq}" value="${esc(f.q)}" placeholder="Tìm mã vận đơn, tên khách hàng, địa chỉ…"></div>
+  ${admin ? `<select id="anv" style="width:auto;flex:0 1 220px"><option value="">Tất cả nhân viên</option>${(S.users || []).map(u => `<option value="${esc(u.TenDangNhap)}"${u.TenDangNhap === f.nv ? ' selected' : ''}>${esc(u.HoTen)}</option>`).join('')}</select>` : ''}</div>
+  <div class="seg" style="margin-bottom:16px">${['', ...S.statuses].map(s => `<button class="${f.st === s ? 'on' : ''}" data-fst="${esc(s)}">${s || 'Tất cả'}<span>${cnt(s)}</span></button>`).join('')}</div>`;
+}
+const match = (o, f) => (!f.st || o.TrangThai === f.st) && (!f.nv || o.NhanVien === f.nv) && (!f.q || (o.MaVanDon + ' ' + o.TenKhachHang + ' ' + o.DiaChi).toLowerCase().includes(f.q.toLowerCase()));
+const emptyBox = t => `<div class="card empty">${ic('box')}<p>${t}</p></div>`;
+function viewMine() {
+  if (S.user.VaiTro === 'admin') return viewAll('Đơn hàng');
+  const f = S.filter || (S.filter = { q: '', st: 'Đang đốc', nv: '' });
+  const list = S.orders.filter(o => match(o, f));
+  return `${head('Đơn của tôi', 'Theo dõi và cập nhật trạng thái các đơn bạn đã đốc', `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}
+  ${filterBar(f, S.orders, 'q', false)}<div class="cards">${list.map(o => orderCard(o, false)).join('')}</div>${list.length ? '' : emptyBox(S.orders.length ? 'Không có đơn nào khớp bộ lọc.' : 'Bạn chưa đốc đơn nào. Bấm “Đốc đơn mới” để bắt đầu.')}`;
+}
+function viewAll(title = 'Tất cả đơn') {
+  const f = S.af || (S.af = { q: '', st: 'Đang đốc', nv: '' });
+  if (!S.allOrders) return head(title, 'Đang tải dữ liệu…');
+  const list = S.allOrders.filter(o => match(o, f));
+  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${filterBar(f, S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
+}
+
+/* ============ TỔNG QUAN & PHÂN TÍCH ============ */
+const province = a => { const p = String(a || '').split(/\s[-–,]\s|,/).map(s => s.trim()).filter(Boolean); return (p[p.length - 1] || 'Không rõ').replace(/^(tỉnh|tp\.?|thành phố)\s+/i, '') };
+function analyze(all, r) {
+  const t = today(), inR = o => { const d = (o.NgayTao || '').slice(0, 10); return (!r[0] || d >= r[0]) && (!r[1] || d <= r[1]) };
+  const list = all.filter(inR), pending = all.filter(o => o.TrangThai === 'Đang đốc').map(o => Object.assign({ _d: o.NgayDenBCP ? daysBetween(o.NgayDenBCP, t) : 0 }, o)).sort((a, b) => b._d - a._d);
+  const by = {};
+  const blank = (k, n) => ({ k, name: n, tong: 0, homnay: 0, dang: 0, phat: 0, hoan: 0, khac: 0, tin: 0, dvb: 0, bdt: 0, tct: 0, ld: 0, pend: [], last: '' });
+  if (S.user.VaiTro === 'admin') (S.users || []).filter(u => u.HoatDong && u.VaiTro !== 'admin').forEach(u => by[u.TenDangNhap] = blank(u.TenDangNhap, u.HoTen));
+  list.forEach(o => {
+    const s = by[o.NhanVien] || (by[o.NhanVien] = blank(o.NhanVien, o.HoTenNV));
+    s.tong++; if ((o.NgayTao || '').slice(0, 10) === t) s.homnay++;
+    if (o.TrangThai === 'Đang đốc') s.dang++; else if (o.TrangThai === 'Đã phát thành công') s.phat++; else if (o.TrangThai === 'Chuyển hoàn') s.hoan++; else s.khac++;
+    s.tin += +o.SoLanGui || 0; if (o.GuiDonViBan) s.dvb++; if (o.GuiBDTinh) s.bdt++; if (o.GuiTCT) s.tct++; if (o.GuiLanhDao) s.ld++;
+    if ((o.CapNhat || '') > s.last) s.last = o.CapNhat;
+  });
+  pending.forEach(o => { (by[o.NhanVien] || (by[o.NhanVien] = blank(o.NhanVien, o.HoTenNV))).pend.push(o) });
+  const staff = Object.values(by).map(s => Object.assign(s, { rate: s.tong ? Math.round(s.phat / s.tong * 100) : 0, avg: s.pend.length ? Math.round(s.pend.reduce((a, o) => a + o._d, 0) / s.pend.length * 10) / 10 : 0, over: s.pend.filter(o => o._d >= 5).length })).sort((a, b) => b.tong - a.tong || b.pend.length - a.pend.length);
+  const prov = {}; pending.forEach(o => { const p = province(o.DiaChi); prov[p] = (prov[p] || 0) + 1 });
+  const days = {}; list.forEach(o => { const d = o.NgayTao.slice(0, 10); days[d] = (days[d] || 0) + 1 });
+  const sum = k => staff.reduce((a, s) => a + s[k], 0);
+  return { list, pending, staff, prov: Object.entries(prov).sort((a, b) => b[1] - a[1]).slice(0, 8), days: Object.entries(days).sort().slice(-31), tot: { tong: sum('tong'), homnay: sum('homnay'), dang: sum('dang'), phat: sum('phat'), hoan: sum('hoan'), tin: sum('tin'), over: pending.filter(o => o._d >= 5).length, pend: pending.length } };
+}
+/* ---- Thống kê nhờ hỗ trợ: theo địa bàn, lãnh đạo, giai đoạn ---- */
+const NHOM = ['Đơn vị bạn', 'Bưu điện tỉnh', 'Tổng Công ty', 'Lãnh đạo đơn vị'];
+function weekStart(d) { const x = new Date(d.slice(0, 10) + 'T00:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return iso(x) }
+function periodKey(t, g) { const d = String(t).slice(0, 10); return g === 'month' ? d.slice(0, 7) : g === 'week' ? weekStart(d) : d }
+function periodLabel(k, g) { if (g === 'month') { const [y, m] = k.split('-'); return `Tháng ${+m}/${y}` } if (g === 'week') { const a = new Date(k + 'T00:00'), b = new Date(a); b.setDate(b.getDate() + 6); return `Tuần ${a.getDate()}/${a.getMonth() + 1} – ${b.getDate()}/${b.getMonth() + 1}` } return vn(k) }
+function supportStats(sends, orders, g) {
+  const om = {}; (orders || []).forEach(o => om[o.ID] = o);
+  const nk = r => Math.max(0, NHOM.indexOf(r.Nhom));
+  const blank = k => ({ k, n: 0, g: [0, 0, 0, 0], ids: new Set(), nv: new Set(), last: '' });
+  const area = {}, lead = {}, per = {}, ids = new Set();
+  sends.forEach(r => {
+    const i = nk(r); ids.add(r.IDDon);
+    const add = (m, k) => { const x = m[k] || (m[k] = blank(k)); x.n++; x.g[i]++; x.ids.add(r.IDDon); x.nv.add(r.HoTenNV || r.NhanVien); if (r.ThoiGian > x.last) x.last = r.ThoiGian; return x };
+    add(area, r.TinhNhan || 'Không rõ');
+    add(per, periodKey(r.ThoiGian, g));
+    if (i === 3) add(lead, r.NguoiNhan || 'Chưa ghi người nhận');
+  });
+  const outcome = x => { let ok = 0, wait = 0, back = 0; x.ids.forEach(id => { const o = om[id]; if (!o) return; if (o.TrangThai === 'Đã phát thành công') ok++; else if (o.TrangThai === 'Chuyển hoàn') back++; else if (o.TrangThai === 'Đang đốc') wait++ }); return Object.assign(x, { ok, wait, back, don: x.ids.size, rate: x.ids.size ? Math.round(ok / x.ids.size * 100) : 0 }) };
+  return {
+    total: sends.length, don: ids.size, ld: sends.filter(r => nk(r) === 3).length,
+    area: Object.values(area).map(outcome).sort((a, b) => b.n - a.n),
+    lead: Object.values(lead).map(outcome).sort((a, b) => b.n - a.n),
+    per: Object.values(per).map(outcome).sort((a, b) => b.k.localeCompare(a.k))
+  };
+}
+function supportCard(admin) {
+  const tab = S.supTab || 'area', g = S.supGran || 'day';
+  const tabs = [['area', 'Theo địa bàn'], ['lead', 'Theo lãnh đạo'], ['per', 'Theo giai đoạn']];
+  const head = `<div class="ch"><span class="step">${ic('send', 'width:16px;height:16px')}</span><div><h2>Thống kê nhờ hỗ trợ</h2><p>Lượt nhờ hỗ trợ ${rangeText(S.range)}${admin ? ' của toàn đơn vị' : ' của bạn'}, tính theo thời điểm gửi tin</p></div></div>
+    <div class="toolbar" style="margin-bottom:12px"><div class="seg">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-suptab="${k}">${l}</button>`).join('')}</div>${tab === 'per' ? `<div class="seg" style="margin-left:auto">${[['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng']].map(([k, l]) => `<button class="${g === k ? 'on' : ''}" data-supgran="${k}">${l}</button>`).join('')}</div>` : ''}</div>`;
+  if (!S.sends) return `<div class="card">${head}<p class="hint">Đang tải nhật ký gửi tin…</p></div>`;
+  const st = supportStats(S.sends, admin ? S.allOrders : S.orders, g);
+  const gcols = '<th class="n" title="Đơn vị bạn">ĐV</th><th class="n" title="Bưu điện tỉnh">BĐT</th><th class="n" title="Tổng Công ty">TCT</th><th class="n" title="Lãnh đạo đơn vị">LĐ</th>';
+  const gtd = x => x.g.map(v => `<td class="n">${v || '·'}</td>`).join('');
+  const res = x => `<td class="n">${x.don}</td><td class="n">${x.ok}</td><td class="n">${x.wait ? `<span class="pill p-wait">${x.wait}</span>` : '0'}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:50px"><i style="width:${x.rate}%"></i></div><small>${x.rate}%</small></div></td>`;
+  const resH = '<th class="n">Số đơn</th><th class="n">Đã phát</th><th class="n">Còn treo</th><th>Tỉ lệ phát</th>';
+  const mini = `<div class="row" style="gap:8px;margin-bottom:12px"><span class="pill p-info">${st.total} lượt nhờ</span><span class="pill">${st.don} đơn</span><span class="pill">${st.area.length} địa bàn</span><span class="pill p-wait">${st.ld} lượt báo cáo lãnh đạo</span></div>`;
+  let body;
+  if (!st.total) body = '<p class="hint">Chưa có lượt nhờ hỗ trợ nào trong khoảng thời gian này.</p>';
+  else if (tab === 'area') body = `<div class="scroll"><table class="stack sup"><thead><tr><th>Tỉnh nhận</th><th class="n">Lượt nhờ</th>${gcols}${resH}</tr></thead><tbody>${st.area.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${gtd(x)}${res(x)}</tr>`).join('')}</tbody></table></div>`;
+  else if (tab === 'lead') body = st.lead.length ? `<div class="scroll"><table class="stack sup"><thead><tr><th>Lãnh đạo nhận báo cáo</th><th class="n">Lượt báo cáo</th>${resH}<th>Nhân viên báo cáo</th><th>Gần nhất</th></tr></thead><tbody>${st.lead.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${res(x)}<td><small>${esc([...x.nv].join(', '))}</small></td><td><small>${esc(x.last)}</small></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Chưa có tin báo cáo lãnh đạo trong khoảng thời gian này.</p>';
+  else { const max = Math.max(1, ...st.per.map(x => x.n)); body = `<div class="scroll"><table class="stack sup"><thead><tr><th>${g === 'month' ? 'Tháng' : g === 'week' ? 'Tuần' : 'Ngày'}</th><th>Lượt nhờ</th>${gcols}<th class="n">Số đơn</th>${admin ? '<th class="n">Nhân viên</th>' : ''}</tr></thead><tbody>${st.per.map(x => `<tr><td><b>${esc(periodLabel(x.k, g))}</b></td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:60px"><i style="width:${x.n / max * 100}%"></i></div><b>${x.n}</b></div></td>${gtd(x)}<td class="n">${x.don}</td>${admin ? `<td class="n" title="${esc([...x.nv].join(', '))}">${x.nv.size}</td>` : ''}</tr>`).join('')}</tbody></table></div>` }
+  return `<div class="card">${head}${st.total ? mini : ''}${body}</div>`;
+}
+const rangeText = r => r[0] || r[1] ? (r[0] === r[1] ? 'ngày ' + vn(r[0]) : `từ ${vn(r[0]) || 'đầu'} đến ${vn(r[1]) || 'nay'}`) : 'toàn bộ thời gian';
+function reportText(a, r) {
+  const t = a.tot, pct = t.tong ? Math.round(t.phat / t.tong * 100) : 0;
+  const lines = [`BÁO CÁO ĐỐC ĐƠN ${S.user.DonViNgan ? '- ' + S.user.DonViNgan.toUpperCase() + ' ' : ''}(${rangeText(r)})`,
+    `Tổng: ${t.tong} đơn đã đốc · Đã phát ${t.phat} (${pct}%) · Đang đốc ${t.dang} · Chuyển hoàn ${t.hoan} · ${t.tin} lượt gửi tin`,
+    `Hiện còn ${t.pend} đơn đang treo, ${t.over} đơn treo từ 5 ngày trở lên.`];
+  if (S.user.VaiTro === 'admin' && a.staff.length) { lines.push('', 'Theo nhân viên:'); a.staff.forEach((s, i) => lines.push(`${i + 1}. ${s.name}: ${s.tong} đơn, phát ${s.phat} (${s.rate}%), đang đốc ${s.dang}, hoàn ${s.hoan}, treo ≥5 ngày ${s.over}`)) }
+  if (a.pending.length) { lines.push('', 'Đơn treo lâu nhất:'); a.pending.slice(0, 5).forEach(o => lines.push(`- ${o.MaVanDon} · ${o.TenKhachHang} · ${province(o.DiaChi)} · ${o._d} ngày`)) }
+  return lines.join('\n');
+}
+function viewDash() {
+  const admin = S.user.VaiTro === 'admin', r = S.range || (S.range = range('month')); S.preset = S.preset ?? 'month';
+  const src = admin ? S.allOrders : S.orders;
+  const presets = [['today','Hôm nay'],['7','7 ngày'],['month','Tháng này'],['lastmonth','Tháng trước'],['all','Tất cả']];
+  const bar = `<div class="toolbar"><div class="seg">${presets.map(([k, l]) => `<button class="${S.preset === k ? 'on' : ''}" data-preset="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-left:auto"><input id="r1" type="date" value="${esc(r[0])}" style="width:auto" aria-label="Từ ngày"><span class="hint" style="margin:0">đến</span><input id="r2" type="date" value="${esc(r[1])}" style="width:auto" aria-label="Đến ngày"><button class="btn sm pri" data-a="loadStats">Xem</button></div></div>`;
+  if (!src) return head('Tổng quan', 'Đang tải dữ liệu…') + bar + `<div class="card empty">${ic('chart')}<p>Đang tải số liệu…</p></div>`;
+  const a = analyze(src, r), t = a.tot, pct = t.tong ? Math.round(t.phat / t.tong * 100) : 0;
+  S.report = reportText(a, r);
+  const kpi = (icn, bg, fg, v, l, sub) => `<div class="kpi"><span class="ic" style="background:${bg};color:${fg}">${ic(icn)}</span><div><b>${v}</b><span>${l}</span>${sub ? `<small class="ks">${sub}</small>` : ''}</div></div>`;
+  const stackBar = s => { const n = Math.max(1, s.tong); return `<div class="sbar" title="Đã phát ${s.phat} · Đang đốc ${s.dang} · Hoàn ${s.hoan}"><i style="width:${s.phat / n * 100}%;background:var(--ok)"></i><i style="width:${s.dang / n * 100}%;background:var(--acc)"></i><i style="width:${s.hoan / n * 100}%;background:var(--bad)"></i><i style="width:${s.khac / n * 100}%;background:var(--mut)"></i></div>` };
+  const insight = s => s.over ? `<div class="note bad" style="margin-top:4px">${ic('alert')}<span>Cần đôn đốc ${s.over} đơn treo từ 5 ngày trở lên.</span></div>` : s.tong && s.rate >= 80 ? `<div class="note ok" style="margin-top:4px">${ic('check')}<span>Tỉ lệ phát tốt.</span></div>` : '';
+  const sendBar = `<button class="btn" data-copyrep="1">${ic('copy')}Sao chép<span class="dsk"> báo cáo</span></button><button class="btn zalo" data-send="zalo" data-src="report">${ZALO_IC}Gửi Zalo</button><button class="btn viber" data-send="viber" data-src="report">${VIBER_IC}Gửi Viber</button>`;
+  const table = admin ? `<div class="card"><div class="ch"><span class="step">${ic('users', 'width:16px;height:16px')}</span><div><h2>Bảng tổng hợp theo nhân viên</h2><p>Đơn tạo trong ${rangeText(r)} · cột treo tính trên các đơn đang đốc hiện tại</p></div></div><div class="scroll">
+    <table class="stack sum"><thead><tr><th>Nhân viên</th><th class="n">Đơn</th><th class="n">Hôm nay</th><th class="n">Đang đốc</th><th class="n">Đã phát</th><th class="n">Hoàn</th><th>Tỉ lệ phát</th><th class="n">Treo TB</th><th class="n">Treo ≥5 ngày</th><th class="n">Tin gửi</th></tr></thead><tbody>
+    ${a.staff.map(s => `<tr><td><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.last ? 'Cập nhật ' + esc(s.last) : 'Chưa có hoạt động'}</small></div></div></td><td class="n"><b>${s.tong}</b></td><td class="n">${s.homnay}</td><td class="n">${s.dang}</td><td class="n">${s.phat}</td><td class="n">${s.hoan}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${s.rate}%"></i></div><small>${s.rate}%</small></div></td><td class="n">${s.pend.length ? s.avg + ' ngày' : '—'}</td><td class="n">${s.over ? `<span class="pill p-back">${s.over}</span>` : '0'}</td><td class="n" title="ĐV bạn ${s.dvb} · BĐ tỉnh ${s.bdt} · TCT ${s.tct}">${s.tin}</td></tr>`).join('') || '<tr><td colspan="10">Chưa có dữ liệu.</td></tr>'}
+    ${a.staff.length > 1 ? `<tr class="tot"><td><b>Toàn đơn vị</b></td><td class="n"><b>${t.tong}</b></td><td class="n">${t.homnay}</td><td class="n">${t.dang}</td><td class="n">${t.phat}</td><td class="n">${t.hoan}</td><td><small>${pct}%</small></td><td class="n"></td><td class="n">${t.over}</td><td class="n">${t.tin}</td></tr>` : ''}
+    </tbody></table></div></div>` : '';
+  const per = a.staff.filter(s => s.tong || s.pend.length);
+  const cards = per.length ? `<div class="card"><div class="ch"><span class="step">${ic('chart', 'width:16px;height:16px')}</span><div><h2>${admin ? 'Phân tích từng nhân viên' : 'Phân tích của tôi'}</h2><p>Cơ cấu trạng thái, thời gian treo và mức độ gửi tin</p></div></div>
+    <div class="cards">${per.map(s => `<div class="oc" style="box-shadow:none"><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.tong} đơn trong kỳ · ${s.pend.length} đang treo</small></div><span class="big" style="margin-left:auto">${s.rate}%</span></div>
+      ${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div>
+      <div class="kv"><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div>${insight(s)}</div>`).join('')}</div></div>` : '';
+  const maxP = Math.max(1, ...a.prov.map(p => p[1])), maxD = Math.max(1, ...a.days.map(d => d[1]));
+  return `${head('Tổng quan', `Số liệu ${rangeText(r)}${admin ? ' của toàn đơn vị' : ' của bạn'}`, sendBar)}${bar}
+  <div class="kpis">${kpi('box', 'var(--priSoft)', 'var(--pri)', t.tong, 'Đơn đã đốc', t.homnay + ' đơn hôm nay')}${kpi('clock', 'var(--accSoft)', '#b07f00', t.pend, 'Đang treo', t.over + ' đơn ≥5 ngày')}${kpi('check', 'var(--okSoft)', 'var(--ok)', t.phat, 'Đã phát thành công', 'Tỉ lệ ' + pct + '%')}${kpi('back', 'var(--badSoft)', 'var(--bad)', t.hoan, 'Chuyển hoàn', '')}${kpi('send', 'var(--soft)', 'var(--mut)', t.tin, 'Lượt gửi tin', '')}</div>
+  ${table}${supportCard(admin)}${cards}
+  <div class="grid2 g21 mt">
+    <div class="card"><div class="ch"><span class="step">${ic('clock', 'width:16px;height:16px')}</span><div><h2>Đơn treo lâu nhất</h2><p>Các đơn đang đốc, xếp theo số ngày từ khi đến BCP</p></div></div>
+    ${a.pending.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 10).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
+    <div><div class="card"><div class="ch"><div><h2>Điểm nghẽn theo tỉnh</h2><p>Số đơn đang treo theo tỉnh nhận</p></div></div>${a.prov.length ? `<div class="dchart">${a.prov.map(([p, n]) => `<div><span>${esc(p)}</span><span class="bar"><i style="width:${n / maxP * 100}%;background:var(--acc)"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Không có đơn treo.</p>'}</div>
+    <div class="card"><div class="ch"><div><h2>Số đơn theo ngày</h2><p>Theo ngày tạo đơn trong kỳ</p></div></div>${a.days.length ? `<div class="dchart">${a.days.map(([d, n]) => `<div><span>${esc(vn(d).replace(/\/\d{4}$/, ''))}</span><span class="bar"><i style="width:${n / maxD * 100}%"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Chưa có dữ liệu trong kỳ này.</p>'}</div></div>
+  </div>`;
+}
+
+/* ============ GỬI QUA ZALO / VIBER ============ */
+const ZALO_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h5l-5 4h5"/></svg>';
+const VIBER_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12 3c5 0 8 2.5 8 7.5S17 18 12 18c-.8 0-1.6-.1-2.3-.2L6 21v-4C4.7 15.6 4 13.3 4 10.5 4 5.5 7 3 12 3z"/><path d="M9.5 8.5c.3 2 1.8 3.7 4 4.3"/></svg>';
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+// Mở ứng dụng đã cài trên máy (không mở bản web). Phải gọi ngay trong sự kiện bấm.
+function launchApp(url) {
+  const a = document.createElement('a'); a.href = url; a.target = '_top'; a.rel = 'noopener';
+  document.body.appendChild(a); try { a.click() } catch (e) {} a.remove();
+}
+function appUrl(app, text) {
+  if (app === 'viber') return 'viber://forward?text=' + encodeURIComponent(text); // Viber điện thoại và máy tính: điền sẵn nội dung
+  return isAndroid() ? 'intent://#Intent;scheme=zalo;package=com.zing.zalo;end' : 'zalo://'; // Zalo không cho điền sẵn: mở app rồi dán
+}
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const intlPhone = p => '+84' + String(p).replace(/^\+?84|^0/, '');
+// Mở cửa sổ chat với một số điện thoại bằng ứng dụng đã cài (không mở bản web)
+// Các cách mở cuộc trò chuyện. Mỗi máy có thể chọn cách chạy được (lưu trên máy đó, ở trang Tôi).
+const LINKS = {
+  zalo: [
+    ['z-pc', 'Zalo PC: zalo://conversation?phone=0…', (p0, p84) => 'zalo://conversation?phone=' + p0],
+    ['z-pc84', 'Zalo PC: zalo://conversation?phone=84…', (p0, p84) => 'zalo://conversation?phone=' + p84],
+    ['z-intent', 'Android: mở zalo.me bằng app Zalo', (p0) => 'intent://zalo.me/' + p0 + '#Intent;scheme=https;package=com.zing.zalo;end'],
+    ['z-intent-web', 'Android: mở zalo.me (hệ thống chọn app)', (p0) => 'intent://zalo.me/' + p0 + '#Intent;scheme=https;end'],
+    ['z-web', 'Liên kết zalo.me (iPhone / tab mới)', (p0) => 'https://zalo.me/' + p0, true]
+  ],
+  viber: [
+    ['v-chat', 'viber://chat?number=%2B84…', (p0, p84) => 'viber://chat?number=%2B' + p84, false, true],
+    ['v-chat84', 'viber://chat?number=84…', (p0, p84) => 'viber://chat?number=' + p84, false, true],
+    ['v-chat0', 'viber://chat?number=0…', (p0) => 'viber://chat?number=' + p0, false, true],
+    ['v-chatslash', 'viber://chat/?number=%2B84…', (p0, p84) => 'viber://chat/?number=%2B' + p84, false, true],
+    ['v-contact', 'viber://contact?number=%2B84…', (p0, p84) => 'viber://contact?number=%2B' + p84],
+    ['v-intent', 'Android: intent mở Viber', (p0, p84) => 'intent://chat?number=%2B' + p84 + '#Intent;scheme=viber;package=com.viber.voip;end', false, true]
+  ]
+};
+const defaultLink = app => app === 'viber' ? 'v-chat84' : isAndroid() ? 'z-intent-web' : isIOS() ? 'z-web' : 'z-pc84';
+const chosenLink = app => ls.get('dd_link_' + app) || defaultLink(app);
+function openChat(app, phone, text, id) {
+  const p0 = String(phone).replace(/[^\d+]/g, '').replace(/^\+?84/, '0'), p84 = '84' + p0.replace(/^0/, '');
+  const v = LINKS[app].find(x => x[0] === (id || chosenLink(app))) || LINKS[app][0];
+  let url = v[2](p0, p84);
+  if (text && v[4]) url += (url.includes('#Intent') ? '' : '&draft=' + encodeURIComponent(text));
+  if (v[3]) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() }
+  else launchApp(url);
+  return url;
+}
+// Mở cửa sổ chat với một số điện thoại bằng ứng dụng đã cài
+function chatApp(app, phone) {
+  const p0 = String(phone).replace(/^\+?84/, '0');
+  try { navigator.clipboard.writeText(p0).catch(() => {}) } catch (e) {}
+  openChat(app, phone);
+  toast(`Đang mở ${app === 'viber' ? 'Viber' : 'Zalo'} tới số ${p0} (số đã được chép sẵn).`);
+}
+// Gửi tin tới một người cụ thể: mở thẳng cuộc trò chuyện với số điện thoại đó
+function sendToPerson(app, text, phone) {
+  try { navigator.clipboard.writeText(text).catch(() => {}) } catch (e) {}
+  openChat(app, phone, text);
+  toast(app === 'viber' ? 'Đang mở Viber tới lãnh đạo. Nội dung đã chép (và điền sẵn nếu Viber hỗ trợ).' : 'Đang mở Zalo tới lãnh đạo. Nội dung đã chép, dán vào ô chat và gửi.');
+}
+function sendTo(app, text) {
+  let copied = false;
+  try { navigator.clipboard.writeText(text).catch(() => {}); copied = true } catch (e) {}
+  if (!copied) { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy') } catch (e) {} ta.remove() }
+  launchApp(appUrl(app, text));
+  toast(app === 'viber' ? 'Đang mở ứng dụng Viber, chọn nhóm để gửi. Nội dung cũng đã được sao chép.' : 'Đang mở ứng dụng Zalo. Nội dung đã sao chép, chọn nhóm rồi dán và gửi.');
+}
+
+/* ============ DANH BẠ ============ */
+const DBF = ['Mã tỉnh', 'Tên tỉnh', 'Họ và tên', 'Chức danh', 'Giới tính', 'Ngày sinh', 'Số điện thoại', 'Trang_thai', 'Lanh_dao_don_vi'];
+const isLeader = c => /^(có|co|x|1|true|yes|v|✓|✔|lãnh đạo|lanh dao)$/i.test(String(c.Lanh_dao_don_vi || '').normalize('NFC').trim());
+const leaders = () => (S.contacts || []).filter(c => isLeader(c) && working(c) && phoneOf(c));
+const working = c => !/nghỉ|nghi/i.test(String(c['Trang_thai'] || '').normalize('NFC'));
+const noMark = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+// Chuẩn hoá số: bỏ dấu cách, chấm, gạch; ô có nhiều số (cách bằng / ; ,) thì lấy số đầu; số bị Sheet bỏ số 0 đầu thì thêm lại; +84/84 → 0
+const normPhone = v => { let p = String(v ?? '').normalize('NFKC').split(/[\/;,|]|\s{2,}|\bhoặc\b/i)[0].replace(/[^\d+]/g, '').replace(/^\+/, ''); if (/^84\d{9,10}$/.test(p)) p = '0' + p.slice(2); if (/^[1-9]\d{8}$/.test(p)) p = '0' + p; return p };
+const phoneOf = c => normPhone(c['Số điện thoại']);
+const phoneFmt = p => p.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
+const zaloPhone = p => p.replace(/^\+?84/, '0');
+function dobText(c) { const v = String(c['Ngày sinh'] || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(v) ? vn(v) : v }
+function isBirthday(c) {
+  const v = String(c['Ngày sinh'] || '').trim(); let d, m;
+  let x = v.match(/^\d{4}-(\d{2})-(\d{2})/); if (x) { m = +x[1]; d = +x[2] } else { x = v.match(DATE_RE); if (x) { d = +x[1]; m = +x[2] } }
+  const t = new Date(); return d && d === t.getDate() && m === t.getMonth() + 1;
+}
+function contactsFor(addr) {
+  const p = noMark(province(addr)); if (!p || p === 'khong ro') return [];
+  return (S.contacts || []).filter(c => { const n = noMark(c['Tên tỉnh']); return working(c) && n && (n.includes(p) || p.includes(n)) });
+}
+function contactCard(c, admin) {
+  const p = phoneOf(c), bd = isBirthday(c);
+  return `<article class="oc ct"><div class="person">${avatar(c['Họ và tên'], c['Họ và tên'] + c['Tên tỉnh'])}<div><b>${esc(c['Họ và tên'])}</b><small>${esc(c['Chức danh'] || 'Chưa có chức danh')}</small></div></div>
+  <div class="meta">${c['Tên tỉnh'] ? `<span class="pill p-info">${esc(c['Tên tỉnh'])}${c['Mã tỉnh'] ? ' · ' + esc(c['Mã tỉnh']) : ''}</span>` : ''}${isLeader(c) ? '<span class="pill p-wait">Lãnh đạo đơn vị</span>' : ''}${working(c) ? '' : '<span class="pill p-back">Nghỉ việc</span>'}${c['Giới tính'] ? `<span class="pill">${esc(c['Giới tính'])}</span>` : ''}${dobText(c) ? `<span class="pill${bd ? ' p-wait' : ''}">${bd ? 'Sinh nhật hôm nay' : 'Sinh ' + esc(dobText(c))}</span>` : ''}</div>
+  ${p ? `<div class="tel">${esc(phoneFmt(p))}</div>` : '<div class="hint" style="margin:0">Chưa có số điện thoại</div>'}
+  <div class="ft">${p ? `<button class="btn sm pri" data-call="${esc(p)}">${ic('phone', 'width:16px;height:16px')}Gọi</button><button class="btn sm zalo" data-zalo="${esc(zaloPhone(p))}">${ZALO_IC}Zalo</button><button class="btn sm viber" data-viber="${esc(p)}">${VIBER_IC}Viber</button><button class="btn sm ghost" data-copytel="${esc(p)}">${ic('copy', 'width:16px;height:16px')}Chép số</button>` : ''}
+  ${admin ? `<button class="btn sm ghost" data-editct="${esc(c._row)}" style="margin-left:auto">Sửa</button>` : ''}</div></article>`;
+}
+function viewContacts() {
+  const admin = S.user.VaiTro === 'admin', f = S.cf || (S.cf = { q: '', tinh: '', tt: 'Làm việc' }), all = S.contacts || [];
+  const provs = [...new Set(all.map(c => c['Tên tỉnh']).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const q = noMark(f.q);
+  const nWork = all.filter(working).length;
+  const list = all.filter(c => (!f.tt || (f.tt === 'Làm việc') === working(c)) && (!f.tinh || c['Tên tỉnh'] === f.tinh) && (!q || noMark(DBF.map(k => c[k]).join(' ')).includes(q) || phoneOf(c).includes(f.q.replace(/\D/g, '') || '§')));
+  const groups = {}; list.forEach(c => (groups[c['Tên tỉnh'] || 'Chưa rõ tỉnh'] = groups[c['Tên tỉnh'] || 'Chưa rõ tỉnh'] || []).push(c));
+  const e = S.editCt;
+  const form = admin && e ? `<div class="card" style="margin-bottom:16px"><div class="ch"><span class="step">${ic(e._row ? 'user' : 'plus', 'width:16px;height:16px')}</span><div><h2>${e._row ? 'Sửa liên hệ' : 'Thêm liên hệ'}</h2><p>Dữ liệu lưu vào trang tính DANH_BA</p></div></div>
+    <div class="f3">${DBF.map((k, i) => k === 'Lanh_dao_don_vi' ? `<div><label for="ct_${i}">Lãnh đạo đơn vị chủ quản</label><select id="ct_${i}"><option value="">Không</option><option value="Có"${isLeader(e) ? ' selected' : ''}>Có (nhân viên gửi tin lãnh đạo tới người này)</option></select></div>` : k === 'Trang_thai' ? `<div><label for="ct_${i}">Trạng thái</label><select id="ct_${i}"><option>Làm việc</option><option${working(e) ? '' : ' selected'}>Nghỉ việc</option></select></div>` : `<div><label for="ct_${i}">${k}</label><input id="ct_${i}" value="${esc(e[k] || '')}"${k === 'Số điện thoại' ? ' inputmode="tel"' : ''}${k === 'Ngày sinh' ? ' placeholder="dd/mm/yyyy"' : ''}${k === 'Giới tính' ? ' list="gt"' : ''}></div>`).join('')}</div><datalist id="gt"><option>Nam</option><option>Nữ</option></datalist>
+    <div class="row mt"><button class="btn pri" data-a="saveCt">${ic('check')}Lưu liên hệ</button><button class="btn ghost" data-a="cancelCt">Huỷ</button>${e._row ? `<button class="btn ghost danger" data-a="delCt" style="margin-left:auto">Xoá liên hệ</button>` : ''}</div></div>` : '';
+  return `${head('Danh bạ', `${nWork} người đang làm việc ở ${provs.length} tỉnh, dùng để liên hệ khi đốc đơn`, admin ? `<button class="btn pri" data-a="newCt">${ic('plus')}Thêm liên hệ</button>` : '')}${admin && !leaders().length ? `<div class="note bad" style="margin:0 0 16px">${ic('alert')}<span>Chưa khai báo <b>lãnh đạo đơn vị chủ quản</b>. Hãy thêm (hoặc bấm Sửa) người lãnh đạo, nhập số điện thoại và chọn “Lãnh đạo đơn vị chủ quản: Có”. Khi đó nút Zalo, Viber ở tin “Gửi lãnh đạo đơn vị” của nhân viên sẽ mở thẳng cuộc trò chuyện với người này.</span></div>` : ''}${form}
+  <div class="toolbar"><div class="search">${ic('search')}<input id="cq" value="${esc(f.q)}" placeholder="Tìm tên, chức danh, tỉnh, số điện thoại…"></div>
+  <div class="seg">${[['Làm việc', nWork], ['Nghỉ việc', all.length - nWork], ['', all.length]].map(([v, n]) => `<button class="${f.tt === v ? 'on' : ''}" data-ctt="${v}">${v || 'Tất cả'}<span>${n}</span></button>`).join('')}</div>
+  <select id="ctinh" style="width:auto;flex:0 1 240px" aria-label="Lọc theo tỉnh"><option value="">Tất cả tỉnh</option>${provs.map(p => `<option${p === f.tinh ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+  ${list.length ? Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0], 'vi')).map(([p, cs]) => `<h3 class="grp">${esc(p)} <span>${cs.length}</span></h3><div class="cards">${cs.slice().sort((a, b) => isLeader(b) - isLeader(a)).map(c => contactCard(c, admin)).join('')}</div>`).join('') : emptyBox(all.length ? 'Không có liên hệ nào khớp tìm kiếm.' : admin ? 'Danh bạ còn trống. Bấm “Thêm liên hệ” hoặc nhập thẳng vào trang tính DANH_BA.' : 'Danh bạ còn trống, hãy nhờ quản trị viên bổ sung.')}`;
+}
+
+/* ============ QUẢN TRỊ ============ */
+function range(p) { const t = new Date(), d = new Date(t); if (p === 'today') return [iso(t), iso(t)]; if (p === '7') { d.setDate(d.getDate() - 6); return [iso(d), iso(t)] } if (p === 'month') return [iso(new Date(t.getFullYear(), t.getMonth(), 1)), iso(t)]; if (p === 'lastmonth') return [iso(new Date(t.getFullYear(), t.getMonth() - 1, 1)), iso(new Date(t.getFullYear(), t.getMonth(), 0))]; return ['', ''] }
+
+function viewStats() {
+  const st = S.stats; const r = S.range || (S.range = range('month')); S.preset = S.preset ?? 'month';
+  const presets = [['today','Hôm nay'],['7','7 ngày'],['month','Tháng này'],['lastmonth','Tháng trước'],['all','Tất cả']];
+  let body = `<div class="card empty">${ic('chart')}<p>Đang tải thống kê…</p></div>`;
+  if (st) {
+    const sum = k => st.staff.reduce((a, s) => a + s[k], 0), tong = sum('tong'), pct = tong ? Math.round(sum('daPhat') / tong * 100) : 0;
+    const days = Object.entries(st.days).sort().slice(-31), max = Math.max(1, ...days.map(d => d[1]));
+    const kpi = (icn, bg, fg, v, l) => `<div class="kpi"><span class="ic" style="background:${bg};color:${fg}">${ic(icn)}</span><div><b>${v}</b><span>${l}</span></div></div>`;
+    body = `<div class="kpis">${kpi('box', 'var(--priSoft)', 'var(--pri)', tong, 'Đơn đã đốc')}${kpi('clock', 'var(--accSoft)', '#b07f00', sum('dangDoc'), 'Đang đốc')}${kpi('check', 'var(--okSoft)', 'var(--ok)', sum('daPhat'), `Đã phát thành công · ${pct}%`)}${kpi('back', 'var(--badSoft)', 'var(--bad)', sum('hoan'), 'Chuyển hoàn')}${kpi('send', 'var(--soft)', 'var(--mut)', sum('tinGui'), 'Lượt gửi tin')}</div>
+    <div class="grid2 g21">
+    <div class="card"><div class="ch"><div><h2>Tiến độ theo nhân viên</h2><p>Sắp xếp theo số đơn đã đốc</p></div></div><div class="scroll">
+    <table class="stack"><thead><tr><th>Nhân viên</th><th class="n">Đơn</th><th class="n">Đang đốc</th><th class="n">Đã phát</th><th class="n">Hoàn</th><th class="n">Tin gửi</th><th>Tỉ lệ phát</th></tr></thead><tbody>
+    ${st.staff.map(s => { const p = s.tong ? Math.round(s.daPhat / s.tong * 100) : 0; return `<tr><td><div class="person">${avatar(s.hoTen, s.tenDangNhap)}<div><b>${esc(s.hoTen)}</b><small>${s.capNhat ? 'Hoạt động ' + esc(s.capNhat) : 'Chưa có hoạt động'}</small></div></div></td><td class="n"><b>${s.tong}</b></td><td class="n">${s.dangDoc}</td><td class="n">${s.daPhat}</td><td class="n">${s.hoan}</td><td class="n" title="ĐV bạn ${s.guiDVB} · BĐ tỉnh ${s.guiBDT} · TCT ${s.guiTCT}">${s.tinGui}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><small>${p}%</small></div></td></tr>` }).join('') || '<tr><td colspan="7">Chưa có dữ liệu.</td></tr>'}
+    </tbody></table></div></div>
+    <div class="card"><div class="ch"><div><h2>Số đơn theo ngày</h2><p>Theo ngày tạo đơn</p></div></div>${days.length ? `<div class="dchart">${days.map(([d, n]) => `<div><span>${esc(vn(d).replace(/\/\d{4}$/, ''))}</span><span class="bar"><i style="width:${n / max * 100}%"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Chưa có dữ liệu trong khoảng này.</p>'}</div></div>`;
+  }
+  return `${head('Tiến độ & thống kê', r[0] || r[1] ? `Từ ${vn(r[0]) || 'đầu'} đến ${vn(r[1]) || 'nay'}` : 'Toàn bộ thời gian')}
+  <div class="toolbar"><div class="seg">${presets.map(([k, l]) => `<button class="${S.preset === k ? 'on' : ''}" data-preset="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-left:auto"><input id="r1" type="date" value="${esc(r[0])}" style="width:auto" aria-label="Từ ngày"><span class="hint" style="margin:0">đến</span><input id="r2" type="date" value="${esc(r[1])}" style="width:auto" aria-label="Đến ngày"><button class="btn sm pri" data-a="loadStats">Xem</button></div></div>${body}`;
+}
+function viewUsers() {
+  const e = S.editUser || { TenDangNhap: '', HoTen: '', KyTen: '', DonViNgan: '', VaiTro: 'nhanvien', HoatDong: true, _new: true };
+  return `${head('Tài khoản', 'Cấp tài khoản đăng nhập cho nhân viên đốc đơn')}
+  <div class="grid2 g31"><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò</th><th>Nhóm được gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td>${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : '<span class="pill">Nhân viên</span>'}</td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td>${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</td><td class="n"><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'user', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm tài khoản' : 'Sửa ' + esc(e.HoTen)}</h2><p>${e._new ? 'Nhân viên dùng tên đăng nhập và mật khẩu này' : 'Để trống mật khẩu nếu không đổi'}</p></div></div>
+  <label for="u_TenDangNhap">Tên đăng nhập</label><input id="u_TenDangNhap" value="${esc(e.TenDangNhap)}" ${e._new ? '' : 'readonly'} autocapitalize="none" placeholder="VD: lan.nt">
+  <label for="u_HoTen">Họ tên</label><input id="u_HoTen" value="${esc(e.HoTen)}">
+  <label for="u_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="u_KyTen" value="${esc(e.KyTen)}" placeholder="Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa">
+  <label for="u_DonViNgan">Tên đơn vị ngắn</label><input id="u_DonViNgan" value="${esc(e.DonViNgan)}" placeholder="Thiệu hoá">
+  <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
+  <div><label for="u_HoatDong">Trạng thái</label><select id="u_HoatDong"><option value="TRUE">Hoạt động</option><option value="FALSE"${e.HoatDong ? '' : ' selected'}>Khoá</option></select></div></div>
+  <fieldset class="perm"><legend>Phân quyền nhóm gửi</legend>${SHORT.map((n, k) => `<label class="chk"><input type="checkbox" name="qg" value="${k}"${permsOf(e).includes(k) ? ' checked' : ''}><span class="tag t${k}">${TAGS[k]}</span>${n}</label>`).join('')}<small class="hint">Tài khoản chỉ thấy và gửi được các nhóm đã chọn. Đổi vai trò không tự đổi quyền.</small></fieldset>
+  <label for="u_MatKhau">${e._new ? 'Mật khẩu' : 'Mật khẩu mới'}</label><input id="u_MatKhau" type="text" autocomplete="off" placeholder="Ít nhất 6 ký tự">
+  <div class="row mt"><button class="btn pri" data-a="saveUser">${ic('check')}Lưu tài khoản</button>${e._new ? '' : '<button class="btn ghost" data-a="newUser">Huỷ</button>'}</div></section></div>`;
+}
+const SAMPLE = { MaVanDon: 'CK371396910VN', TenKhachHang: 'Phạm Thanh Tuyền', DiaChi: 'Xã Kha Sơn - Thái Nguyên', MaBC: '24921', NgayDenBCP: '2026-11-25' };
+function previewTpl(t) { const v = vars(SAMPLE); v.noidung = fill(t.tnd, v).trim().replace(/[.\s]+$/, ''); return ['t0','t1','t2','t3'].map(k => fill(t[k] || '', v)) }
+function viewTpl() {
+  const t = S.tplDraft || (S.tplDraft = Object.assign({}, S.templates)), pv = previewTpl(t), err = tplError(t);
+  const box = (k, l, i) => `<div class="card"><div class="ch">${i != null ? `<span class="tag t${i}" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700">${TAGS[i]}</span>` : `<span class="step">${ic('file', 'width:16px;height:16px')}</span>`}<div><h2>${l}</h2></div></div><textarea id="t_${k}" rows="4">${esc(t[k])}</textarea>${i != null ? `<div class="pv" id="pv_${k}">${esc(pv[i])}</div>` : ''}</div>`;
+  return `${head('Mẫu tin nhắn', 'Sửa lời tuỳ ý cho toàn đơn vị. Mốc cố định bắt buộc giữ lại.', `<button class="btn pri" data-a="saveTpl">${ic('check')}Lưu mẫu</button>`)}
+  <div class="note info" style="margin:0 0 16px">${ic('lock')}<span>Mốc cố định: <code>{ma}</code> <code>{tenkh}</code> <code>{diachi}</code> <code>{ngayden}</code> (ngày đến có thể nằm trong nội dung hỗ trợ qua <code>{noidung}</code>). Từ khoá khác: <code>{hoten}</code> <code>{kyten}</code> <code>{donvi}</code> <code>{mabc}</code> <code>{homnay}</code> <code>{songay}</code>.</span></div>
+  <div id="tplErr">${err ? `<div class="note bad" style="margin:0 0 16px">${ic('alert')}<span>${esc(err)}</span></div>` : ''}</div>
+  ${box('tnd', 'Nội dung hỗ trợ mặc định {noidung}', null)}${box('t0', 'Gửi cho đơn vị bạn', 0)}${box('t1', 'Gửi cho Bưu điện tỉnh', 1)}${box('t2', 'Gửi cho Tổng Công ty', 2)}${box('t3', 'Gửi lãnh đạo đơn vị (chỉ hiện với tài khoản nhân viên)', 3)}
+  <p class="hint">Phần xem trước dùng đơn mẫu CK371396910VN.</p>`;
+}
+function tplError(t) {
+  for (const [k, n] of [['t0','Mẫu gửi đơn vị bạn'],['t1','Mẫu gửi BĐ tỉnh'],['t2','Mẫu gửi TCT'],['t3','Mẫu gửi lãnh đạo đơn vị']]) {
+    const s = t[k] || '', miss = ['{ma}','{tenkh}','{diachi}'].filter(x => !s.includes(x));
+    if (!(s.includes('{ngayden}') || (s.includes('{noidung}') && (t.tnd || '').includes('{ngayden}')))) miss.push('{ngayden}');
+    if (miss.length) return n + ' thiếu mốc cố định: ' + miss.join(', ');
+  }
+  return '';
+}
+
+function linkTester() {
+  const L = leaders(), ph = S.testPhone || (L[0] ? phoneOf(L[0]) : '');
+  const row = app => LINKS[app].map(([id, label]) => `<div class="lt"><label class="rad"><input type="radio" name="lk_${app}" value="${id}"${chosenLink(app) === id ? ' checked' : ''} data-pick="${app}"> ${esc(label)}${defaultLink(app) === id ? ' <span class="pill">mặc định</span>' : ''}</label><button class="btn sm ${app}" data-try="${app}|${id}">Thử</button></div>`).join('');
+  return `<div class="card mt"><div class="ch"><span class="step">${ic('send', 'width:16px;height:16px')}</span><div><h2>Kiểm tra mở Zalo, Viber trên máy này</h2><p>Nếu bấm Zalo/Viber chỉ bật ứng dụng mà không vào đúng cuộc trò chuyện, hãy thử từng cách dưới đây với một số có dùng Zalo/Viber, rồi chọn cách chạy đúng. Lựa chọn được lưu riêng cho máy này.</p></div></div>
+  <label for="tphone">Số điện thoại để thử</label><input id="tphone" inputmode="tel" value="${esc(ph)}" placeholder="VD: 0911000111">
+  <h3 class="grp">Zalo</h3>${row('zalo')}<h3 class="grp">Viber</h3>${row('viber')}<p class="hint" id="tryUrl"></p></div>`;
+}
+function viewMe() {
+  return `${head('Thông tin của tôi', 'Tên và ký tên dùng trong tin nhắn gửi đi')}
+  <div class="grid2"><div class="card"><div class="ch">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><h2>${esc(S.user.HoTen)}</h2><p>${esc(S.user.TenDangNhap)} · ${S.user.VaiTro === 'admin' ? 'Quản trị' : 'Nhân viên'}</p></div></div>
+  <label for="p_HoTen">Họ tên</label><input id="p_HoTen" value="${esc(S.user.HoTen)}">
+  <label for="p_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="p_KyTen" value="${esc(S.user.KyTen)}">
+  <label for="p_DonViNgan">Tên đơn vị ngắn</label><input id="p_DonViNgan" value="${esc(S.user.DonViNgan)}">
+  <div class="row mt"><button class="btn pri" data-a="saveProfile">${ic('check')}Lưu thông tin</button></div></div>
+  <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
+  <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
+  <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${linkTester()}`;
+}
+function viewMore() {
+  return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
+}
+function viewLogin() {
+  return `<div class="login"><div class="lart">
+  <div class="brand" style="padding:0"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>Bưu điện</small></div></div>
+  <div><h2>Đốc đơn nhanh, theo dõi rõ từng nhân viên</h2><p>Dán kết quả tra cứu, hệ thống tự soạn 3 tin nhắn gửi đơn vị bạn, Bưu điện tỉnh và Tổng Công ty, đồng thời lưu vào Google Sheet.</p>
+  <svg class="scene" viewBox="0 0 520 220" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b4f86"/><stop offset="1" stop-color="#123f6e"/></linearGradient></defs>
+  <rect x="0" y="196" width="520" height="4" rx="2" fill="#ffffff" opacity=".12"/>
+  ${[0, 1, 2].map(i => `<g transform="translate(${20 + i * 170} ${30 + i * 18})"><rect width="150" height="${150 - i * 18}" rx="14" fill="url(#g1)" stroke="#ffffff" stroke-opacity=".14"/><rect x="14" y="16" width="38" height="38" rx="10" fill="${['#f5b800', '#7cc4ff', '#9be3b4'][i]}"/><text x="33" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0b2f57" font-family="Be Vietnam Pro,sans-serif">${TAGS[i]}</text>${[70, 86, 102].filter(y => y < 140 - i * 18).map((y, j) => `<rect x="14" y="${y}" width="${[118, 96, 70][j]}" height="8" rx="4" fill="#ffffff" opacity=".22"/>`).join('')}</g>`).join('')}
+  <circle cx="478" cy="44" r="22" fill="#f5b800"/><path d="m468 44 7 7 13-14" stroke="#0b2f57" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <p class="lfoot" style="font-size:13px;opacity:.6">Dữ liệu lưu trên Google Sheet của đơn vị</p></div>
+  <div class="lform"><form id="loginForm">${LIVE ? '' : `<div class="demo">Bản xem thử, dữ liệu chỉ lưu trên trình duyệt. Đăng nhập bằng <b>admin / admin123</b> hoặc <b>nv1 / 123456</b>.</div>`}
+  <h1>Đăng nhập</h1><p class="hint" style="margin:0 0 8px">Dùng tài khoản do quản trị viên cấp</p>
+  <label for="lu">Tên đăng nhập</label><input id="lu" autocomplete="username" autocapitalize="none" value="${esc(ls.get('dd_lastuser') || '')}">
+  <label for="lp">Mật khẩu</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="lp" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
+  <button class="btn pri mt" type="submit" style="width:100%">Đăng nhập</button>
+  <p class="hint">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p></form></div></div>`;
+}
+
+/* ============ KHUNG & ĐIỀU HƯỚNG ============ */
+const NAV = [
+  { k: 'dash', l: 'Tổng quan', i: 'chart' },
+  { k: 'compose', l: 'Soạn tin', i: 'send' },
+  { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
+  { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
+  { k: 'users', l: 'Tài khoản', i: 'users', admin: 1, d: 'Thêm, sửa, khoá tài khoản nhân viên' },
+  { k: 'tpl', l: 'Mẫu tin', i: 'file', admin: 1, d: 'Sửa lời 3 mẫu tin cho cả đơn vị' }
+];
+const VIEWS = { contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, me: viewMe, more: viewMore };
+const head = (t, sub, actions = '') => `${LIVE ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
+function render() {
+  const root = $('root');
+  if (!S.user) { root.innerHTML = viewLogin(); return }
+  const admin = S.user.VaiTro === 'admin', items = NAV.filter(n => !n.admin || admin);
+  const pending = ((admin && S.allOrders) || S.orders).filter(o => o.TrangThai === 'Đang đốc').length;
+  const lbl = n => n.k === 'mine' && admin ? 'Đơn hàng' : n.l;
+  const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
+  // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
+  const mob = admin ? [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }] : [items[0], items[2], items[1], items[3], { k: 'me', l: 'Tôi', i: 'user' }];
+  const TITLES = { dash: 'Tổng quan', compose: 'Soạn tin đốc đơn', mine: admin ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'contacts'].includes(S.view));
+  root.innerHTML = `<div class="app">
+  <aside class="side"><div class="brand"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>${esc(S.user.DonViNgan || 'Bưu điện')}</small></div></div>
+  <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
+  <div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${admin ? 'Quản trị viên' : 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
+  <div><header class="mtop"><span class="logo">${ic('mail')}</span><div class="mt-t"><small>Đốc đơn hàng${S.user.DonViNgan ? ' · ' + esc(S.user.DonViNgan) : ''}</small><b>${TITLES[S.view] || 'Đốc đơn hàng'}</b></div>${LIVE ? '' : '<span class="mt-demo">Xem thử</span>'}<button class="mt-av" data-view="me" aria-label="Tài khoản của tôi">${avatar(S.user.HoTen, S.user.TenDangNhap)}</button></header>
+  <main class="content" id="app">${VIEWS[S.view]()}</main></div>
+  <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${ic(n.k === 'compose' ? 'plus' : n.i)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
+  if (S.view === 'compose') renderMsgs();
+}
+async function go(v) {
+  if (S.view === 'compose' && S.draft && $('f_MaVanDon')) readDraft();
+  S.view = v; render(); window.scrollTo(0, 0);
+  if (v === 'dash' || v === 'stats') loadSends();
+  if ((v === 'dash' || v === 'stats') && S.user.VaiTro === 'admin') { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 5000 }), call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
+  if (v === 'all' || (v === 'mine' && S.user.VaiTro === 'admin')) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
+  if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
+  if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
+  if (v === 'users') { S.users = await call('listUsers'); if (S.view === 'users') render() }
+  if (v === 'tpl') S.tplDraft = null, render();
+}
+async function loadSends() { const r = S.range || ['', '']; try { const x = await call('listSends', r[0], r[1]); S.sends = x; if (S.view === 'dash' || S.view === 'stats') render() } catch (e) {} }
+async function loadStats() { S.sends = null; render(); loadSends() }
+async function boot() {
+  if (!S.token) return render();
+  try { const b = await call('bootstrap'); Object.assign(S, b) } catch (e) { S.user = null }
+  render();
+  if (S.user && (S.view === 'dash' || S.view === 'stats')) go(S.view);
+}
+function logoutLocal() { S.token = null; S.user = null; S.stats = S.users = S.allOrders = S.sends = null; S.draft = null; S.cf = null; S.editCt = null; S.parseInfo = ''; S.view = 'dash'; ls.del('dd_token'); render() }
+function keepFocusSafe(fn) { const id = document.activeElement && document.activeElement.id; if (id) keepFocus(id, fn); else fn() }
+function keepFocus(id, fn) { const el = $(id), pos = el.selectionStart; fn(); const n = $(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (e) {} } }
+
+/* ============ SỰ KIỆN ============ */
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'loginForm') return; e.preventDefault();
+  const u = $('lu').value, p = $('lp').value, b = e.target.querySelector('button[type=submit]');
+  b.disabled = true; b.textContent = 'Đang đăng nhập…';
+  try { const r = await api('login', u, p); S.token = r.token; ls.set('dd_token', r.token); ls.set('dd_lastuser', u.trim().toLowerCase()); S.view = 'dash'; await boot() }
+  catch (err) { toast(String(err.message || err).replace(/^Error:\s*/, ''), 1); b.disabled = false; b.textContent = 'Đăng nhập' }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
+  if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
+  if (id === 'cq') keepFocus('cq', () => { S.cf.q = e.target.value; render() });
+  if (id === 'aq') keepFocus('aq', () => { S.af.q = e.target.value; render() });
+  if (id.startsWith('t_') && S.tplDraft) {
+    S.tplDraft[id.slice(2)] = e.target.value; const pv = previewTpl(S.tplDraft);
+    ['t0','t1','t2','t3'].forEach((k, i) => { const el = $('pv_' + k); if (el) el.textContent = pv[i] });
+    const err = tplError(S.tplDraft); $('tplErr').innerHTML = err ? `<div class="note bad" style="margin:0 0 16px">${ic('alert')}<span>${esc(err)}</span></div>` : '';
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'anv') { S.af.nv = t.value; render() }
+  if (t.dataset.pick) { ls.set('dd_link_' + t.dataset.pick, t.value); toast('Đã chọn cách mở ' + (t.dataset.pick === 'viber' ? 'Viber' : 'Zalo') + ' cho máy này') }
+  if (t.id === 'ldSel') { S.ldKey = t.value; renderMsgs() }
+  if (t.id === 'ctinh') { S.cf.tinh = t.value; render() }
+  if (t.id === 'r1' || t.id === 'r2') { S.range = [$('r1').value, $('r2').value]; S.preset = '' }
+  if (t.dataset.status) {
+    const x = await call('setStatus', t.dataset.status, t.value, null); upsert(x);
+    if (S.allOrders) { const i = S.allOrders.findIndex(o => o.ID === x.ID); if (i >= 0) S.allOrders[i] = x }
+    S.stats = null; toast('Đã cập nhật: ' + x.TrangThai); render();
+  }
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.view) return go(d.view);
+  if (d.call) { launchApp('tel:' + d.call); return }
+  if (d.zalo || d.viber) {
+    const app = d.zalo ? 'zalo' : 'viber', phone = d.zalo || d.viber;
+    if (!d.ldmsg) { chatApp(app, phone); return }
+    // Tin gửi lãnh đạo: chép nội dung tin rồi mở đúng cuộc trò chuyện (cùng cách mở như ở Danh bạ)
+    readDraft(); const o = S.draft, miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
+    const text = messages(o)[3];
+    try { navigator.clipboard.writeText(text).catch(() => {}) } catch (e) {}
+    openChat(app, phone);
+    toast(`Đang mở ${app === 'viber' ? 'Viber' : 'Zalo'} tới ${phone}. Nội dung tin đã chép, dán vào ô chat và gửi.`);
+    try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, 3, sendInfo(3, app === 'viber' ? 'Viber' : 'Zalo', phone)); Object.assign(o, x); upsert(x); renderMsgs() } } catch (x) {}
+    return;
+  }
+  if (d.ctt !== undefined) { S.cf.tt = d.ctt; return render() }
+  if (d.try) { const [app, id] = d.try.split('|'); const ph = $('tphone').value.trim(); if (!ph) { toast('Nhập số điện thoại để thử', 1); return $('tphone').focus() } S.testPhone = ph; const url = openChat(app, ph, app === 'viber' ? 'Tin thử từ app Đốc đơn' : '', id); $('tryUrl').textContent = 'Đã mở: ' + url; return }
+  if (d.copytel) { const ok = await copyText(d.copytel); return toast(ok ? 'Đã chép số ' + d.copytel : 'Không chép được', !ok) }
+  if (d.editct) { const c = S.contacts.find(x => String(x._row) === d.editct); S.editCt = Object.assign({ _oldName: c['Họ và tên'] }, c); render(); window.scrollTo(0, 0); return }
+  if (d.fst !== undefined) { const f = S.view === 'all' || (S.view === 'mine' && S.user.VaiTro === 'admin') ? S.af : S.filter; f.st = d.fst; return render() }
+  if (d.copyrep) { const ok = await copyText(S.report || ''); return toast(ok ? 'Đã sao chép báo cáo' : 'Không chép được', !ok) }
+  if (d.send) {
+    if (d.src === 'report') return sendTo(d.send, S.report || '');
+    readDraft(); const o = S.draft, i = +d.src;
+    const miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
+    const L = i === 3 ? leaders() : [];
+    const ph = L.length ? phoneOf(L[Math.min(S.ldIdx || 0, L.length - 1)]) : '';
+    if (ph) sendToPerson(d.send, messages(o)[i], ph); else sendTo(d.send, messages(o)[i]);
+    try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, i, sendInfo(i, d.send === 'viber' ? 'Viber' : 'Zalo', ph)); Object.assign(o, x); upsert(x); renderMsgs() } } catch (x) {}
+    return;
+  }
+  if (d.pw) { const inp = $(d.pw); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = ic(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); b.setAttribute('aria-pressed', show); return }
+  if (d.copy !== undefined) {
+    readDraft(); const o = S.draft, i = +d.copy;
+    const miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
+    const ok = await copyText(messages(o)[i]);
+    toast(ok ? 'Đã sao chép, dán vào Zalo hoặc Viber' : 'Không chép được, hãy giữ tay lên đoạn tin để chọn và sao chép', !ok);
+    try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, i, sendInfo(i, 'Sao chép')); Object.assign(o, x); upsert(x); S.stats = null; renderMsgs() } } catch (x) {}
+    return;
+  }
+  if (d.open) { const o = S.orders.find(x => x.ID === d.open) || (S.allOrders || []).find(x => x.ID === d.open); if (o) { S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; go('compose') } return }
+  if (d.del) { if (d.sure) { await call('deleteOrder', d.del); S.orders = S.orders.filter(o => o.ID !== d.del); if (S.allOrders) S.allOrders = S.allOrders.filter(o => o.ID !== d.del); S.stats = null; toast('Đã xoá đơn'); render() } else { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost') } return }
+  if (d.suptab) { S.supTab = d.suptab; return render() }
+  if (d.supgran) { S.supGran = d.supgran; return render() }
+  if (d.preset) { S.preset = d.preset; S.range = range(d.preset); return loadStats() }
+  if (d.edituser) { const u = S.users.find(x => x.TenDangNhap === d.edituser); S.editUser = Object.assign({}, u); render(); return $('u_HoTen').focus() }
+  switch (d.a) {
+    case 'parse': {
+      const raw = $('raw').value; if (!raw.trim()) { toast('Hãy dán nội dung tra cứu vào ô trước', 1); return $('raw').focus() }
+      const { r, info } = parsePaste(raw);
+      Object.assign(S.draft, r); const n = Object.keys(r).length;
+      S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
+      render(); $('raw').value = raw; break;
+    }
+    case 'save': if (await saveDraft()) render(); break;
+    case 'new': S.draft = blankDraft(); S.parseInfo = ''; if (S.view !== 'compose') await go('compose'); else render(); $('raw').focus(); break;
+    case 'addDB': { readDraft(); const o = S.draft, v = vars(o), db = (o.DienBienSau || '').split(/;\s*/).filter(Boolean); o.NoiDung = `đơn hàng đến BCP từ ngày ${v.ngayden}, sau đó có các trạng thái: ${db.join('; ')}. Đến hôm nay ${v.homnay} vẫn chưa phát thành công`; o._ndCustom = true; $('f_NoiDung').value = o.NoiDung; renderMsgs(); toast('Đã đưa diễn biến vào nội dung hỗ trợ, hãy đọc lại trước khi gửi'); break }
+    case 'autoNd': S.draft._ndCustom = false; S.draft.NoiDung = ''; renderMsgs(); break;
+    case 'loadStats': S.range = [$('r1').value, $('r2').value]; S.preset = ''; loadStats(); break;
+    case 'saveTpl': {
+      const err = tplError(S.tplDraft); if (err) return toast(err, 1);
+      S.templates = await call('saveTemplates', S.tplDraft); S.tplDraft = null; toast('Đã lưu mẫu tin cho toàn đơn vị'); render(); break;
+    }
+    case 'saveUser': {
+      const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
+      x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
+      S.users = await call('saveUser', x); const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) S.user.QuyenGui = me.QuyenGui; S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
+    }
+    case 'newUser': S.editUser = null; render(); break;
+    case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value }); toast('Đã lưu thông tin'); render(); break;
+    case 'changePw': await call('changePassword', $('pw1').value, $('pw2').value); toast('Đã đổi mật khẩu'); $('pw1').value = $('pw2').value = ''; break;
+    case 'newCt': S.editCt = {}; render(); $('ct_2').focus(); break;
+    case 'cancelCt': S.editCt = null; render(); break;
+    case 'saveCt': { const c = Object.assign({}, S.editCt); DBF.forEach((k, i) => c[k] = $('ct_' + i).value); S.contacts = await call('saveContact', c); S.editCt = null; toast('Đã lưu liên hệ ' + c['Họ và tên']); render(); break }
+    case 'delCt': if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost'); break } S.contacts = await call('deleteContact', S.editCt._row, S.editCt._oldName); S.editCt = null; toast('Đã xoá liên hệ'); render(); break;
+    case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
+  }
+});
+
+/* ============ BẢN XEM THỬ (không có Apps Script) ============ */
+const Mock = (() => {
+  const TT = ['Đang đốc', 'Đã phát thành công', 'Chuyển hoàn', 'Khác'];
+  const MAU = { t0: 'Mình là {kyten}, nhờ đơn vị bạn hỗ trợ đơn hàng này: {ma} người nhận: {tenkh} - địa chỉ: {diachi} /Mã BC: {mabc} - Nội dung hỗ trợ: {noidung}. Xin cám ơn !', t1: 'Nhờ em hỗ trợ cho {donvi} đơn hàng {ma} người nhận: {tenkh} - địa chỉ: {diachi} /Mã BC: {mabc} - Nội dung hỗ trợ: {noidung}. Xin cám ơn.', t2: 'Kính nhờ TCT và đơn vị bạn hỗ trợ đơn hàng: {ma} người nhận: {tenkh} - địa chỉ: {diachi} /Mã BC: {mabc} - Nội dung hỗ trợ: {noidung}. Xin cám ơn !', t3: 'Kính báo cáo lãnh đạo: em đang đốc đơn hàng {ma} người nhận: {tenkh} - địa chỉ: {diachi} /Mã BC: {mabc} - Tình trạng: {noidung}. Em đã nhờ đơn vị bạn, Bưu điện tỉnh và TCT hỗ trợ. Người báo cáo: {hoten}.', tnd: 'đơn hàng đến BCP từ ngày {ngayden} đến hôm nay {homnay} không có trạng thái gì tiếp theo' };
+  const now = () => { const d = new Date(); return iso(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) };
+  const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d) };
+  let db = ls.get('dd_demo_db');
+  if (!db) {
+    const users = [{ TenDangNhap: 'admin', MatKhau: 'admin123', HoTen: 'Lê Anh Tuấn', KyTen: 'Lê Anh Tuấn - Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'admin', HoatDong: true },
+      { TenDangNhap: 'nv1', MatKhau: '123456', HoTen: 'Nguyễn Thị Lan', KyTen: 'Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'nhanvien', HoatDong: true },
+      { TenDangNhap: 'nv2', MatKhau: '123456', HoTen: 'Trần Văn Hùng', KyTen: 'Trần Văn Hùng - Nhân viên BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'nhanvien', HoatDong: true }];
+    const mk = (nv, ma, kh, dc, bc, den, tt, sent, tao) => ({ ID: Math.random().toString(36).slice(2, 10), NgayTao: ago(tao) + ' 08:15', NhanVien: nv, HoTenNV: users.find(u => u.TenDangNhap === nv).HoTen, MaVanDon: ma, TenKhachHang: kh, DiaChi: dc, MaBC: bc, NgayDenBCP: ago(den), NoiDung: '', TrangThai: tt, GuiDonViBan: sent > 0 ? ago(tao) + ' 08:20' : '', GuiBDTinh: sent > 1 ? ago(tao) + ' 08:21' : '', GuiTCT: sent > 2 ? ago(tao) + ' 08:22' : '', SoLanGui: String(sent), CapNhat: ago(tao) + ' 08:22', GhiChu: '' });
+    db = { users, templates: MAU, orders: [
+      mk('nv1', 'CK371396910VN', 'Phạm Thanh Tuyền', 'Xã Kha Sơn - Thái Nguyên', '24921', 7, 'Đang đốc', 3, 0),
+      mk('nv1', 'EB123456785VN', 'Đỗ Minh Châu', 'Phường Hoà Khánh - Đà Nẵng', '55114', 5, 'Đã phát thành công', 1, 3),
+      mk('nv2', 'CP998877665VN', 'Vũ Thị Hạnh', 'Xã Yên Lạc - Vĩnh Phúc', '15610', 6, 'Đang đốc', 2, 1),
+      mk('nv2', 'EA554433221VN', 'Hoàng Văn Nam', 'Xã Cẩm Thuỷ - Thanh Hoá', '44700', 9, 'Chuyển hoàn', 3, 4)], sessions: {} };
+  }
+  if (!db.contacts || !db.contacts.length || !db.contacts.some(c => 'Lanh_dao_don_vi' in c)) db.contacts = [
+    ['72', 'Tây Ninh', 'Trần Minh Khoa', 'Trưởng BCP Bến Lức', 'Nam', '12/03/1985', '0901234567'],
+    ['72', 'Tây Ninh', 'Lê Thị Thu Hà', 'Nhân viên khai thác', 'Nữ', '05/09/1992', '0912345678'],
+    ['19', 'Thái Nguyên', 'Nguyễn Văn Bình', 'Trưởng BCVH Phú Bình', 'Nam', '20/11/1980', '0987654321'],
+    ['19', 'Thái Nguyên', 'Phạm Thu Trang', 'Chăm sóc khách hàng', 'Nữ', '03/12/1990', '0934567890'],
+    ['38', 'Thanh Hóa', 'Hoàng Đức Anh', 'Phụ trách đốc đơn BĐT', 'Nam', '15/06/1988', '0976543210', 'Làm việc'],
+    ['38', 'Thanh Hóa', 'Lê Anh Tuấn', 'Giám đốc BĐX Thiệu Hoá', 'Nam', '', '0911000111', 'Làm việc', 'Có'],
+    ['72', 'Tây Ninh', 'Đặng Văn Tùng', 'Bưu tá', 'Nam', '22/04/1995', '0923456789', 'Nghỉ việc']
+  ].map(a => Object.fromEntries(DBF.map((k, i) => [k, a[i]])));
+  if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
+  const save = () => ls.set('dd_demo_db', db);
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro, HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro) });
+  const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
+  const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
+  const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (o.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin') throw new Error('Đơn này không thuộc tài khoản của bạn.'); return o };
+  const list = (u, f) => db.orders.filter(o => (u.VaiTro === 'admin' && f.all) || o.NhanVien === u.TenDangNhap).sort((a, b) => b.CapNhat.localeCompare(a.CapNhat));
+  return {
+    login(un, pw) { un = String(un).trim().toLowerCase(); const u = db.users.find(x => x.TenDangNhap === un && x.MatKhau === pw && x.HoatDong); if (!u) throw new Error('Sai tên đăng nhập hoặc mật khẩu.'); const t = Math.random().toString(36).slice(2); db.sessions[t] = un; save(); return { token: t, user: pub(u) } },
+    logout(t) { delete db.sessions[t]; save(); return true },
+    bootstrap(t) { const u = auth(t); return { contacts: db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)), user: pub(u), templates: Object.assign({}, MAU, db.templates), statuses: TT, orders: list(u, {}) } },
+    listOrders(t, f) { return list(auth(t), f || {}) },
+    saveOrder(t, o) {
+      const u = auth(t), ma = String(o.MaVanDon).trim().toUpperCase().replace(/\s+/g, '');
+      const miss = missingFixed(o); if (miss.length) throw new Error('Còn thiếu: ' + miss.join(', ') + '.');
+      const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
+      let ex = (o.ID && db.orders.find(x => x.ID === o.ID)) || db.orders.find(x => x.MaVanDon === ma && x.TrangThai === 'Đang đốc');
+      if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
+      else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }
+      save(); return ex;
+    },
+    markSent(t, id, k, info) { const u = auth(t); if (!(u.QuyenGui || defPerms(u.VaiTro)).includes(+k)) throw new Error('Tài khoản của bạn không được phân quyền gửi nhóm "' + NHOM[k] + '".'); const o = own(u, id); info = info || {}; db.sends.push({ ThoiGian: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: info.nguoiNhan || '', SoDienThoai: info.soDT || '', Kenh: info.kenh || 'Sao chép', TinhNhan: province(o.DiaChi), MaBC: o.MaBC || '' }); o[SENT[k]] = now(); o.SoLanGui = String(+o.SoLanGui + 1); o.CapNhat = now(); save(); return o },
+    setStatus(t, id, s, note) { const o = own(auth(t), id); o.TrangThai = s; if (note != null) o.GhiChu = note; o.CapNhat = now(); save(); return o },
+    deleteOrder(t, id) { own(auth(t), id); db.orders = db.orders.filter(o => o.ID !== id); save(); return true },
+    saveTemplates(t, x) { adm(auth(t)); const e = tplError(x); if (e) throw new Error(e); db.templates = x; save(); return x },
+    getStats(t, from, to) {
+      adm(auth(t)); const by = {}, days = {};
+      db.users.forEach(u => by[u.TenDangNhap] = { tenDangNhap: u.TenDangNhap, hoTen: u.HoTen, vaiTro: u.VaiTro, hoatDong: u.HoatDong, tong: 0, dangDoc: 0, daPhat: 0, hoan: 0, khac: 0, tinGui: 0, guiDVB: 0, guiBDT: 0, guiTCT: 0, capNhat: '' });
+      db.orders.filter(o => { const d = o.NgayTao.slice(0, 10); return (!from || d >= from) && (!to || d <= to) }).forEach(o => {
+        const s = by[o.NhanVien]; if (!s) return; s.tong++;
+        if (o.TrangThai === 'Đang đốc') s.dangDoc++; else if (o.TrangThai === 'Đã phát thành công') s.daPhat++; else if (o.TrangThai === 'Chuyển hoàn') s.hoan++; else s.khac++;
+        s.tinGui += +o.SoLanGui || 0; if (o.GuiDonViBan) s.guiDVB++; if (o.GuiBDTinh) s.guiBDT++; if (o.GuiTCT) s.guiTCT++;
+        const d = o.NgayTao.slice(0, 10); days[d] = (days[d] || 0) + 1; if (o.CapNhat > s.capNhat) s.capNhat = o.CapNhat;
+      });
+      return { from, to, days, staff: Object.values(by).filter(s => s.tong || (s.vaiTro !== 'admin' && s.hoatDong)).sort((a, b) => b.tong - a.tong) };
+    },
+    listUsers(t) { adm(auth(t)); return db.users.map(pub) },
+    listSends(t, from, to) { const u = auth(t), a = u.VaiTro === 'admin'; return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10); return (a || r.NhanVien === u.TenDangNhap) && (!from || d >= from) && (!to || d <= to) }) },
+    listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
+    saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
+    deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
+    saveUser(t, x) {
+      const a = auth(t); adm(a); const un = String(x.TenDangNhap).trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,30}$/.test(un)) throw new Error('Tên đăng nhập 3–30 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch.');
+      if (!x.HoTen.trim()) throw new Error('Cần nhập họ tên.');
+      if (x.MatKhau && x.MatKhau.length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
+      let u = db.users.find(y => y.TenDangNhap === un);
+      const data = { HoTen: x.HoTen.trim(), KyTen: x.KyTen.trim(), DonViNgan: x.DonViNgan.trim(), VaiTro: x.VaiTro === 'admin' ? 'admin' : 'nhanvien', HoatDong: x.HoatDong !== 'FALSE' };
+      if (x.MatKhau) data.MatKhau = x.MatKhau;
+      if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
+      if (u) { if (un === a.TenDangNhap && (data.VaiTro !== 'admin' || !data.HoatDong)) throw new Error('Không thể tự khoá hoặc bỏ quyền admin của chính mình.'); Object.assign(u, data) }
+      else { if (!x.MatKhau) throw new Error('Tài khoản mới cần mật khẩu.'); db.users.push(Object.assign({ TenDangNhap: un }, data)) }
+      save(); return db.users.map(pub);
+    },
+    saveProfile(t, p) { const u = auth(t); u.HoTen = p.HoTen.trim() || u.HoTen; u.KyTen = p.KyTen.trim(); u.DonViNgan = p.DonViNgan.trim(); save(); return pub(u) },
+    changePassword(t, a, b) { const u = auth(t); if (u.MatKhau !== a) throw new Error('Mật khẩu cũ không đúng.'); if (String(b).length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 ký tự.'); u.MatKhau = b; save(); return true }
+  };
+})();
+
+
+boot();
+}
+</script>
+</body>
+</html>
