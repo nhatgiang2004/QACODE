@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbygupV8FRb4HsHHLABQCAUOEw1Dvl5CF2k_k568uBmMJ9MDbJ_HNDkSc8NrgxQkYZBh/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzl1jr5ETZyX1jjtysa_W5Vr3i6Yu9R6pnkqX2MucqFCCzyi47kBDKqWDTyIQK2amg2/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,6 +154,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok)}
 .perm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 0;display:grid;gap:8px}.perm legend{font-size:13.5px;font-weight:600;padding:0 6px;color:var(--mut)}
 .rem{margin-top:14px!important;font-size:14.5px}
+.ver{margin:18px 0 0;font-size:12px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}.side-ver+.me{margin-top:0}.side-ver{color:rgba(255,255,255,.45);margin:auto 0 6px;padding-left:12px;text-align:left}
+.verb{margin:0 0 14px;align-items:center}.verb span{flex:1}
 .forgot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:14px}
 .linkbtn{border:0;background:none;padding:4px 0;color:var(--pri);font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.linkbtn svg{width:18px;height:18px;flex:none}
 .chk{display:flex!important;align-items:center;gap:10px;margin:0!important;font-weight:500;cursor:pointer;min-height:36px}.chk input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--priBg)}
@@ -299,6 +301,8 @@ tr.tot td{background:var(--soft);font-weight:600}
 <script>
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
+// Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
+const APP_VERSION = '2026.12.03-3';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -913,7 +917,7 @@ function viewMe() {
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
-  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${linkTester()}`;
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 function viewMore() {
   return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
@@ -933,7 +937,7 @@ function viewLogin() {
   <label for="lp">Mật khẩu</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="lp" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label class="chk rem"><input type="checkbox" id="lrem"${ls.get('dd_remember') === false ? '' : ' checked'}>Ghi nhớ đăng nhập cho lần sau</label>
   <button class="btn pri mt" type="submit" style="width:100%">Đăng nhập</button>
-  <div class="forgot"><span class="hint" style="margin:0">Quên mật khẩu?</span><button type="button" class="linkbtn" data-a="forgot">${ZALO_IC}Liên hệ quản trị viên để đặt lại</button></div></form></div></div>`;
+  <div class="forgot"><span class="hint" style="margin:0">Quên mật khẩu?</span><button type="button" class="linkbtn" data-a="forgot">${ZALO_IC}Liên hệ quản trị viên để đặt lại</button></div>${verLine()}</form></div></div>`;
 }
 
 /* ============ KHUNG & ĐIỀU HƯỚNG ============ */
@@ -961,9 +965,9 @@ function render() {
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>${esc(S.user.DonViNgan || 'Bưu điện')}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
-  <div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${admin ? 'Quản trị viên' : 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
+  <p class="ver side-ver">v${APP_VERSION}</p><div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${admin ? 'Quản trị viên' : 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
   <div><header class="mtop"><span class="logo">${ic('mail')}</span><div class="mt-t"><small>Đốc đơn hàng${S.user.DonViNgan ? ' · ' + esc(S.user.DonViNgan) : ''}</small><b>${TITLES[S.view] || 'Đốc đơn hàng'}</b></div>${LIVE ? '' : '<span class="mt-demo">Xem thử</span>'}<button class="mt-av" data-view="me" aria-label="Tài khoản của tôi">${avatar(S.user.HoTen, S.user.TenDangNhap)}</button></header>
-  <main class="content" id="app">${VIEWS[S.view]()}</main></div>
+  <main class="content" id="app">${verBanner()}${VIEWS[S.view]()}</main></div>
   <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${ic(n.k === 'compose' ? 'plus' : n.i)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
   if (S.view === 'compose') renderMsgs();
 }
@@ -980,11 +984,24 @@ async function go(v) {
 }
 async function loadSends() { const r = S.range || ['', '']; try { const x = await call('listSends', r[0], r[1]); S.sends = x; if (S.view === 'dash' || S.view === 'stats') render() } catch (e) {} }
 async function loadStats() { S.sends = null; render(); loadSends() }
+// ---- Phiên bản: so giao diện với máy chủ để phát hiện máy đang chạy bản cũ ----
+function verLine() {
+  const sv = S.serverVersion;
+  return `<p class="ver">Phiên bản ${APP_VERSION}${sv && sv !== APP_VERSION ? ` · máy chủ ${esc(sv)}` : ''}${LIVE ? '' : ' (xem thử)'}</p>`;
+}
+function verBanner() {
+  const sv = S.serverVersion; if (!sv || sv === APP_VERSION) return '';
+  const old = sv.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0;
+  return `<div class="note ${old ? 'bad' : 'info'} verb">${ic(old ? 'alert' : 'info')}<span>${old
+    ? `Bạn đang dùng giao diện cũ <b>${APP_VERSION}</b>, máy chủ đã lên <b>${esc(sv)}</b>. Bấm Tải lại để dùng bản mới.`
+    : `Giao diện <b>${APP_VERSION}</b> mới hơn máy chủ <b>${esc(sv)}</b>. ${S.user && S.user.VaiTro === 'admin' ? 'Hãy dán Code.gs mới và triển khai Phiên bản mới.' : 'Báo quản trị viên cập nhật máy chủ.'}`}</span>${old ? `<button class="btn sm pri" data-a="reload">Tải lại</button>` : ''}</div>`;
+}
+function loadVersion() { if (LIVE && !S.serverVersion) api('getVersion').then(v => { S.serverVersion = v; if (!S.user) render() }).catch(() => {}) }
 // Số Zalo quản trị viên cho nút "Quên mật khẩu" (tải trước để bấm là mở Zalo ngay)
 function loadAdminContact() { if (S.admin !== undefined) return; S.admin = null; api('getAdminContact').then(a => S.admin = a || false).catch(() => { S.admin = undefined }) }
 function forgotText(un) { return `Kính gửi quản trị viên app Đốc đơn hàng: tài khoản "${un}" quên mật khẩu, nhờ anh/chị đặt lại giúp. Thời gian: ${new Date().toLocaleString('vi-VN')}. Xin cám ơn!` }
 async function boot() {
-  if (!S.token) { render(); loadAdminContact(); return }
+  if (!S.token) { render(); loadAdminContact(); loadVersion(); return }
   try { const b = await call('bootstrap'); Object.assign(S, b) } catch (e) { S.user = null }
   render();
   if (S.user && (S.view === 'dash' || S.view === 'stats')) go(S.view);
@@ -1122,6 +1139,7 @@ document.addEventListener('click', async e => {
       toast(`Đang mở Zalo tới ${a.hoTen || 'quản trị viên'} (${a.soDT}). Nội dung đã chép, dán vào ô chat và gửi.`);
       break;
     }
+    case 'reload': { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); break }
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
 });
@@ -1164,7 +1182,7 @@ const Mock = (() => {
   return {
     login(un, pw) { un = String(un).trim().toLowerCase(); const u = db.users.find(x => x.TenDangNhap === un && x.MatKhau === pw && x.HoatDong); if (!u) throw new Error('Sai tên đăng nhập hoặc mật khẩu.'); const t = Math.random().toString(36).slice(2); db.sessions[t] = un; save(); return { token: t, user: pub(u) } },
     logout(t) { delete db.sessions[t]; save(); return true },
-    bootstrap(t) { const u = auth(t); return { contacts: db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)), user: pub(u), templates: Object.assign({}, MAU, db.templates), statuses: TT, orders: list(u, {}) } },
+    bootstrap(t) { const u = auth(t); return { serverVersion: APP_VERSION, contacts: db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)), user: pub(u), templates: Object.assign({}, MAU, db.templates), statuses: TT, orders: list(u, {}) } },
     listOrders(t, f) { return list(auth(t), f || {}) },
     saveOrder(t, o) {
       const u = auth(t), ma = String(o.MaVanDon).trim().toUpperCase().replace(/\s+/g, '');
@@ -1213,6 +1231,7 @@ const Mock = (() => {
     saveProfile(t, p) { const u = auth(t); u.HoTen = p.HoTen.trim() || u.HoTen; u.KyTen = p.KyTen.trim(); u.DonViNgan = p.DonViNgan.trim(); if (p.SoDienThoai !== undefined) u.SoDienThoai = normPhone(p.SoDienThoai); save(); return pub(u) },
     getAdminContact() { const a = db.users.find(u => u.VaiTro === 'admin' && u.HoatDong && normPhone(u.SoDienThoai)); return a ? { hoTen: a.HoTen, soDT: normPhone(a.SoDienThoai) } : null },
     requestReset() { return true },
+    getVersion() { return APP_VERSION },
     changePassword(t, a, b) { const u = auth(t); if (u.MatKhau !== a) throw new Error('Mật khẩu cũ không đúng.'); if (String(b).length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 ký tự.'); u.MatKhau = b; save(); return true }
   };
 })();
