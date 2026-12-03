@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwpE5B-H4n-ePzobtxjq6G1Q31kMq2oIa0Rj0YKxa8iMyjk8yKrOAyZqndbSbu5jp55/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzl1jr5ETZyX1jjtysa_W5Vr3i6Yu9R6pnkqX2MucqFCCzyi47kBDKqWDTyIQK2amg2/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +60,7 @@ button{cursor:pointer}
 .top h1{margin:0;font-size:clamp(24px,3.2vw,32px);line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
 .top p{margin:6px 0 0;color:var(--mut)}
 .mtop{display:none}
+@media(min-width:861px){.m-only{display:none!important}.ml{display:none}}
 .bnav{display:none}
 .demo{background:var(--accSoft);color:light-dark(#5a4300,#ffd966);border:1px solid light-dark(#f2dc93,#5c4a12);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:18px}
 
@@ -243,9 +244,39 @@ tr.tot td{background:var(--soft);font-weight:600}
  .seg{margin:0 -14px;padding:2px 14px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
  .seg button{min-height:38px;padding:6px 14px;font-weight:600}
  .seg button.on{font-weight:700}
+ /* Tổng quan trên điện thoại */
+ .d-only{display:none!important}
+ .hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 14px;margin-bottom:14px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#1b64b5 0%,transparent 55%),linear-gradient(145deg,#0b2f57,#0e4b8f);box-shadow:0 12px 28px rgba(11,47,87,.28)}
+ .hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05)}
+ .hz{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .hl small{display:block;font-size:12px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+ .hl>b{display:block;font-size:46px;font-weight:800;line-height:1.05;margin-top:4px;font-variant-numeric:tabular-nums}
+ .hl span{font-size:14px;opacity:.9}.hl em{font-style:normal;color:#ffd966;font-weight:700}
+ .hr{position:relative;flex:none;display:grid;place-items:center}.hr>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+ .hr b{font-size:20px;font-weight:800}.hr small{font-size:9.5px;opacity:.8;max-width:60px}
+ .hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;position:relative;z-index:1}
+ .hs div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 4px;text-align:center}
+ .hs b{display:block;font-size:20px;font-weight:800;line-height:1.1}.hs small{display:block;font-size:11px;opacity:.82;margin-top:2px;line-height:1.2}
+ .hs .warn{background:rgba(255,107,107,.22);border-color:rgba(255,138,128,.45)}
+ .hf{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;opacity:.85;position:relative;z-index:1}
+ .sh{margin-bottom:8px}.sh h2{margin:0;font-size:17px;font-weight:800}.sh small{color:var(--mut);font-size:12.5px}
+ .rank{display:grid}
+ .rk{border-top:1px solid var(--line)}.rk:first-child{border-top:0}
+ .rk summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}.rk summary::-webkit-details-marker{display:none}
+ .rk .no{width:22px;min-width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mut);flex:none}.rk .no.top{background:var(--acc);color:#0b2f57}
+ .rk .av{width:34px;height:34px}
+ .rn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.rn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn small{font-size:12.5px;color:var(--mut)}.rn em{font-style:normal;color:var(--bad);font-weight:700}
+ .rr{flex:none;width:64px;text-align:right}.rr b{font-size:16px;font-weight:800;color:var(--pri)}.rr .bar{display:block;height:6px;margin-top:4px}
+ .rd{padding:2px 0 12px 32px}
+ .plist{display:grid;gap:8px}
+ .prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+ .prow>svg{color:var(--pri);flex:none}
+ .pd{flex:none;width:46px;height:46px;border-radius:12px;background:var(--accSoft);color:#8a6400;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;line-height:1}.pd b{font-size:18px;font-weight:800;margin-bottom:2px}
+ .pd.hot{background:var(--badSoft);color:var(--bad)}
+ .pm{flex:1;min-width:0;display:flex;flex-direction:column}.pm b{font-size:15px;letter-spacing:.01em}.pm small{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .dsk{display:none}
- .login{grid-template-columns:minmax(0,1fr)}
- .lart{padding:28px 22px}.lart svg.scene,.lart .lfoot{display:none}.lart h2{margin:16px 0 6px;font-size:28px}
+ .login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100dvh}.lform{align-content:start;padding-top:28px}
+ .lart{padding:calc(18px + env(safe-area-inset-top)) 20px 18px;background:linear-gradient(135deg,#0b2f57,#0e4b8f)}.lart svg.scene,.lart .lfoot,.lart h2,.lart p{display:none}
  .top .row .btn{flex:1}
 }
 @media(max-width:520px){
@@ -411,6 +442,7 @@ const P = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -659,23 +691,31 @@ function viewDash() {
   const stackBar = s => { const n = Math.max(1, s.tong); return `<div class="sbar" title="Đã phát ${s.phat} · Đang đốc ${s.dang} · Hoàn ${s.hoan}"><i style="width:${s.phat / n * 100}%;background:var(--ok)"></i><i style="width:${s.dang / n * 100}%;background:var(--acc)"></i><i style="width:${s.hoan / n * 100}%;background:var(--bad)"></i><i style="width:${s.khac / n * 100}%;background:var(--mut)"></i></div>` };
   const insight = s => s.over ? `<div class="note bad" style="margin-top:4px">${ic('alert')}<span>Cần đôn đốc ${s.over} đơn treo từ 5 ngày trở lên.</span></div>` : s.tong && s.rate >= 80 ? `<div class="note ok" style="margin-top:4px">${ic('check')}<span>Tỉ lệ phát tốt.</span></div>` : '';
   const sendBar = `<button class="btn" data-copyrep="1">${ic('copy')}Sao chép<span class="dsk"> báo cáo</span></button><button class="btn zalo" data-send="zalo" data-src="report">${ZALO_IC}Gửi Zalo</button><button class="btn viber" data-send="viber" data-src="report">${VIBER_IC}Gửi Viber</button>`;
-  const table = admin ? `<div class="card"><div class="ch"><span class="step">${ic('users', 'width:16px;height:16px')}</span><div><h2>Bảng tổng hợp theo nhân viên</h2><p>Đơn tạo trong ${rangeText(r)} · cột treo tính trên các đơn đang đốc hiện tại</p></div></div><div class="scroll">
+  const table = admin ? `<div class="card d-only"><div class="ch"><span class="step">${ic('users', 'width:16px;height:16px')}</span><div><h2>Bảng tổng hợp theo nhân viên</h2><p>Đơn tạo trong ${rangeText(r)} · cột treo tính trên các đơn đang đốc hiện tại</p></div></div><div class="scroll">
     <table class="stack sum"><thead><tr><th>Nhân viên</th><th class="n">Đơn</th><th class="n">Hôm nay</th><th class="n">Đang đốc</th><th class="n">Đã phát</th><th class="n">Hoàn</th><th>Tỉ lệ phát</th><th class="n">Treo TB</th><th class="n">Treo ≥5 ngày</th><th class="n">Tin gửi</th></tr></thead><tbody>
     ${a.staff.map(s => `<tr><td><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.last ? 'Cập nhật ' + esc(s.last) : 'Chưa có hoạt động'}</small></div></div></td><td class="n"><b>${s.tong}</b></td><td class="n">${s.homnay}</td><td class="n">${s.dang}</td><td class="n">${s.phat}</td><td class="n">${s.hoan}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${s.rate}%"></i></div><small>${s.rate}%</small></div></td><td class="n">${s.pend.length ? s.avg + ' ngày' : '—'}</td><td class="n">${s.over ? `<span class="pill p-back">${s.over}</span>` : '0'}</td><td class="n" title="ĐV bạn ${s.dvb} · BĐ tỉnh ${s.bdt} · TCT ${s.tct}">${s.tin}</td></tr>`).join('') || '<tr><td colspan="10">Chưa có dữ liệu.</td></tr>'}
     ${a.staff.length > 1 ? `<tr class="tot"><td><b>Toàn đơn vị</b></td><td class="n"><b>${t.tong}</b></td><td class="n">${t.homnay}</td><td class="n">${t.dang}</td><td class="n">${t.phat}</td><td class="n">${t.hoan}</td><td><small>${pct}%</small></td><td class="n"></td><td class="n">${t.over}</td><td class="n">${t.tin}</td></tr>` : ''}
     </tbody></table></div></div>` : '';
   const per = a.staff.filter(s => s.tong || s.pend.length);
-  const cards = per.length ? `<div class="card"><div class="ch"><span class="step">${ic('chart', 'width:16px;height:16px')}</span><div><h2>${admin ? 'Phân tích từng nhân viên' : 'Phân tích của tôi'}</h2><p>Cơ cấu trạng thái, thời gian treo và mức độ gửi tin</p></div></div>
+  const cards = per.length ? `<div class="card d-only"><div class="ch"><span class="step">${ic('chart', 'width:16px;height:16px')}</span><div><h2>${admin ? 'Phân tích từng nhân viên' : 'Phân tích của tôi'}</h2><p>Cơ cấu trạng thái, thời gian treo và mức độ gửi tin</p></div></div>
     <div class="cards">${per.map(s => `<div class="oc" style="box-shadow:none"><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.tong} đơn trong kỳ · ${s.pend.length} đang treo</small></div><span class="big" style="margin-left:auto">${s.rate}%</span></div>
       ${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div>
       <div class="kv"><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div>${insight(s)}</div>`).join('')}</div></div>` : '';
   const maxP = Math.max(1, ...a.prov.map(p => p[1])), maxD = Math.max(1, ...a.days.map(d => d[1]));
+  // ---- Giao diện điện thoại: thẻ tổng hợp + bảng xếp hạng nhân viên ----
+  const ring = (p, sz = 92) => { const R = 40, C = 2 * Math.PI * R; return `<svg class="ring" viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="50" cy="50" r="${R}" stroke="rgba(255,255,255,.18)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="${R}" stroke="#f5b800" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 50 50)"/></svg>` };
+  const mHero = `<section class="hero m-only"><div class="hz"><div class="hl"><small>${admin ? 'Toàn đơn vị' : 'Của bạn'} · ${rangeText(r)}</small><b>${t.tong}</b><span>đơn đã đốc${t.homnay ? ` · <em>+${t.homnay} hôm nay</em>` : ''}</span></div><div class="hr">${ring(pct)}<div><b>${pct}%</b><small>phát thành công</small></div></div></div>
+    <div class="hs"><div><b>${t.pend}</b><small>Đang treo</small></div><div class="${t.over ? 'warn' : ''}"><b>${t.over}</b><small>Treo ≥5 ngày</small></div><div><b>${t.phat}</b><small>Đã phát</small></div><div><b>${t.hoan}</b><small>Chuyển hoàn</small></div></div>
+    <div class="hf">${ic('send', 'width:15px;height:15px')}<span>${t.tin} lượt gửi tin trong kỳ</span></div></section>`;
+  const mStaff = admin && a.staff.length ? `<section class="card m-only"><div class="sh"><h2>Xếp hạng nhân viên</h2><small>Theo số đơn trong kỳ · chạm để xem chi tiết</small></div><div class="rank">${a.staff.map((s, i) => `<details class="rk"><summary><span class="no${i < 3 && s.tong ? ' top' : ''}">${i + 1}</span>${avatar(s.name, s.k)}<span class="rn"><b>${esc(s.name)}</b><small>${s.tong} đơn · ${s.pend.length} treo${s.over ? ` · <em>${s.over} ≥5 ngày</em>` : ''}</small></span><span class="rr"><b>${s.rate}%</b><span class="bar"><i style="width:${s.rate}%"></i></span></span></summary>
+      <div class="rd">${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div><div class="kv"><span>Hôm nay</span><b>${s.homnay} đơn</b><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div></div></details>`).join('')}</div></section>` : '';
   return `${head('Tổng quan', `Số liệu ${rangeText(r)}${admin ? ' của toàn đơn vị' : ' của bạn'}`, sendBar)}${bar}
-  <div class="kpis">${kpi('box', 'var(--priSoft)', 'var(--pri)', t.tong, 'Đơn đã đốc', t.homnay + ' đơn hôm nay')}${kpi('clock', 'var(--accSoft)', '#b07f00', t.pend, 'Đang treo', t.over + ' đơn ≥5 ngày')}${kpi('check', 'var(--okSoft)', 'var(--ok)', t.phat, 'Đã phát thành công', 'Tỉ lệ ' + pct + '%')}${kpi('back', 'var(--badSoft)', 'var(--bad)', t.hoan, 'Chuyển hoàn', '')}${kpi('send', 'var(--soft)', 'var(--mut)', t.tin, 'Lượt gửi tin', '')}</div>
+  ${mHero}${mStaff}
+  <div class="kpis d-only">${kpi('box', 'var(--priSoft)', 'var(--pri)', t.tong, 'Đơn đã đốc', t.homnay + ' đơn hôm nay')}${kpi('clock', 'var(--accSoft)', '#b07f00', t.pend, 'Đang treo', t.over + ' đơn ≥5 ngày')}${kpi('check', 'var(--okSoft)', 'var(--ok)', t.phat, 'Đã phát thành công', 'Tỉ lệ ' + pct + '%')}${kpi('back', 'var(--badSoft)', 'var(--bad)', t.hoan, 'Chuyển hoàn', '')}${kpi('send', 'var(--soft)', 'var(--mut)', t.tin, 'Lượt gửi tin', '')}</div>
   ${table}${supportCard(admin)}${cards}
   <div class="grid2 g21 mt">
     <div class="card"><div class="ch"><span class="step">${ic('clock', 'width:16px;height:16px')}</span><div><h2>Đơn treo lâu nhất</h2><p>Các đơn đang đốc, xếp theo số ngày từ khi đến BCP</p></div></div>
-    ${a.pending.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 10).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
+    ${a.pending.length ? `<div class="m-only plist">${a.pending.slice(0, 10).map(o => `<button class="prow" data-open="${esc(o.ID)}"><span class="pd ${o._d >= 5 ? 'hot' : ''}"><b>${o._d}</b>ngày</span><span class="pm"><b>${esc(o.MaVanDon)}</b><small>${esc(o.TenKhachHang)} · ${esc(province(o.DiaChi))}${admin ? ' · ' + esc(o.HoTenNV) : ''}</small></span>${ic('send', 'width:18px;height:18px')}</button>`).join('')}</div><div class="scroll d-only"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 10).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
     <div><div class="card"><div class="ch"><div><h2>Điểm nghẽn theo tỉnh</h2><p>Số đơn đang treo theo tỉnh nhận</p></div></div>${a.prov.length ? `<div class="dchart">${a.prov.map(([p, n]) => `<div><span>${esc(p)}</span><span class="bar"><i style="width:${n / maxP * 100}%;background:var(--acc)"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Không có đơn treo.</p>'}</div>
     <div class="card"><div class="ch"><div><h2>Số đơn theo ngày</h2><p>Theo ngày tạo đơn trong kỳ</p></div></div>${a.days.length ? `<div class="dchart">${a.days.map(([d, n]) => `<div><span>${esc(vn(d).replace(/\/\d{4}$/, ''))}</span><span class="bar"><i style="width:${n / maxD * 100}%"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Chưa có dữ liệu trong kỳ này.</p>'}</div></div>
   </div>`;
@@ -820,8 +860,8 @@ function viewStats() {
 function viewUsers() {
   const e = S.editUser || { TenDangNhap: '', HoTen: '', KyTen: '', DonViNgan: '', VaiTro: 'nhanvien', HoatDong: true, _new: true };
   return `${head('Tài khoản', 'Cấp tài khoản đăng nhập cho nhân viên đốc đơn')}
-  <div class="grid2 g31"><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò</th><th>Nhóm được gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td>${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : '<span class="pill">Nhân viên</span>'}</td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td>${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</td><td class="n"><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></td></tr>`).join('')}
+  <div class="grid2 g31"><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò · Trạng thái</th><th>Nhóm được gửi</th><th></th></tr></thead><tbody>
+  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
   </tbody></table></div></section>
   <section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'user', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm tài khoản' : 'Sửa ' + esc(e.HoTen)}</h2><p>${e._new ? 'Nhân viên dùng tên đăng nhập và mật khẩu này' : 'Để trống mật khẩu nếu không đổi'}</p></div></div>
   <label for="u_TenDangNhap">Tên đăng nhập</label><input id="u_TenDangNhap" value="${esc(e.TenDangNhap)}" ${e._new ? '' : 'readonly'} autocapitalize="none" placeholder="VD: lan.nt">
@@ -1034,6 +1074,12 @@ document.addEventListener('click', async e => {
   if (d.suptab) { S.supTab = d.suptab; return render() }
   if (d.supgran) { S.supGran = d.supgran; return render() }
   if (d.preset) { S.preset = d.preset; S.range = range(d.preset); return loadStats() }
+  if (d.resetpw) {
+    if (!d.sure) { d.sure = 1; b.innerHTML = 'Về 123456?'; b.title = 'Bấm lần nữa để đặt mật khẩu về 123456'; b.classList.remove('ghost'); b.classList.add('acc'); setTimeout(() => { if (b.isConnected && d.sure) { delete d.sure; b.innerHTML = ic('key', 'width:16px;height:16px') + 'Reset MK'; b.classList.add('ghost'); b.classList.remove('acc') } }, 4000); return }
+    b.disabled = true;
+    try { const x = await call('resetPassword', d.resetpw); toast(`Đã đặt lại mật khẩu tài khoản ${x.TenDangNhap} về ${x.matKhau}. Nhắc nhân viên đổi mật khẩu ở trang Tôi.`) } catch (x) {}
+    render(); return;
+  }
   if (d.edituser) { const u = S.users.find(x => x.TenDangNhap === d.edituser); S.editUser = Object.assign({}, u); render(); return $('u_HoTen').focus() }
   switch (d.a) {
     case 'parse': {
@@ -1145,6 +1191,7 @@ const Mock = (() => {
       return { from, to, days, staff: Object.values(by).filter(s => s.tong || (s.vaiTro !== 'admin' && s.hoatDong)).sort((a, b) => b.tong - a.tong) };
     },
     listUsers(t) { adm(auth(t)); return db.users.map(pub) },
+    resetPassword(t, un) { adm(auth(t)); const u = db.users.find(x => x.TenDangNhap === un); if (!u) throw new Error('Không tìm thấy tài khoản ' + un + '.'); u.MatKhau = '123456'; save(); return { TenDangNhap: un, matKhau: '123456' } },
     listSends(t, from, to) { const u = auth(t), a = u.VaiTro === 'admin'; return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10); return (a || r.NhanVien === u.TenDangNhap) && (!from || d >= from) && (!to || d <= to) }) },
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
