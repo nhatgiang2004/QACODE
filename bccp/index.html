@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzLYTQXQj4RKwbIhHESKNq3T3d3FL1v_OhU01Z7ScVXM_lbAU1LbWgOUhzWE7N8mfz9/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzl1jr5ETZyX1jjtysa_W5Vr3i6Yu9R6pnkqX2MucqFCCzyi47kBDKqWDTyIQK2amg2/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,6 +152,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .person{display:flex;align-items:center;gap:10px}.person b{display:block;font-size:14.5px}.person small{color:var(--mut);font-size:12.5px}
 .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok)}
 .perm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 0;display:grid;gap:8px}.perm legend{font-size:13.5px;font-weight:600;padding:0 6px;color:var(--mut)}
+.rem{margin-top:14px!important;font-size:14.5px}
+.forgot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:14px}
+.linkbtn{border:0;background:none;padding:4px 0;color:var(--pri);font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.linkbtn svg{width:18px;height:18px;flex:none}
 .chk{display:flex!important;align-items:center;gap:10px;margin:0!important;font-weight:500;cursor:pointer;min-height:36px}.chk input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--priBg)}
 .chk .tag{min-width:38px;text-align:center}
 .sup .gcell{display:inline-block;min-width:1.6em;text-align:right}
@@ -297,7 +300,9 @@ const KINDS = ['Gửi cho đơn vị bạn', 'Gửi cho Bưu điện tỉnh', 'G
 const SENT = ['GuiDonViBan', 'GuiBDTinh', 'GuiTCT', 'GuiLanhDao'];
 const STAT_CLASS = {'Đang đốc':'b-wait','Đã phát thành công':'b-ok','Chuyển hoàn':'b-back'};
 
-let S = { token: ls.get('dd_token'), user: null, templates: null, statuses: [], orders: [], view: 'dash', draft: null, stats: null, users: null, allOrders: null };
+// Token: localStorage nếu chọn ghi nhớ đăng nhập, sessionStorage (mất khi đóng trình duyệt) nếu không
+const ss = {get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let S = { token: ls.get('dd_token') || ss.get('dd_token'), user: null, templates: null, statuses: [], orders: [], view: 'dash', draft: null, stats: null, users: null, allOrders: null };
 
 let tt; function toast(s, err) { const t = $('toast'); t.textContent = s; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 2600) }
 async function call(fn, ...args) {
@@ -823,6 +828,7 @@ function viewUsers() {
   <label for="u_HoTen">Họ tên</label><input id="u_HoTen" value="${esc(e.HoTen)}">
   <label for="u_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="u_KyTen" value="${esc(e.KyTen)}" placeholder="Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa">
   <label for="u_DonViNgan">Tên đơn vị ngắn</label><input id="u_DonViNgan" value="${esc(e.DonViNgan)}" placeholder="Thiệu hoá">
+  <label for="u_SoDienThoai">Số điện thoại (Zalo)</label><input id="u_SoDienThoai" inputmode="tel" value="${esc(e.SoDienThoai || '')}" placeholder="VD: 0912345678"><small class="hint">Với tài khoản quản trị: nhân viên quên mật khẩu sẽ nhắn Zalo tới số này.</small>
   <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
   <div><label for="u_HoatDong">Trạng thái</label><select id="u_HoatDong"><option value="TRUE">Hoạt động</option><option value="FALSE"${e.HoatDong ? '' : ' selected'}>Khoá</option></select></div></div>
   <fieldset class="perm"><legend>Phân quyền nhóm gửi</legend>${SHORT.map((n, k) => `<label class="chk"><input type="checkbox" name="qg" value="${k}"${permsOf(e).includes(k) ? ' checked' : ''}><span class="tag t${k}">${TAGS[k]}</span>${n}</label>`).join('')}<small class="hint">Tài khoản chỉ thấy và gửi được các nhóm đã chọn. Đổi vai trò không tự đổi quyền.</small></fieldset>
@@ -862,6 +868,7 @@ function viewMe() {
   <label for="p_HoTen">Họ tên</label><input id="p_HoTen" value="${esc(S.user.HoTen)}">
   <label for="p_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="p_KyTen" value="${esc(S.user.KyTen)}">
   <label for="p_DonViNgan">Tên đơn vị ngắn</label><input id="p_DonViNgan" value="${esc(S.user.DonViNgan)}">
+  <label for="p_SoDienThoai">Số điện thoại (Zalo)</label><input id="p_SoDienThoai" inputmode="tel" value="${esc(S.user.SoDienThoai || '')}">
   <div class="row mt"><button class="btn pri" data-a="saveProfile">${ic('check')}Lưu thông tin</button></div></div>
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
@@ -882,10 +889,11 @@ function viewLogin() {
   <p class="lfoot" style="font-size:13px;opacity:.6">Dữ liệu lưu trên Google Sheet của đơn vị</p></div>
   <div class="lform"><form id="loginForm">${LIVE ? '' : `<div class="demo">Bản xem thử, dữ liệu chỉ lưu trên trình duyệt. Đăng nhập bằng <b>admin / admin123</b> hoặc <b>nv1 / 123456</b>.</div>`}
   <h1>Đăng nhập</h1><p class="hint" style="margin:0 0 8px">Dùng tài khoản do quản trị viên cấp</p>
-  <label for="lu">Tên đăng nhập</label><input id="lu" autocomplete="username" autocapitalize="none" value="${esc(ls.get('dd_lastuser') || '')}">
+  <label for="lu">Tên đăng nhập</label><input id="lu" autocomplete="username" autocapitalize="none" value="${esc(ls.get('dd_remember') === false ? '' : ls.get('dd_lastuser') || '')}">
   <label for="lp">Mật khẩu</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="lp" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
+  <label class="chk rem"><input type="checkbox" id="lrem"${ls.get('dd_remember') === false ? '' : ' checked'}>Ghi nhớ đăng nhập cho lần sau</label>
   <button class="btn pri mt" type="submit" style="width:100%">Đăng nhập</button>
-  <p class="hint">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p></form></div></div>`;
+  <div class="forgot"><span class="hint" style="margin:0">Quên mật khẩu?</span><button type="button" class="linkbtn" data-a="forgot">${ZALO_IC}Liên hệ quản trị viên để đặt lại</button></div></form></div></div>`;
 }
 
 /* ============ KHUNG & ĐIỀU HƯỚNG ============ */
@@ -932,13 +940,16 @@ async function go(v) {
 }
 async function loadSends() { const r = S.range || ['', '']; try { const x = await call('listSends', r[0], r[1]); S.sends = x; if (S.view === 'dash' || S.view === 'stats') render() } catch (e) {} }
 async function loadStats() { S.sends = null; render(); loadSends() }
+// Số Zalo quản trị viên cho nút "Quên mật khẩu" (tải trước để bấm là mở Zalo ngay)
+function loadAdminContact() { if (S.admin !== undefined) return; S.admin = null; api('getAdminContact').then(a => S.admin = a || false).catch(() => { S.admin = undefined }) }
+function forgotText(un) { return `Kính gửi quản trị viên app Đốc đơn hàng: tài khoản "${un}" quên mật khẩu, nhờ anh/chị đặt lại giúp. Thời gian: ${new Date().toLocaleString('vi-VN')}. Xin cám ơn!` }
 async function boot() {
-  if (!S.token) return render();
+  if (!S.token) { render(); loadAdminContact(); return }
   try { const b = await call('bootstrap'); Object.assign(S, b) } catch (e) { S.user = null }
   render();
   if (S.user && (S.view === 'dash' || S.view === 'stats')) go(S.view);
 }
-function logoutLocal() { S.token = null; S.user = null; S.stats = S.users = S.allOrders = S.sends = null; S.draft = null; S.cf = null; S.editCt = null; S.parseInfo = ''; S.view = 'dash'; ls.del('dd_token'); render() }
+function logoutLocal() { S.token = null; S.user = null; S.stats = S.users = S.allOrders = S.sends = null; S.draft = null; S.cf = null; S.editCt = null; S.parseInfo = ''; S.view = 'dash'; ls.del('dd_token'); ss.del('dd_token'); render() }
 function keepFocusSafe(fn) { const id = document.activeElement && document.activeElement.id; if (id) keepFocus(id, fn); else fn() }
 function keepFocus(id, fn) { const el = $(id), pos = el.selectionStart; fn(); const n = $(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (e) {} } }
 
@@ -947,7 +958,8 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'loginForm') return; e.preventDefault();
   const u = $('lu').value, p = $('lp').value, b = e.target.querySelector('button[type=submit]');
   b.disabled = true; b.textContent = 'Đang đăng nhập…';
-  try { const r = await api('login', u, p); S.token = r.token; ls.set('dd_token', r.token); ls.set('dd_lastuser', u.trim().toLowerCase()); S.view = 'dash'; await boot() }
+  const rem = $('lrem').checked; ls.set('dd_remember', rem);
+  try { const r = await api('login', u, p, rem); S.token = r.token; if (rem) { ls.set('dd_token', r.token); ls.set('dd_lastuser', u.trim().toLowerCase()) } else { ss.set('dd_token', r.token); ls.del('dd_token'); ls.del('dd_lastuser') } S.view = 'dash'; await boot() }
   catch (err) { toast(String(err.message || err).replace(/^Error:\s*/, ''), 1); b.disabled = false; b.textContent = 'Đăng nhập' }
 });
 document.addEventListener('input', e => {
@@ -1041,17 +1053,29 @@ document.addEventListener('click', async e => {
       S.templates = await call('saveTemplates', S.tplDraft); S.tplDraft = null; toast('Đã lưu mẫu tin cho toàn đơn vị'); render(); break;
     }
     case 'saveUser': {
-      const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
+      const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
       x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
       S.users = await call('saveUser', x); const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) S.user.QuyenGui = me.QuyenGui; S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
     }
     case 'newUser': S.editUser = null; render(); break;
-    case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value }); toast('Đã lưu thông tin'); render(); break;
+    case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value, SoDienThoai: $('p_SoDienThoai').value }); toast('Đã lưu thông tin'); render(); break;
     case 'changePw': await call('changePassword', $('pw1').value, $('pw2').value); toast('Đã đổi mật khẩu'); $('pw1').value = $('pw2').value = ''; break;
     case 'newCt': S.editCt = {}; render(); $('ct_2').focus(); break;
     case 'cancelCt': S.editCt = null; render(); break;
     case 'saveCt': { const c = Object.assign({}, S.editCt); DBF.forEach((k, i) => c[k] = $('ct_' + i).value); S.contacts = await call('saveContact', c); S.editCt = null; toast('Đã lưu liên hệ ' + c['Họ và tên']); render(); break }
     case 'delCt': if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost'); break } S.contacts = await call('deleteContact', S.editCt._row, S.editCt._oldName); S.editCt = null; toast('Đã xoá liên hệ'); render(); break;
+    case 'forgot': {
+      const un = $('lu').value.trim().toLowerCase();
+      if (!un) { toast('Nhập tên đăng nhập trước, rồi bấm lại để gửi cho quản trị viên', 1); return $('lu').focus() }
+      const a = S.admin;
+      if (a === null || a === undefined) { toast('Đang tải thông tin quản trị viên, bấm lại sau giây lát', 1); loadAdminContact(); return }
+      const text = forgotText(un); copyText(text);
+      api('requestReset', un).catch(() => {});
+      if (!a) { toast('Quản trị viên chưa khai báo số điện thoại. Nội dung đã được chép, hãy gửi cho quản trị viên.', 1); return }
+      openChat('zalo', a.soDT);
+      toast(`Đang mở Zalo tới ${a.hoTen || 'quản trị viên'} (${a.soDT}). Nội dung đã chép, dán vào ô chat và gửi.`);
+      break;
+    }
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
 });
@@ -1064,7 +1088,7 @@ const Mock = (() => {
   const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d) };
   let db = ls.get('dd_demo_db');
   if (!db) {
-    const users = [{ TenDangNhap: 'admin', MatKhau: 'admin123', HoTen: 'Lê Anh Tuấn', KyTen: 'Lê Anh Tuấn - Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'admin', HoatDong: true },
+    const users = [{ TenDangNhap: 'admin', MatKhau: 'admin123', HoTen: 'Lê Anh Tuấn', KyTen: 'Lê Anh Tuấn - Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'admin', HoatDong: true, SoDienThoai: '0911000111' },
       { TenDangNhap: 'nv1', MatKhau: '123456', HoTen: 'Nguyễn Thị Lan', KyTen: 'Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'nhanvien', HoatDong: true },
       { TenDangNhap: 'nv2', MatKhau: '123456', HoTen: 'Trần Văn Hùng', KyTen: 'Trần Văn Hùng - Nhân viên BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'nhanvien', HoatDong: true }];
     const mk = (nv, ma, kh, dc, bc, den, tt, sent, tao) => ({ ID: Math.random().toString(36).slice(2, 10), NgayTao: ago(tao) + ' 08:15', NhanVien: nv, HoTenNV: users.find(u => u.TenDangNhap === nv).HoTen, MaVanDon: ma, TenKhachHang: kh, DiaChi: dc, MaBC: bc, NgayDenBCP: ago(den), NoiDung: '', TrangThai: tt, GuiDonViBan: sent > 0 ? ago(tao) + ' 08:20' : '', GuiBDTinh: sent > 1 ? ago(tao) + ' 08:21' : '', GuiTCT: sent > 2 ? ago(tao) + ' 08:22' : '', SoLanGui: String(sent), CapNhat: ago(tao) + ' 08:22', GhiChu: '' });
@@ -1083,9 +1107,10 @@ const Mock = (() => {
     ['38', 'Thanh Hóa', 'Lê Anh Tuấn', 'Giám đốc BĐX Thiệu Hoá', 'Nam', '', '0911000111', 'Làm việc', 'Có'],
     ['72', 'Tây Ninh', 'Đặng Văn Tùng', 'Bưu tá', 'Nam', '22/04/1995', '0923456789', 'Nghỉ việc']
   ].map(a => Object.fromEntries(DBF.map((k, i) => [k, a[i]])));
+  db.users.forEach(u => { if (u.TenDangNhap === 'admin' && u.SoDienThoai === undefined) u.SoDienThoai = '0911000111' });
   if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
   const save = () => ls.set('dd_demo_db', db);
-  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro, HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro) });
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro, HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '' });
   const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
   const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
   const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (o.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin') throw new Error('Đơn này không thuộc tài khoản của bạn.'); return o };
@@ -1132,12 +1157,15 @@ const Mock = (() => {
       let u = db.users.find(y => y.TenDangNhap === un);
       const data = { HoTen: x.HoTen.trim(), KyTen: x.KyTen.trim(), DonViNgan: x.DonViNgan.trim(), VaiTro: x.VaiTro === 'admin' ? 'admin' : 'nhanvien', HoatDong: x.HoatDong !== 'FALSE' };
       if (x.MatKhau) data.MatKhau = x.MatKhau;
+      if (x.SoDienThoai !== undefined) data.SoDienThoai = normPhone(x.SoDienThoai);
       if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
       if (u) { if (un === a.TenDangNhap && (data.VaiTro !== 'admin' || !data.HoatDong)) throw new Error('Không thể tự khoá hoặc bỏ quyền admin của chính mình.'); Object.assign(u, data) }
       else { if (!x.MatKhau) throw new Error('Tài khoản mới cần mật khẩu.'); db.users.push(Object.assign({ TenDangNhap: un }, data)) }
       save(); return db.users.map(pub);
     },
-    saveProfile(t, p) { const u = auth(t); u.HoTen = p.HoTen.trim() || u.HoTen; u.KyTen = p.KyTen.trim(); u.DonViNgan = p.DonViNgan.trim(); save(); return pub(u) },
+    saveProfile(t, p) { const u = auth(t); u.HoTen = p.HoTen.trim() || u.HoTen; u.KyTen = p.KyTen.trim(); u.DonViNgan = p.DonViNgan.trim(); if (p.SoDienThoai !== undefined) u.SoDienThoai = normPhone(p.SoDienThoai); save(); return pub(u) },
+    getAdminContact() { const a = db.users.find(u => u.VaiTro === 'admin' && u.HoatDong && normPhone(u.SoDienThoai)); return a ? { hoTen: a.HoTen, soDT: normPhone(a.SoDienThoai) } : null },
+    requestReset() { return true },
     changePassword(t, a, b) { const u = auth(t); if (u.MatKhau !== a) throw new Error('Mật khẩu cũ không đúng.'); if (String(b).length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 ký tự.'); u.MatKhau = b; save(); return true }
   };
 })();
