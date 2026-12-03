@@ -1,29 +1,14 @@
 {
   "name": "Đốc đơn BCCP",
-  "short_name": "Đốc đơn BCCP",
-  "description": "Đốc đơn BCCP",
-
-  "start_url": "./docdon.html",
+  "short_name": "Đốc đơn",
+  "start_url": "./",
   "scope": "./",
-
   "display": "standalone",
-  "orientation": "portrait",
-
-  "background_color": "#06172d",
+  "background_color": "#0b4a87",
   "theme_color": "#0b4a87",
-
+  "lang": "vi",
   "icons": [
-    {
-      "src": "./icon/bccp-192.png?v=7",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon/bccp-512.png?v=7",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "./icon/bccp-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon/bccp-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
