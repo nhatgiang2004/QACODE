@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbyhW0UCz4Wf_1I7OvTNabtqSfpuk8WjIyiqWXEikiTgsXjMT9cr_imEmCuFtzMBZFdN/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbyRgkMLDjvNDAuaQBo6_Kn5A8x7Sr8LKyd4JB2zNMlFoL2ec1TNQqITZwotgWBrxTJ2/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -335,7 +335,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-4';
+const APP_VERSION = '2026.12.04-5';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -519,6 +519,9 @@ const defPerms = role => role === 'nhanvien' || !role ? [0, 1, 2, 3] : [0, 1, 2]
 const isAdmin = () => S.user && S.user.VaiTro === 'admin';
 const isLD = () => S.user && S.user.VaiTro === 'lanhdao';
 const isMgr = () => isAdmin() || isLD();
+const unitKey = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+const unitOfUser = u => u ? unitKey(u.MaDonVi || u.DonViNgan) : '';
+const unitName = u => u ? (u.MaDonVi || u.DonViNgan || '') : '';
 const ROLE_NAME = { admin: 'Quản trị viên', lanhdao: 'Lãnh đạo', nhanvien: 'Nhân viên' };
 const permsOf = u => u && Array.isArray(u.QuyenGui) ? u.QuyenGui.map(Number) : defPerms(u && u.VaiTro);
 const kindsFor = () => permsOf(S.user).slice().sort();
@@ -648,8 +651,14 @@ function viewAll(title = 'Tất cả đơn') {
   // Yêu cầu nhờ lãnh đạo: đơn nhân viên đã gửi tin "Lãnh đạo đơn vị", còn đang đốc
   const isReq = o => o.GuiLanhDao && o.TrangThai === 'Đang đốc';
   const nReq = S.allOrders.filter(isReq).length;
-  const list = S.allOrders.filter(o => f.ld ? isReq(o) && (!f.nv || o.NhanVien === f.nv) && match(Object.assign({}, o, { TrangThai: '' }), Object.assign({}, f, { st: '' })) : match(o, f));
-  const reqBar = isMgr() ? `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
+  const umap = Object.fromEntries((S.users || []).map(u => [u.TenDangNhap, u]));
+  const ordUnit = o => o.DonVi || unitName(umap[o.NhanVien]) || 'Chưa rõ đơn vị';
+  const units = isAdmin() ? [...new Set(S.allOrders.map(ordUnit))].sort((a, b) => a.localeCompare(b, 'vi')) : [];
+  const inUnit = o => !f.dv || unitKey(ordUnit(o)) === unitKey(f.dv);
+  const list = S.allOrders.filter(inUnit).filter(o => f.ld ? isReq(o) && (!f.nv || o.NhanVien === f.nv) && match(Object.assign({}, o, { TrangThai: '' }), Object.assign({}, f, { st: '' })) : match(o, f));
+  const unitNote = isLD() ? (unitOfUser(S.user) ? `<div class="note info" style="margin:0 0 12px">${ic('users')}<span>Bạn đang xem đơn của đơn vị <b>${esc(unitName(S.user))}</b> (${new Set(S.allOrders.map(o => o.NhanVien)).size} nhân viên).</span></div>` : `<div class="note bad" style="margin:0 0 12px">${ic('alert')}<span>Tài khoản lãnh đạo chưa có <b>mã đơn vị</b> nên chưa xem được đơn của nhân viên. Nhờ quản trị viên nhập Mã đơn vị ở menu Tài khoản.</span></div>`) : '';
+  const unitSel = units.length > 1 ? `<select id="adv" style="width:auto;margin:0 0 12px" aria-label="Lọc theo đơn vị"><option value="">Tất cả đơn vị (${units.length})</option>${units.map(u => `<option${unitKey(u) === unitKey(f.dv) ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : '';
+  const reqBar = isMgr() ? unitNote + unitSel + `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
   return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
 }
 
@@ -915,13 +924,14 @@ function viewUsers() {
   const cnt = r => all.filter(u => u.VaiTro === r).length;
   return `${head('Tài khoản', `${all.length} tài khoản · ${cnt('admin')} quản trị · ${cnt('lanhdao')} lãnh đạo · ${cnt('nhanvien')} nhân viên`)}
   <div class="grid2 g31"><section class="card"><div class="search" style="margin-bottom:12px">${ic('search')}<input id="uq" value="${esc(S.uq || '')}" placeholder="Tìm tên, tên đăng nhập, số điện thoại, vai trò…" aria-label="Tìm tài khoản"></div>${q && !users.length ? '<p class="hint">Không có tài khoản nào khớp.</p>' : ''}<div class="scroll vs"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò · Trạng thái</th><th>Nhóm được gửi</th><th></th></tr></thead><tbody>
-  ${users.map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : u.VaiTro === 'lanhdao' ? '<span class="pill p-wait">Lãnh đạo</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
+  ${users.map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)} · ${esc(u.MaDonVi || u.DonViNgan || 'chưa có đơn vị')}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : u.VaiTro === 'lanhdao' ? '<span class="pill p-wait">Lãnh đạo</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
   </tbody></table></div></section>
   <section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'user', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm tài khoản' : 'Sửa ' + esc(e.HoTen)}</h2><p>${e._new ? 'Nhân viên dùng tên đăng nhập và mật khẩu này' : 'Để trống mật khẩu nếu không đổi'}</p></div></div>
   <label for="u_TenDangNhap">Tên đăng nhập</label><input id="u_TenDangNhap" value="${esc(e.TenDangNhap)}" ${e._new ? '' : 'readonly'} autocapitalize="none" placeholder="VD: lan.nt">
   <label for="u_HoTen">Họ tên</label><input id="u_HoTen" value="${esc(e.HoTen)}">
   <label for="u_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="u_KyTen" value="${esc(e.KyTen)}" placeholder="Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa">
   <label for="u_DonViNgan">Tên đơn vị ngắn</label><input id="u_DonViNgan" value="${esc(e.DonViNgan)}" placeholder="Thiệu hoá">
+  <label for="u_MaDonVi">Mã đơn vị (phân quyền lãnh đạo)</label><input id="u_MaDonVi" value="${esc(e.MaDonVi || '')}" placeholder="VD: THIEUHOA, để trống thì lấy theo tên đơn vị ngắn" autocapitalize="characters"><small class="hint">Lãnh đạo chỉ xem và xử lý đơn của nhân viên cùng mã đơn vị.</small>
   <label for="u_SoDienThoai">Số điện thoại (Zalo)</label><input id="u_SoDienThoai" inputmode="tel" value="${esc(e.SoDienThoai || '')}" placeholder="VD: 0912345678"><small class="hint">Với tài khoản quản trị: nhân viên quên mật khẩu sẽ nhắn Zalo tới số này.</small>
   <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="lanhdao"${e.VaiTro === 'lanhdao' ? ' selected' : ''}>Lãnh đạo</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
   <div><label for="u_HoatDong">Trạng thái</label><select id="u_HoatDong"><option value="TRUE">Hoạt động</option><option value="FALSE"${e.HoatDong ? '' : ' selected'}>Khoá</option></select></div></div>
@@ -1086,6 +1096,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'anv') { S.af.nv = t.value; render() }
+  if (t.id === 'adv') { S.af.dv = t.value; S.af.nv = ''; render() }
   // Đổi vai trò: tích lại nhóm gửi theo mặc định của vai trò mới (vẫn sửa tay được)
   if (t.id === 'u_VaiTro') { const def = defPerms(t.value); document.querySelectorAll('input[name=qg]').forEach(c => c.checked = def.includes(+c.value)); toast('Đã đặt nhóm gửi mặc định cho vai trò ' + (ROLE_NAME[t.value] || '').toLowerCase()) }
   if (t.dataset.pick) { ls.set('dd_link_' + t.dataset.pick, t.value); toast('Đã chọn cách mở ' + (t.dataset.pick === 'viber' ? 'Viber' : 'Zalo') + ' cho máy này') }
@@ -1172,7 +1183,7 @@ document.addEventListener('click', async e => {
       S.templates = await call('saveTemplates', S.tplDraft); S.tplDraft = null; toast('Đã lưu mẫu tin cho toàn đơn vị'); render(); break;
     }
     case 'saveUser': {
-      const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
+      const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','MaDonVi','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
       x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
       S.users = await call('saveUser', x); const saved = S.users.find(u => u.TenDangNhap === String(x.TenDangNhap).trim().toLowerCase());
       if (saved && saved.VaiTro !== x.VaiTro) { toast(`Máy chủ chưa đổi được vai trò (đang là ${ROLE_NAME[saved.VaiTro] || saved.VaiTro}). Hãy dán Code.gs mới nhất và triển khai Phiên bản mới.`, 1); render(); break }
@@ -1230,14 +1241,17 @@ const Mock = (() => {
     ['72', 'Tây Ninh', 'Đặng Văn Tùng', 'Bưu tá', 'Nam', '22/04/1995', '0923456789', 'Nghỉ việc']
   ].map(a => Object.fromEntries(DBF.map((k, i) => [k, a[i]])));
   db.users.forEach(u => { if (u.TenDangNhap === 'admin' && u.SoDienThoai === undefined) u.SoDienThoai = '0911000111' });
+  if (!db.users.some(u => u.TenDangNhap === 'nv3')) { db.users.push({ TenDangNhap: 'nv3', MatKhau: '123456', HoTen: 'Lê Thị Mai', KyTen: 'Lê Thị Mai - Nhân viên BĐX Yên Định, Thanh hóa', DonViNgan: 'Yên Định', VaiTro: 'nhanvien', HoatDong: true }); db.orders.push({ ID: 'yd000001', NgayTao: iso(new Date()) + ' 07:40', DonVi: 'Yên Định', NhanVien: 'nv3', HoTenNV: 'Lê Thị Mai', MaVanDon: 'EF112233445VN', TenKhachHang: 'Ngô Văn Tâm', DiaChi: 'Xã Định Hải - Thanh Hoá', MaBC: '44900', NgayDenBCP: iso(new Date(Date.now() - 4 * 864e5)), NoiDung: '', TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', GuiLanhDao: iso(new Date()) + ' 07:45', SoLanGui: '1', CapNhat: iso(new Date()) + ' 07:45', GhiChu: '' }) }
   if (!db.users.some(u => u.TenDangNhap === 'ld1')) { db.users.push({ TenDangNhap: 'ld1', MatKhau: '123456', HoTen: 'Phạm Văn Đức', KyTen: 'Phạm Văn Đức - Phó Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'lanhdao', HoatDong: true }); const o = db.orders.find(x => x.TrangThai === 'Đang đốc'); if (o && !o.GuiLanhDao) o.GuiLanhDao = o.CapNhat }
   if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
   const save = () => ls.set('dd_demo_db', db);
-  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '' });
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '', MaDonVi: u.MaDonVi || '' });
   const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
   const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
-  const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (o.NhanVien !== u.TenDangNhap && u.VaiTro !== 'lanhdao' && u.VaiTro !== 'admin') throw new Error('Đơn này không thuộc tài khoản của bạn.'); return o };
-  const list = (u, f) => db.orders.filter(o => ((u.VaiTro === 'admin' || u.VaiTro === 'lanhdao') && f.all) || o.NhanVien === u.TenDangNhap).sort((a, b) => b.CapNhat.localeCompare(a.CapNhat));
+  const ordU = o => unitKey(o.DonVi) || unitOfUser(db.users.find(x => x.TenDangNhap === o.NhanVien));
+  const canSee = (u, o) => u.VaiTro === 'admin' || o.NhanVien === u.TenDangNhap || (u.VaiTro === 'lanhdao' && !!unitOfUser(u) && ordU(o) === unitOfUser(u));
+  const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (!canSee(u, o)) throw new Error('Đơn này không thuộc tài khoản hoặc đơn vị của bạn.'); return o };
+  const list = (u, f) => db.orders.filter(o => ((u.VaiTro === 'admin' || u.VaiTro === 'lanhdao') && f.all && canSee(u, o)) || o.NhanVien === u.TenDangNhap).sort((a, b) => b.CapNhat.localeCompare(a.CapNhat));
   return {
     login(un, pw) { un = String(un).trim().toLowerCase(); const u = db.users.find(x => x.TenDangNhap === un && x.MatKhau === pw && x.HoatDong); if (!u) throw new Error('Sai tên đăng nhập hoặc mật khẩu.'); const t = Math.random().toString(36).slice(2); db.sessions[t] = un; save(); return { token: t, user: pub(u) } },
     logout(t) { delete db.sessions[t]; save(); return true },
@@ -1249,7 +1263,7 @@ const Mock = (() => {
       const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
       let ex = (o.ID && db.orders.find(x => x.ID === o.ID)) || db.orders.find(x => x.MaVanDon === ma && x.TrangThai === 'Đang đốc');
       if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin' && u.VaiTro !== 'lanhdao') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
-      else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }
+      else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), DonVi: unitName(u), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }
       save(); return ex;
     },
     markSent(t, id, k, info) { const u = auth(t); if (!(u.QuyenGui || defPerms(u.VaiTro)).includes(+k)) throw new Error('Tài khoản của bạn không được phân quyền gửi nhóm "' + NHOM[k] + '".'); const o = own(u, id); info = info || {}; if (u.VaiTro === 'lanhdao' && o.NhanVien !== u.TenDangNhap) o.LanhDaoChuyen = u.HoTen + ' · ' + now(); db.sends.push({ ThoiGian: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: info.nguoiNhan || '', SoDienThoai: info.soDT || '', Kenh: info.kenh || 'Sao chép', TinhNhan: province(o.DiaChi), MaBC: o.MaBC || '' }); o[SENT[k]] = now(); o.SoLanGui = String(+o.SoLanGui + 1); o.CapNhat = now(); save(); return o },
@@ -1267,9 +1281,9 @@ const Mock = (() => {
       });
       return { from, to, days, staff: Object.values(by).filter(s => s.tong || (s.vaiTro !== 'admin' && s.hoatDong)).sort((a, b) => b.tong - a.tong) };
     },
-    listUsers(t) { const u = auth(t); if (u.VaiTro !== 'lanhdao') adm(u); return db.users.map(pub) },
+    listUsers(t) { const u = auth(t); if (u.VaiTro !== 'lanhdao') adm(u); return db.users.filter(x => u.VaiTro === 'admin' || (unitOfUser(u) && unitOfUser(x) === unitOfUser(u))).map(pub) },
     resetPassword(t, un) { adm(auth(t)); const u = db.users.find(x => x.TenDangNhap === un); if (!u) throw new Error('Không tìm thấy tài khoản ' + un + '.'); u.MatKhau = '123456'; save(); return { TenDangNhap: un, matKhau: '123456' } },
-    listSends(t, from, to) { const u = auth(t), a = u.VaiTro === 'admin' || u.VaiTro === 'lanhdao'; return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10); return (a || r.NhanVien === u.TenDangNhap) && (!from || d >= from) && (!to || d <= to) }) },
+    listSends(t, from, to) { const u = auth(t); return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10), o = db.orders.find(x => x.ID === r.IDDon); return (u.VaiTro === 'admin' || r.NhanVien === u.TenDangNhap || (o && canSee(u, o))) && (!from || d >= from) && (!to || d <= to) }) },
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
     deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
@@ -1282,6 +1296,7 @@ const Mock = (() => {
       const data = { HoTen: x.HoTen.trim(), KyTen: x.KyTen.trim(), DonViNgan: x.DonViNgan.trim(), VaiTro: ['admin', 'lanhdao'].includes(x.VaiTro) ? x.VaiTro : 'nhanvien', HoatDong: x.HoatDong !== 'FALSE' };
       if (x.MatKhau) data.MatKhau = x.MatKhau;
       if (x.SoDienThoai !== undefined) data.SoDienThoai = normPhone(x.SoDienThoai);
+      if (x.MaDonVi !== undefined) data.MaDonVi = String(x.MaDonVi).trim().toUpperCase();
       if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
       if (u) { if (un === a.TenDangNhap && (data.VaiTro !== 'admin' || !data.HoatDong)) throw new Error('Không thể tự khoá hoặc bỏ quyền admin của chính mình.'); Object.assign(u, data) }
       else { if (!x.MatKhau) throw new Error('Tài khoản mới cần mật khẩu.'); db.users.push(Object.assign({ TenDangNhap: un }, data)) }
