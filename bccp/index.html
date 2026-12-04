@@ -1014,7 +1014,7 @@ function viewMe() {
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
-  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${extCard()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 function viewMore() {
   return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
@@ -1240,14 +1240,41 @@ function bmCard() {
 // Đặt tên cho tab app: nút "Gửi sang Đốc đơn" trên bccp sẽ đổ dữ liệu vào đúng tab đang mở này, không mở tab mới
 try { if (A2.top && API_URL) window.name = 'docdon' } catch (e) {}
 // Nút "Lấy dữ liệu": đọc kết quả tra cứu vừa sao chép trên bccp (Ctrl+A, Ctrl+C) rồi tự điền
-async function grabData() {
-  let t = '';
-  try { t = await navigator.clipboard.readText() } catch (e) { t = null }
-  if (t === null) { const r = $('raw'); r.focus(); toast('Trình duyệt chưa cho đọc bộ nhớ tạm. Hãy bấm Ctrl+V (điện thoại: chạm giữ → Dán) vào ô, rồi bấm Tự điền.', 1); return }
-  if (!/[A-Z]{2}\d{9}[A-Z]{2}/i.test(t)) { toast('Chưa có kết quả tra cứu trong bộ nhớ tạm. Trên bccp bấm Ctrl+A rồi Ctrl+C, quay lại bấm Lấy dữ liệu.', 1); return }
+// Có cài tiện ích "Đốc đơn – Lấy dữ liệu bccp": hỏi tiện ích đọc thẳng tab bccp đang mở (không cần sao chép)
+const hasExt = () => !!document.documentElement.dataset.ddExt;
+function extGrab() {
+  return new Promise(res => {
+    const id = Math.random().toString(36).slice(2), to = setTimeout(() => { window.removeEventListener('message', on); res({ ok: false, error: 'TIMEOUT' }) }, 6000);
+    function on(e) { if (e.source === window && e.data && e.data.type === 'DD_GRAB_RES' && e.data.id === id) { clearTimeout(to); window.removeEventListener('message', on); res(e.data.res || { ok: false }) } }
+    window.addEventListener('message', on); window.postMessage({ type: 'DD_GRAB_REQ', id }, location.origin);
+  });
+}
+function fillFrom(t) {
   if (S.draft && $('f_MaVanDon')) readDraft();
   if (S.draft && S.draft.MaVanDon && !S.draft.ID && !t.toUpperCase().includes(S.draft.MaVanDon)) S.draft = blankDraft(); // vận đơn khác: soạn đơn mới
   $('raw').value = t; doParse(t);
+}
+function extCard() {
+  const on = hasExt();
+  return `<div class="card mt d-only"><div class="ch"><span class="step${on ? ' done' : ''}">${ic(on ? 'check' : 'down', 'width:16px;height:16px')}</span><div><h2>Tiện ích "Lấy dữ liệu" từ bccp</h2><p>${on ? 'Máy này đã cài tiện ích. Tra cứu xong trên bccp, bấm <b>Lấy dữ liệu</b> ở trang Soạn tin là app tự điền.' : 'Cài 1 lần trên máy tính (Chrome, Edge, Cốc Cốc). Sau đó tra cứu xong trên bccp, sang Đốc đơn bấm <b>Lấy dữ liệu</b> là tự điền, không cần sao chép.'}</p></div></div>
+  ${on ? '' : `<div class="bm"><a class="btn pri" href="./tien-ich-bccp.zip" download>${ic('down')}Tải tiện ích</a></div>
+  <ol class="bmo"><li>Bấm <b>Tải tiện ích</b>, giải nén file zip ra một thư mục cố định (VD: Tài liệu\\tien-ich-bccp). Không xoá thư mục này.</li><li>Mở trang <b>chrome://extensions</b> (Edge: <b>edge://extensions</b>, Cốc Cốc: <b>coccoc://extensions</b>).</li><li>Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode).</li><li>Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked), chọn thư mục vừa giải nén.</li><li>Tải lại trang Đốc đơn (F5). Thẻ này chuyển sang "đã cài" là xong.</li></ol>`}</div>`;
+}
+async function grabData() {
+  if (hasExt()) {
+    const b = document.querySelector('[data-a=grab]'); if (b) { b.disabled = true; b.lastChild.textContent = 'Đang lấy…' }
+    const r = await extGrab(); if (b) { b.disabled = false; b.lastChild.textContent = 'Lấy dữ liệu' }
+    if (r.ok && /[A-Z]{2}\d{9}[A-Z]{2}/i.test(r.text)) { fillFrom(r.text); toast('Đã lấy dữ liệu ' + (S.draft.MaVanDon || '') + ' từ bccp'); return }
+    if (r.ok) return toast('Tab bccp đang mở chưa có kết quả tra cứu vận đơn. Hãy tra cứu xong rồi bấm lại.', 1);
+    if (r.error === 'NO_TAB') return toast('Chưa mở trang bccp.vnpost.vn. Hãy mở bccp, tra cứu vận đơn rồi bấm lại.', 1);
+    if (r.error === 'RELOAD' || r.error === 'TIMEOUT') return toast('Tiện ích vừa được cập nhật, hãy tải lại trang Đốc đơn (F5) rồi bấm lại.', 1);
+    return toast('Không đọc được trang bccp: ' + r.error, 1);
+  }
+  let t = '';
+  try { t = await navigator.clipboard.readText() } catch (e) { t = null }
+  if (t === null) { const r = $('raw'); r.focus(); toast('Trình duyệt chưa cho đọc bộ nhớ tạm. Hãy bấm Ctrl+V (điện thoại: chạm giữ → Dán) vào ô, rồi bấm Tự điền.', 1); return }
+  if (!/[A-Z]{2}\d{9}[A-Z]{2}/i.test(t)) { toast('Chưa có kết quả tra cứu trong bộ nhớ tạm. Trên bccp bấm Ctrl+A rồi Ctrl+C, quay lại bấm Lấy dữ liệu. Muốn bấm 1 lần là tự lấy: cài tiện ích ở mục Tôi.', 1); return }
+  fillFrom(t);
 }
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
