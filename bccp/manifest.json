@@ -1,14 +1,18 @@
 {
+  "id": "./",
   "name": "Đốc đơn BCCP",
   "short_name": "Đốc đơn",
-  "start_url": "./index.html",
+  "description": "Đốc đơn hàng BCCP: soạn và gửi tin qua Zalo, Viber, theo dõi từng nhân viên.",
+  "start_url": "./index.html?src=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b4a87",
-  "theme_color": "#0b4a87",
+  "orientation": "portrait",
+  "background_color": "#0b2f57",
+  "theme_color": "#0b2f57",
   "lang": "vi",
   "icons": [
-    { "src": "./icon/bccp-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "./icon/bccp-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "./icon/bccp-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon/bccp-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon/bccp-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

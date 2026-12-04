@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Đốc đơn BCCP">
-<link rel="manifest" href="./manifest.json?v=9">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
+<link rel="manifest" href="./manifest.json?v=10">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
 <script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbyRgkMLDjvNDAuaQBo6_Kn5A8x7Sr8LKyd4JB2zNMlFoL2ec1TNQqITZwotgWBrxTJ2/exec";</script>
 
 <title>Đốc đơn hàng</title>
@@ -189,6 +189,23 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .lform{display:grid;place-items:center;padding:32px 20px}
 .lform form{width:100%;max-width:380px}
 .lform h1{font-size:28px;margin:0 0 6px}
+/* Gợi ý tạo biểu tượng trên màn hình chính (điện thoại) */
+.a2bg{position:fixed;inset:0;background:rgba(8,18,32,.45);z-index:44;animation:a2f .2s ease}
+.a2{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(8,18,32,.35);padding:18px 18px 14px;animation:a2in .28s cubic-bezier(.2,.9,.3,1.2)}
+.a2 .a2h{display:flex;gap:14px;align-items:center;padding-right:26px}
+.a2 .a2i{width:58px;height:58px;border-radius:15px;flex:none;background:linear-gradient(135deg,#0b2f57,#0e4b8f);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(11,47,87,.35)}
+.a2 .a2i svg{width:30px;height:30px}
+.a2 h2{margin:0;font-size:17px}.a2 .a2h p{margin:3px 0 0;color:var(--mut);font-size:13.5px;line-height:1.4}
+.a2 ol{margin:14px 0 4px;padding:0;list-style:none;counter-reset:a2;display:grid;gap:9px}
+.a2 ol li{counter-increment:a2;position:relative;padding-left:34px;font-size:14.5px;line-height:1.75;min-height:24px}
+.a2 ol li::before{content:counter(a2);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--priSoft);color:var(--pri);font-weight:700;font-size:13px;display:grid;place-items:center}
+.a2 .kb{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;vertical-align:middle;line-height:1.5;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.a2 .kb svg{width:16px;height:16px}
+.a2 .a2b{display:flex;gap:8px;margin-top:14px}.a2 .a2b .btn{flex:1;justify-content:center}
+.a2 .a2n{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+.a2 .a2x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);font-size:18px;line-height:1;cursor:pointer}
+@keyframes a2in{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes a2f{from{opacity:0}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
@@ -335,7 +352,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-5';
+const APP_VERSION = '2026.12.04-6';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -968,7 +985,7 @@ function linkTester() {
 }
 function viewMe() {
   return `${head('Thông tin của tôi', 'Tên và ký tên dùng trong tin nhắn gửi đi')}
-  <div class="grid2"><div class="card"><div class="ch">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><h2>${esc(S.user.HoTen)}</h2><p>${esc(S.user.TenDangNhap)} · ${S.user.VaiTro === 'admin' ? 'Quản trị' : 'Nhân viên'}</p></div></div>
+  <div class="grid2"><div class="card"><div class="ch">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><h2>${esc(S.user.HoTen)}</h2><p>${esc(S.user.TenDangNhap)} · ${ROLE_NAME[S.user.VaiTro] || 'Nhân viên'}</p></div></div>
   <label for="p_HoTen">Họ tên</label><input id="p_HoTen" value="${esc(S.user.HoTen)}">
   <label for="p_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="p_KyTen" value="${esc(S.user.KyTen)}">
   <label for="p_DonViNgan">Tên đơn vị ngắn</label><input id="p_DonViNgan" value="${esc(S.user.DonViNgan)}">
@@ -977,7 +994,7 @@ function viewMe() {
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
-  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 function viewMore() {
   return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
@@ -1052,9 +1069,21 @@ function verLine() {
 function verBanner() {
   const sv = S.serverVersion; if (!sv || sv === APP_VERSION) return '';
   const old = sv.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0;
+  // Đã bấm Tải lại mà vẫn bản cũ: file giao diện trên GitHub/Apps Script chưa được thay
+  const stuck = old && ss.get('dd_reload_for') === sv, where = GAS ? 'file <b>Index</b> trong Apps Script' : 'file <b>index.html</b> trên GitHub';
   return `<div class="note ${old ? 'bad' : 'info'} verb">${ic(old ? 'alert' : 'info')}<span>${old
-    ? `Bạn đang dùng giao diện cũ <b>${APP_VERSION}</b>, máy chủ đã lên <b>${esc(sv)}</b>. Bấm Tải lại để dùng bản mới.`
+    ? (stuck ? `Đã tải lại nhưng trang vẫn là bản <b>${APP_VERSION}</b> (máy chủ <b>${esc(sv)}</b>): ${where} chưa được cập nhật bản mới. ${S.user && S.user.VaiTro === 'admin' ? 'Hãy dán/tải lên file bản ' + esc(sv) + ', đợi 1–2 phút rồi bấm Tải lại.' : 'Báo quản trị viên cập nhật giao diện.'}`
+      : `Bạn đang dùng giao diện cũ <b>${APP_VERSION}</b>, máy chủ đã lên <b>${esc(sv)}</b>. Bấm Tải lại để dùng bản mới.`)
     : `Giao diện <b>${APP_VERSION}</b> mới hơn máy chủ <b>${esc(sv)}</b>. ${S.user && S.user.VaiTro === 'admin' ? 'Hãy dán Code.gs mới và triển khai Phiên bản mới.' : 'Báo quản trị viên cập nhật máy chủ.'}`}</span>${old ? `<button class="btn sm pri" data-a="reload">Tải lại</button>` : ''}</div>`;
+}
+// Tải lại thật: bỏ service worker và bộ đệm cũ, lấy index.html mới nhất từ máy chủ rồi mở lại trang
+async function hardReload() {
+  toast('Đang tải bản mới…');
+  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister() } catch (e) {}
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k) } catch (e) {}
+  try { if (API_URL) await fetch(location.pathname, { cache: 'reload' }) } catch (e) {}
+  if (S.serverVersion) ss.set('dd_reload_for', S.serverVersion);
+  const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
 }
 function loadVersion() { if (LIVE && !S.serverVersion) api('getVersion').then(v => { S.serverVersion = v; if (!S.user) render() }).catch(() => {}) }
 // Số Zalo quản trị viên cho nút "Quên mật khẩu" (tải trước để bấm là mở Zalo ngay)
@@ -1069,6 +1098,80 @@ async function boot() {
 function logoutLocal() { S.token = null; S.user = null; S.stats = S.users = S.allOrders = S.sends = null; S.draft = null; S.cf = null; S.editCt = null; S.parseInfo = ''; S.view = 'dash'; ls.del('dd_token'); ss.del('dd_token'); render() }
 function keepFocusSafe(fn) { const id = document.activeElement && document.activeElement.id; if (id) keepFocus(id, fn); else fn() }
 function keepFocus(id, fn) { const el = $(id), pos = el.selectionStart; fn(); const n = $(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (e) {} } }
+
+/* ============ TẠO BIỂU TƯỢNG TRÊN MÀN HÌNH CHÍNH ============
+   Mở app bằng trình duyệt điện thoại (chưa có biểu tượng) thì hiện bảng gợi ý:
+   - Android Chrome/Edge/Samsung: nút "Tạo biểu tượng" gọi hộp cài đặt của trình duyệt (beforeinstallprompt).
+   - iPhone/iPad: hướng dẫn Chia sẻ → Thêm vào MH chính (Safari không cho tự cài).
+   - Mở trong Zalo/Facebook/Viber: hướng dẫn mở bằng trình duyệt trước.
+   Không hiện khi đã mở từ biểu tượng (standalone), trên máy tính, hoặc trong khung Apps Script. */
+const A2 = (() => {
+  const ua = navigator.userAgent || '', q = location.search || '';
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|Messenger|Viber|MicroMessenger|\bwv\)/i.test(ua);
+  const top = (() => { try { return window.top === window } catch (e) { return false } })();
+  const mq = m => { try { return matchMedia('(display-mode: ' + m + ')').matches } catch (e) { return false } };
+  return { ua, ios, android, inApp, top, ev: null, open: false,
+    force: /[?&]a2hs=1/.test(q),
+    standalone: () => mq('standalone') || mq('fullscreen') || mq('minimal-ui') || navigator.standalone === true || /[?&]src=pwa/.test(q) };
+})();
+function a2Mode() {
+  if (A2.inApp) return 'inapp';
+  if (A2.ev) return 'prompt';
+  if (A2.ios) return /CriOS|FxiOS|EdgiOS|OPiOS/i.test(A2.ua) ? 'ios-other' : 'ios';
+  return 'android';
+}
+function a2Eligible() { return A2.force || (A2.top && (A2.ios || A2.android) && !A2.standalone()) }
+const A2_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const A2_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const A2_DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function a2Html() {
+  const m = a2Mode(), kb = (i, t) => `<span class="kb">${i}${t}</span>`;
+  let sub, steps = '', btns;
+  if (m === 'prompt') {
+    sub = 'Mở app nhanh như ứng dụng, không cần gõ địa chỉ hay tìm lại trang.';
+    btns = `<button class="btn ghost" data-a="a2Later">Để sau</button><button class="btn pri" data-a="a2Install">${ic('plus')}Tạo biểu tượng</button>`;
+  } else if (m === 'inapp') {
+    sub = 'Bạn đang mở trang trong Zalo/ứng dụng khác nên chưa tạo được biểu tượng.';
+    steps = `<li>Bấm ${kb('', '···')} hoặc ${kb(A2_DOTS, '')} ở góc trên bên phải</li><li>Chọn ${kb('', A2.ios ? 'Mở bằng Safari' : 'Mở bằng trình duyệt')}</li><li>Trong trình duyệt, app sẽ hướng dẫn tạo biểu tượng</li>`;
+    btns = `<button class="btn ghost" data-a="a2Later">Để sau</button><button class="btn pri" data-a="a2Copy">${ic('copy')}Sao chép link</button>`;
+  } else if (m === 'ios' || m === 'ios-other') {
+    sub = 'Thêm app vào màn hình chính để mở nhanh như ứng dụng.';
+    steps = `<li>Bấm nút Chia sẻ ${kb(A2_SHARE, '')} ${m === 'ios' ? 'ở thanh dưới cùng (iPad: góc trên)' : 'ở thanh địa chỉ'}</li><li>Kéo xuống, chọn ${kb(A2_ADD, 'Thêm vào MH chính')}</li><li>Bấm ${kb('', 'Thêm')} ở góc trên bên phải</li>`;
+    btns = `<button class="btn ghost" data-a="a2Later">Để sau</button><button class="btn pri" data-a="a2Ok">${ic('check')}Đã hiểu</button>`;
+  } else {
+    sub = 'Thêm app vào màn hình chính để mở nhanh như ứng dụng.';
+    steps = `<li>Bấm menu ${kb(A2_DOTS, '')} ở góc trên bên phải trình duyệt</li><li>Chọn ${kb(A2_ADD, 'Thêm vào màn hình chính')} hoặc ${kb('', 'Cài đặt ứng dụng')}</li><li>Bấm ${kb('', 'Thêm')} hoặc ${kb('', 'Cài đặt')} để xác nhận</li>`;
+    btns = `<button class="btn ghost" data-a="a2Later">Để sau</button><button class="btn pri" data-a="a2Ok">${ic('check')}Đã hiểu</button>`;
+  }
+  return `<div class="a2bg" data-a2bg="1"></div><div class="a2" role="dialog" aria-modal="true" aria-labelledby="a2t"><button class="a2x" data-a="a2Later" aria-label="Đóng">×</button>
+  <div class="a2h"><span class="a2i">${ic('mail')}</span><div><h2 id="a2t">Tạo biểu tượng Đốc đơn trên điện thoại</h2><p>${sub}</p></div></div>
+  ${steps ? `<ol>${steps}</ol>` : ''}<div class="a2b">${btns}</div><button class="a2n" data-a="a2Never">Đã có biểu tượng, không hỏi lại</button></div>`;
+}
+function a2Show(manual) {
+  if (!manual && (!a2Eligible() || ls.get('dd_a2hs_done') || (ls.get('dd_a2hs_until') || 0) > Date.now())) return;
+  let el = document.getElementById('a2hs');
+  if (!el) { el = document.createElement('div'); el.id = 'a2hs'; document.body.appendChild(el) }
+  el.innerHTML = a2Html(); A2.open = true;
+}
+function a2Hide(snoozeDays) {
+  const el = document.getElementById('a2hs'); if (el) el.remove(); A2.open = false;
+  if (snoozeDays) ls.set('dd_a2hs_until', Date.now() + snoozeDays * 864e5);
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); A2.ev = e; if (A2.open) a2Show(true) });
+window.addEventListener('appinstalled', () => { ls.set('dd_a2hs_done', true); A2.ev = null; a2Hide(); toast('Đã tạo biểu tượng Đốc đơn trên màn hình chính.') });
+document.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.a2bg) a2Hide(3) });
+// Đã mở từ biểu tượng thì coi như đã cài, không hỏi nữa
+if (A2.standalone()) ls.set('dd_a2hs_done', true);
+// Service worker giúp Chrome Android nhận diện app để hiện nút cài (chỉ trên trang GitHub, không lưu đệm dữ liệu)
+if (API_URL && A2.top && 'serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('./sw.js').catch(() => {}) }
+// Chờ trình duyệt báo có thể cài (Android) rồi mới hiện, tránh hiện hướng dẫn tay khi có nút cài tự động
+setTimeout(() => a2Show(false), A2.android ? 3500 : 1800);
+function a2Card() {
+  if (!(A2.force || (A2.top && (A2.ios || A2.android))) || A2.standalone()) return '';
+  return `<div class="card mt m-only"><div class="ch"><span class="step">${ic('plus', 'width:16px;height:16px')}</span><div><h2>Biểu tượng trên màn hình chính</h2><p>Mở app nhanh như ứng dụng, không cần tìm lại trang</p></div></div><div class="row"><button class="btn pri" data-a="a2hs">${ic('plus')}Tạo biểu tượng</button></div></div>`;
+}
 
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
@@ -1208,7 +1311,13 @@ document.addEventListener('click', async e => {
       toast(`Đang mở Zalo tới ${a.hoTen || 'quản trị viên'} (${a.soDT}). Nội dung đã chép, dán vào ô chat và gửi.`);
       break;
     }
-    case 'reload': { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); break }
+    case 'a2hs': a2Show(true); break;
+    case 'a2Ok': a2Hide(30); break;
+    case 'a2Later': a2Hide(3); break;
+    case 'a2Never': ls.set('dd_a2hs_done', true); a2Hide(); toast('Sẽ không hỏi lại. Có thể tạo biểu tượng ở mục Tôi.'); break;
+    case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
+    case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
+    case 'reload': hardReload(); break;
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
 });
