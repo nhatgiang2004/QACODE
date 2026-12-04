@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbz97kbOsGsFRPNe7IWDmLJb_2ANeIsV0jumlKcQfdxyaWIKCWz8aYygzSZv6zfvAn3N/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbyhW0UCz4Wf_1I7OvTNabtqSfpuk8WjIyiqWXEikiTgsXjMT9cr_imEmCuFtzMBZFdN/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -335,7 +335,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-3';
+const APP_VERSION = '2026.12.04-4';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -910,9 +910,12 @@ function viewStats() {
 }
 function viewUsers() {
   const e = S.editUser || { TenDangNhap: '', HoTen: '', KyTen: '', DonViNgan: '', VaiTro: 'nhanvien', HoatDong: true, _new: true };
-  return `${head('Tài khoản', 'Cấp tài khoản đăng nhập cho nhân viên đốc đơn')}
-  <div class="grid2 g31"><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò · Trạng thái</th><th>Nhóm được gửi</th><th></th></tr></thead><tbody>
-  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : u.VaiTro === 'lanhdao' ? '<span class="pill p-wait">Lãnh đạo</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
+  const q = noMark(S.uq || ''), all = S.users || [];
+  const users = all.filter(u => !q || noMark([u.HoTen, u.TenDangNhap, u.KyTen, u.DonViNgan, u.SoDienThoai, ROLE_NAME[u.VaiTro], u.HoatDong ? 'hoat dong' : 'da khoa'].join(' ')).includes(q) || (q.replace(/\D/g, '') && String(u.SoDienThoai || '').includes(q.replace(/\D/g, ''))));
+  const cnt = r => all.filter(u => u.VaiTro === r).length;
+  return `${head('Tài khoản', `${all.length} tài khoản · ${cnt('admin')} quản trị · ${cnt('lanhdao')} lãnh đạo · ${cnt('nhanvien')} nhân viên`)}
+  <div class="grid2 g31"><section class="card"><div class="search" style="margin-bottom:12px">${ic('search')}<input id="uq" value="${esc(S.uq || '')}" placeholder="Tìm tên, tên đăng nhập, số điện thoại, vai trò…" aria-label="Tìm tài khoản"></div>${q && !users.length ? '<p class="hint">Không có tài khoản nào khớp.</p>' : ''}<div class="scroll vs"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò · Trạng thái</th><th>Nhóm được gửi</th><th></th></tr></thead><tbody>
+  ${users.map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : u.VaiTro === 'lanhdao' ? '<span class="pill p-wait">Lãnh đạo</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
   </tbody></table></div></section>
   <section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'user', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm tài khoản' : 'Sửa ' + esc(e.HoTen)}</h2><p>${e._new ? 'Nhân viên dùng tên đăng nhập và mật khẩu này' : 'Để trống mật khẩu nếu không đổi'}</p></div></div>
   <label for="u_TenDangNhap">Tên đăng nhập</label><input id="u_TenDangNhap" value="${esc(e.TenDangNhap)}" ${e._new ? '' : 'readonly'} autocapitalize="none" placeholder="VD: lan.nt">
@@ -1072,6 +1075,7 @@ document.addEventListener('input', e => {
   if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
   if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
   if (id === 'cq') keepFocus('cq', () => { S.cf.q = e.target.value; render() });
+  if (id === 'uq') keepFocus('uq', () => { S.uq = e.target.value; render() });
   if (id === 'aq') keepFocus('aq', () => { S.af.q = e.target.value; render() });
   if (id.startsWith('t_') && S.tplDraft) {
     S.tplDraft[id.slice(2)] = e.target.value; const pv = previewTpl(S.tplDraft);
@@ -1082,6 +1086,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'anv') { S.af.nv = t.value; render() }
+  // Đổi vai trò: tích lại nhóm gửi theo mặc định của vai trò mới (vẫn sửa tay được)
+  if (t.id === 'u_VaiTro') { const def = defPerms(t.value); document.querySelectorAll('input[name=qg]').forEach(c => c.checked = def.includes(+c.value)); toast('Đã đặt nhóm gửi mặc định cho vai trò ' + (ROLE_NAME[t.value] || '').toLowerCase()) }
   if (t.dataset.pick) { ls.set('dd_link_' + t.dataset.pick, t.value); toast('Đã chọn cách mở ' + (t.dataset.pick === 'viber' ? 'Viber' : 'Zalo') + ' cho máy này') }
   if (t.id === 'ldSel') { S.ldKey = t.value; renderMsgs() }
   if (t.id === 'ctinh') { S.cf.tinh = t.value; render() }
@@ -1168,7 +1174,9 @@ document.addEventListener('click', async e => {
     case 'saveUser': {
       const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
       x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
-      S.users = await call('saveUser', x); const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) S.user.QuyenGui = me.QuyenGui; S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
+      S.users = await call('saveUser', x); const saved = S.users.find(u => u.TenDangNhap === String(x.TenDangNhap).trim().toLowerCase());
+      if (saved && saved.VaiTro !== x.VaiTro) { toast(`Máy chủ chưa đổi được vai trò (đang là ${ROLE_NAME[saved.VaiTro] || saved.VaiTro}). Hãy dán Code.gs mới nhất và triển khai Phiên bản mới.`, 1); render(); break }
+      const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) S.user.QuyenGui = me.QuyenGui; S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
     }
     case 'newUser': S.editUser = null; render(); break;
     case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value, SoDienThoai: $('p_SoDienThoai').value }); toast('Đã lưu thông tin'); render(); break;
