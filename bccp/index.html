@@ -507,6 +507,7 @@ const P = {
   check:'<path d="M20 6 9 17l-5-5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  down:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
@@ -575,7 +576,7 @@ function viewCompose() {
     <div class="card">
       <div class="ch"><span class="step${o.MaVanDon ? ' done' : ''}">${o.MaVanDon ? ic('check', 'width:16px;height:16px') : '1'}</span><div><h2>Dán kết quả tra cứu</h2><p>Bôi đen toàn bộ trang định vị trên bccp, sao chép và dán vào ô dưới</p></div></div>
       <textarea id="raw" class="paste" placeholder="Dán nội dung tra cứu vận đơn vào đây…"></textarea>
-      <div class="row mt"><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="_blank" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div><p class="hint" style="margin:8px 0 0">Mẹo: cài nút <b>Gửi sang Đốc đơn</b> (mục <button class="linkbtn" data-view="me">Tôi</button>) để bấm 1 lần trên bccp là tự điền, không cần dán.</p>
+      <div class="row mt"><button class="btn acc" data-a="grab" title="Lấy kết quả tra cứu vừa sao chép trên bccp">${ic('down')}Lấy dữ liệu</button><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="bccp" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div><p class="hint" style="margin:8px 0 0">Mẹo: cài nút <b>Gửi sang Đốc đơn</b> (mục <button class="linkbtn" data-view="me">Tôi</button>) để bấm 1 lần trên bccp là tự điền, không cần dán.</p>
       <div id="parseInfo">${S.parseInfo || ''}</div>
     </div>
     <div class="card">
@@ -1236,6 +1237,18 @@ function bmCard() {
   <details class="mt"><summary class="hint" style="cursor:pointer"><b>iPhone (Safari)</b></summary><ol class="bmo"><li>Bấm <b>Sao chép mã nút</b>.</li><li>Mở trang bất kỳ, bấm Chia sẻ → <b>Thêm dấu trang</b>, đặt tên <b>Gửi sang Đốc đơn</b>, lưu.</li><li>Mở <b>Dấu trang</b> → Sửa → chọn dấu trang vừa tạo, xoá địa chỉ và dán mã vừa chép.</li><li>Trên bccp, mở vận đơn, mở Dấu trang và bấm <b>Gửi sang Đốc đơn</b>.</li></ol></details></div>`;
 }
 
+// Đặt tên cho tab app: nút "Gửi sang Đốc đơn" trên bccp sẽ đổ dữ liệu vào đúng tab đang mở này, không mở tab mới
+try { if (A2.top && API_URL) window.name = 'docdon' } catch (e) {}
+// Nút "Lấy dữ liệu": đọc kết quả tra cứu vừa sao chép trên bccp (Ctrl+A, Ctrl+C) rồi tự điền
+async function grabData() {
+  let t = '';
+  try { t = await navigator.clipboard.readText() } catch (e) { t = null }
+  if (t === null) { const r = $('raw'); r.focus(); toast('Trình duyệt chưa cho đọc bộ nhớ tạm. Hãy bấm Ctrl+V (điện thoại: chạm giữ → Dán) vào ô, rồi bấm Tự điền.', 1); return }
+  if (!/[A-Z]{2}\d{9}[A-Z]{2}/i.test(t)) { toast('Chưa có kết quả tra cứu trong bộ nhớ tạm. Trên bccp bấm Ctrl+A rồi Ctrl+C, quay lại bấm Lấy dữ liệu.', 1); return }
+  if (S.draft && $('f_MaVanDon')) readDraft();
+  if (S.draft && S.draft.MaVanDon && !S.draft.ID && !t.toUpperCase().includes(S.draft.MaVanDon)) S.draft = blankDraft(); // vận đơn khác: soạn đơn mới
+  $('raw').value = t; doParse(t);
+}
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'loginForm') return; e.preventDefault();
@@ -1380,6 +1393,7 @@ document.addEventListener('click', async e => {
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
+    case 'grab': grabData(); break;
     case 'reload': hardReload(); break;
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
