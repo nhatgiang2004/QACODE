@@ -206,6 +206,8 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .a2 .a2x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);font-size:18px;line-height:1;cursor:pointer}
 @keyframes a2in{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes a2f{from{opacity:0}}
+.btcall{display:flex;gap:6px;align-items:center}.btcall input{flex:1;min-width:0}.btcall .btn{flex:none;padding:0 12px;height:44px}
+.btl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.btl b{color:var(--ink)}.btl .btn{margin-left:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
@@ -352,7 +354,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-6';
+const APP_VERSION = '2026.12.04-7';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -430,7 +432,16 @@ function parsePaste(raw) {
   if (!r.MaBC) { const m = text.match(/mã\s*bc\s*:?\s*(\d{4,6})/i); if (m) r.MaBC = m[1] }
   if (!r.MaBC) { const m = get('bưu cục phát').match(/^(\d{5})\b/); if (m) r.MaBC = m[1] }
   if (!r.MaBC && (r.MaVanDon || r.DiaChi)) info.push('Không thấy “/Mã BC:” trong địa chỉ nhận, hãy nhập Mã BC bằng tay.');
-  const bt = get('bưu tá phát hàng'); if (bt && !/^\(?\s*\)?$/.test(bt)) info.push(`Bưu tá phát: ${bt}.`);
+  // "Bưu tá phát hàng::  NGUYỄN THỊ THANH NHÀN (0792055012)" → tên + số điện thoại bưu tá (để gọi nhanh)
+  const bt = get('bưu tá phát hàng', 'bưu tá phát', 'bưu tá');
+  if (bt && !/^\(?\s*\)?$/.test(bt)) {
+    const pm = bt.match(/\(?\s*((?:\+?84|0)[\d .-]{8,13}\d)\s*\)?/);
+    const sdt = pm ? normPhone(pm[1]) : '';
+    if (/^0\d{9,10}$/.test(sdt)) r.SdtBuuTa = sdt;
+    const ten = (pm ? bt.replace(pm[0], '') : bt).replace(/[.…()\s]+$/, '').replace(/^[.…\s]+/, '').trim();
+    if (ten) r.BuuTaPhat = ten;
+    info.push(`Bưu tá phát: ${ten || '(không rõ tên)'}${r.SdtBuuTa ? ' · ' + phoneFmt(r.SdtBuuTa) : ''}.`);
+  }
   const bcp = get('bưu cục phát'); if (bcp) info.push(`Bưu cục phát: ${bcp}.`);
   // tìm ngày theo các trạng thái mốc
   const dateNear = i => { for (const d of [0, -1, 1, -2, 2, -3, 3]) { const l = lines[i + d]; const m = l && l.match(DATE_RE); if (m) return toIso(m) } return '' };
@@ -526,7 +537,7 @@ const autoNd = o => fill(S.templates.tnd, vars(o));
 function messages(o) { const b = baseMessages(o), e = o._edit || {}; return b.map((t, i) => typeof e[i] === 'string' ? e[i] : t) }
 function baseMessages(o) { const v = vars(o); v.noidung = (o.NoiDung && o._ndCustom ? o.NoiDung : autoNd(o)).trim().replace(/[.\s]+$/, ''); return ['t0', 't1', 't2', 't3'].map(k => fill(S.templates[k] || '', v)) }
 function missingFixed(o) { return [['MaVanDon','Mã vận đơn'],['TenKhachHang','Tên khách hàng'],['DiaChi','Địa chỉ'],['NgayDenBCP','Ngày đến BCP']].filter(([k]) => !String(o[k] || '').trim()).map(x => x[1]) }
-const blankDraft = () => ({ ID: '', MaVanDon: '', TenKhachHang: '', DiaChi: '', MaBC: '', NgayDenBCP: '', NgayXacNhanDen: '', NgayPhanTuyen: '', NgayGiaoBuuTa: '', DienBienSau: '', NoiDung: '', GhiChu: '', _ndCustom: false, _homnay: today() });
+const blankDraft = () => ({ ID: '', MaVanDon: '', TenKhachHang: '', DiaChi: '', MaBC: '', NgayDenBCP: '', NgayXacNhanDen: '', NgayPhanTuyen: '', NgayGiaoBuuTa: '', DienBienSau: '', BuuTaPhat: '', SdtBuuTa: '', NoiDung: '', GhiChu: '', _ndCustom: false, _homnay: today() });
 
 
 const TAGS = ['ĐV', 'BĐT', 'TCT', 'LĐ'], SHORT = ['Đơn vị bạn', 'Bưu điện tỉnh', 'Tổng Công ty', 'Lãnh đạo đơn vị'];
@@ -572,6 +583,7 @@ function viewCompose() {
       ${field('DiaChi', 'Địa chỉ', 'placeholder="VD: Xã Kha Sơn - Thái Nguyên"', o)}
       <div class="f2"><div>${field('NgayDenBCP', 'Ngày đến BCP', 'type="date"', o)}</div><div>${field('MaBC', 'Mã BC phát', 'inputmode="numeric" placeholder="VD: 82607"', o)}</div></div>
       <div class="f3"><div><label for="f_NgayXacNhanDen">Đã xác nhận đến</label><input id="f_NgayXacNhanDen" type="date" value="${esc(o.NgayXacNhanDen)}"></div><div><label for="f_NgayPhanTuyen">Đã phân tuyến</label><input id="f_NgayPhanTuyen" type="date" value="${esc(o.NgayPhanTuyen)}"></div><div><label for="f_NgayGiaoBuuTa">Đã giao cho bưu tá</label><input id="f_NgayGiaoBuuTa" type="date" value="${esc(o.NgayGiaoBuuTa)}"></div></div>
+      <div class="f2 bt"><div><label for="f_BuuTaPhat">Bưu tá phát</label><input id="f_BuuTaPhat" value="${esc(o.BuuTaPhat || '')}" placeholder="Tự điền khi dán kết quả tra cứu"></div><div><label for="f_SdtBuuTa">SĐT bưu tá</label><div class="btcall"><input id="f_SdtBuuTa" inputmode="tel" value="${esc(o.SdtBuuTa || '')}" placeholder="VD: 0914167175"><button type="button" class="btn sm pri" data-a="callBT" aria-label="Gọi bưu tá" title="Gọi bưu tá">${ic('phone', 'width:16px;height:16px')}</button><button type="button" class="btn sm zalo" data-a="zaloBT" aria-label="Zalo bưu tá" title="Zalo bưu tá">${ZALO_IC}</button></div></div></div>
       <div id="days"></div>
       <div id="dienbien"></div>
       <label for="f_NoiDung">Nội dung hỗ trợ</label><textarea id="f_NoiDung">${esc(o._ndCustom ? o.NoiDung : autoNd(o))}</textarea>
@@ -643,6 +655,7 @@ function orderCard(o, admin) {
   <div><div class="who">${esc(o.TenKhachHang)}</div><div class="addr">${esc(o.DiaChi)}${o.MaBC ? ' · BC ' + esc(o.MaBC) : ''}</div></div>
   <div class="meta">${wait && d !== '' ? `<span class="pill ${d >= 5 ? 'p-back' : 'p-wait'}">${ic('clock', 'width:14px;height:14px')}Treo ${d} ngày</span>` : ''}<span class="pill">Đến BCP ${esc(vn(o.NgayDenBCP))}</span>${admin ? `<span class="pill p-info">${esc(o.HoTenNV)}</span>` : ''}${o.LanhDaoChuyen ? `<span class="pill p-ok" title="Lãnh đạo đã gửi tiếp">${ic('send', 'width:13px;height:13px')}LĐ: ${esc(String(o.LanhDaoChuyen).split(' · ')[0])}</span>` : o.GuiLanhDao && o.TrangThai === 'Đang đốc' ? '<span class="pill p-wait">Chờ lãnh đạo</span>' : ''}</div>
   <div class="sd">${SENT.map((k, i) => `<i class="${o[k] ? 'y' : ''}" title="${SHORT[i]}${o[k] ? ': ' + esc(o[k]) : ''}">${o[k] ? '✓ ' : ''}${TAGS[i]}</i>`).join('')}</div>
+  ${o.SdtBuuTa || o.BuuTaPhat ? `<div class="btl">${ic('user', 'width:15px;height:15px')}<span>Bưu tá: <b>${esc(o.BuuTaPhat || 'chưa rõ tên')}</b></span>${o.SdtBuuTa ? `<button class="btn sm pri" data-call="${esc(o.SdtBuuTa)}" aria-label="Gọi bưu tá ${esc(o.BuuTaPhat || '')}">${ic('phone', 'width:15px;height:15px')}${esc(phoneFmt(o.SdtBuuTa))}</button>` : ''}</div>` : ''}
   ${o.GhiChu ? `<div class="hint" style="margin:0">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
   <div class="ft"><select data-status="${esc(o.ID)}" aria-label="Trạng thái đơn ${esc(o.MaVanDon)}">${S.statuses.map(s => `<option${s === o.TrangThai ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
   <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Soạn tin</button>${S.user.VaiTro === 'admin' ? `<button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button>` : ''}</div></article>`;
@@ -1272,6 +1285,7 @@ document.addEventListener('click', async e => {
     case 'parse': {
       const raw = $('raw').value; if (!raw.trim()) { toast('Hãy dán nội dung tra cứu vào ô trước', 1); return $('raw').focus() }
       const { r, info } = parsePaste(raw);
+      if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
       Object.assign(S.draft, r); const n = Object.keys(r).length;
       S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
       render(); $('raw').value = raw; break;
@@ -1317,6 +1331,7 @@ document.addEventListener('click', async e => {
     case 'a2Never': ls.set('dd_a2hs_done', true); a2Hide(); toast('Sẽ không hỏi lại. Có thể tạo biểu tượng ở mục Tôi.'); break;
     case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
+    case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
     case 'reload': hardReload(); break;
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
@@ -1369,7 +1384,7 @@ const Mock = (() => {
     saveOrder(t, o) {
       const u = auth(t), ma = String(o.MaVanDon).trim().toUpperCase().replace(/\s+/g, '');
       const miss = missingFixed(o); if (miss.length) throw new Error('Còn thiếu: ' + miss.join(', ') + '.');
-      const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
+      const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', BuuTaPhat: (o.BuuTaPhat || '').trim(), SdtBuuTa: normPhone(o.SdtBuuTa), NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
       let ex = (o.ID && db.orders.find(x => x.ID === o.ID)) || db.orders.find(x => x.MaVanDon === ma && x.TrangThai === 'Đang đốc');
       if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin' && u.VaiTro !== 'lanhdao') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
       else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), DonVi: unitName(u), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }
