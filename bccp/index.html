@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxcJwszmPn3aVuPj6z8yt1p6TR2LjrBXjk0eXYYOjLGRMu0xMOzkuTcLntl9JPBGUkA/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbyRgkMLDjvNDAuaQBo6_Kn5A8x7Sr8LKyd4JB2zNMlFoL2ec1TNQqITZwotgWBrxTJ2/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -393,7 +393,7 @@ const STAT_CLASS = {'Đang đốc':'b-wait','Đã phát thành công':'b-ok','Ch
 const ss = {get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 let S = { token: ls.get('dd_token') || ss.get('dd_token'), user: null, templates: null, statuses: [], orders: [], view: 'dash', draft: null, stats: null, users: null, allOrders: null };
 
-let tt; function toast(s, err) { const t = $('toast'); t.textContent = s; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 2600) }
+let tt; function toast(s, err) { const t = $('toast'); t.textContent = s; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', err ? 7000 : 2600) }
 async function call(fn, ...args) {
   try { return await api(fn, S.token, ...args) }
   catch (e) {
