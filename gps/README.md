@@ -11,7 +11,7 @@ Giao diện chạy trên **GitHub Pages**. Google Apps Script (tệp `apps-scrip
    - Tệp `.nojekyll` bị ẩn trên một số máy; nếu không thấy thì bỏ qua cũng được.
 4. Vào **Settings → Pages** → mục *Build and deployment*: Source = **Deploy from a branch**, Branch = **main**, thư mục **/(root)** → **Save**.
 5. Đợi 1–2 phút, link app có dạng: `https://<tên-tài-khoản>.github.io/vnpost-camera/`
-6. Gửi link này cho nhân viên. Mở bằng **Chrome (Android)** hoặc **Safari (iPhone)**, không mở trong trình duyệt của Zalo. Có thể chọn **Thêm vào màn hình chính** để dùng như ứng dụng.
+6. Gửi link này cho nhân viên. Mở bằng **Chrome (Android)** hoặc **Safari (iPhone)**, không mở trong trình duyệt của Zalo. Khi mở trên điện thoại, app tự mời **tạo biểu tượng trên màn hình chính** (xem mục Biểu tượng bên dưới).
 
 Cập nhật sau này: vào repository → bấm vào `index.html` → biểu tượng bút chì (Edit) hoặc upload đè tệp mới.
 
@@ -141,3 +141,10 @@ Nếu dự án Apps Script được tạo riêng (không mở từ file Sheets),
 Nếu sheet CAU_HINH đã có, chỉ thêm các cột còn thiếu ở cuối (không đè dữ liệu cũ). Nếu điện thoại chưa có GPS lúc đăng nhập, cột GPS ghi "Chưa có GPS".
 
 **Ảnh tải lên:** có ô "Dòng thông tin bổ sung" trong bảng Quản trị (mặc định lấy từ Cài đặt, sửa được cho từng lần nhập). Ảnh vẫn giữ giờ chụp gốc, dòng "Giờ nhập" và nhãn "ẢNH TẢI LÊN".
+
+## Biểu tượng trên màn hình chính (từ v2.19)
+- Mở app bằng Chrome/Safari trên điện thoại mà chưa có biểu tượng → sau vài giây hiện bảng **Tạo biểu tượng VNPOST CAMERA**.
+- **Android (Chrome, Samsung Internet, Edge, Cốc Cốc):** bấm **Tạo biểu tượng** → chọn **Cài đặt** trong hộp thoại của trình duyệt. Trình duyệt không hỗ trợ thì bảng hiện các bước ⋮ → Thêm vào màn hình chính.
+- **iPhone/iPad:** Apple không cho trang web tự tạo biểu tượng, bảng hướng dẫn: **Chia sẻ** → **Thêm vào MH chính** → **Thêm** (Safari hoặc Chrome).
+- Không hiện khi đang mở từ biểu tượng hoặc trong Zalo/Facebook (Zalo có màn hình hướng dẫn mở bằng trình duyệt riêng).
+- **Để sau**: nhắc lại sau 3 ngày. **Không hỏi lại** / **Tôi đã có biểu tượng**: không tự hiện nữa. Lúc nào cũng mở lại được ở **Cài đặt → Ứng dụng → Tạo biểu tượng trên màn hình chính**.
