@@ -208,6 +208,8 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 @keyframes a2f{from{opacity:0}}
 .btcall{display:flex;gap:6px;align-items:center}.btcall input{flex:1;min-width:0}.btcall .btn{flex:none;padding:0 12px;height:44px}
 .btl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.btl b{color:var(--ink)}.btl .btn{margin-left:auto}
+.bm{display:flex;gap:8px;flex-wrap:wrap}.bm a{cursor:grab;text-decoration:none}
+.bmo{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
@@ -573,7 +575,7 @@ function viewCompose() {
     <div class="card">
       <div class="ch"><span class="step${o.MaVanDon ? ' done' : ''}">${o.MaVanDon ? ic('check', 'width:16px;height:16px') : '1'}</span><div><h2>Dán kết quả tra cứu</h2><p>Bôi đen toàn bộ trang định vị trên bccp, sao chép và dán vào ô dưới</p></div></div>
       <textarea id="raw" class="paste" placeholder="Dán nội dung tra cứu vận đơn vào đây…"></textarea>
-      <div class="row mt"><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="_blank" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div>
+      <div class="row mt"><button class="btn pri" data-a="parse">${ic('clip')}Tự điền thông tin</button><a class="btn ghost" href="https://bccp.vnpost.vn/" target="_blank" rel="noopener">${ic('ext')}Mở bccp.vnpost.vn</a></div><p class="hint" style="margin:8px 0 0">Mẹo: cài nút <b>Gửi sang Đốc đơn</b> (mục <button class="linkbtn" data-view="me">Tôi</button>) để bấm 1 lần trên bccp là tự điền, không cần dán.</p>
       <div id="parseInfo">${S.parseInfo || ''}</div>
     </div>
     <div class="card">
@@ -1011,7 +1013,7 @@ function viewMe() {
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
-  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 function viewMore() {
   return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
@@ -1107,9 +1109,11 @@ function loadVersion() { if (LIVE && !S.serverVersion) api('getVersion').then(v 
 function loadAdminContact() { if (S.admin !== undefined) return; S.admin = null; api('getAdminContact').then(a => S.admin = a || false).catch(() => { S.admin = undefined }) }
 function forgotText(un) { return `Kính gửi quản trị viên app Đốc đơn hàng: tài khoản "${un}" quên mật khẩu, nhờ anh/chị đặt lại giúp. Thời gian: ${new Date().toLocaleString('vi-VN')}. Xin cám ơn!` }
 async function boot() {
-  if (!S.token) { render(); loadAdminContact(); loadVersion(); return }
+  takeImport();
+  if (!S.token) { render(); loadAdminContact(); loadVersion(); if (ss.get('dd_import')) toast('Đăng nhập để tự điền vận đơn vừa gửi từ bccp'); return }
   try { const b = await call('bootstrap'); Object.assign(S, b) } catch (e) { S.user = null }
   render();
+  if (S.user && ss.get('dd_import')) return runImport();
   if (S.user && (S.view === 'dash' || S.view === 'stats')) go(S.view);
 }
 function logoutLocal() { S.token = null; S.user = null; S.stats = S.users = S.allOrders = S.sends = null; S.draft = null; S.cf = null; S.editCt = null; S.parseInfo = ''; S.view = 'dash'; ls.del('dd_token'); ss.del('dd_token'); render() }
@@ -1190,6 +1194,48 @@ function a2Card() {
   return `<div class="card mt m-only"><div class="ch"><span class="step">${ic('plus', 'width:16px;height:16px')}</span><div><h2>Biểu tượng trên màn hình chính</h2><p>Mở app nhanh như ứng dụng, không cần tìm lại trang</p></div></div><div class="row"><button class="btn pri" data-a="a2hs">${ic('plus')}Tạo biểu tượng</button></div></div>`;
 }
 
+function doParse(raw) {
+      const { r, info } = parsePaste(raw);
+      if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
+      Object.assign(S.draft, r); const n = Object.keys(r).length;
+      S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
+      render(); $('raw').value = raw;
+}
+/* ============ NÚT "GỬI SANG ĐỐC ĐƠN" TRÊN TRANG BCCP ============
+   Nút đánh dấu (bookmarklet) đọc chữ trên trang vận đơn bccp.vnpost.vn (nhân viên đã tự đăng nhập),
+   rồi mở app kèm nội dung ở phần #bccp=... của địa chỉ. App giải mã, tự điền như khi dán tay.
+   Không gửi mật khẩu, không gọi máy chủ bccp; dữ liệu chỉ đi từ trình duyệt sang app. */
+function bmUrl() { return (A2.top && /^https?:/.test(location.protocol)) ? location.origin + location.pathname : '' }
+function bookmarklet() {
+  const app = bmUrl(); if (!app) return '';
+  const js = `(function(){var A=${JSON.stringify(app)};function g(w){var t='';try{t=w.document.body.innerText||''}catch(e){}try{for(var i=0;i<w.frames.length;i++)t+='\\n'+g(w.frames[i])}catch(e){}return t}var t=g(window);if(!/[A-Z]{2}\\d{9}[A-Z]{2}/i.test(t)){alert('Chưa thấy mã vận đơn trên trang này. Hãy mở trang kết quả tra cứu vận đơn trên bccp rồi bấm lại.');return}t=t.slice(0,60000);var b=btoa(unescape(encodeURIComponent(t)));var w=window.open(A+'#bccp='+b,'docdon');if(!w)location.href=A+'#bccp='+b})();`;
+  return 'javascript:' + js;
+}
+function takeImport() {
+  const m = location.hash.match(/^#bccp=([A-Za-z0-9+/=]+)/); if (!m) return false;
+  try { const bin = atob(m[1]); ss.set('dd_import', typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))) : decodeURIComponent(escape(bin))) } catch (e) { toast('Không đọc được dữ liệu gửi từ bccp', 1) }
+  try { history.replaceState(null, '', location.pathname + location.search) } catch (e) {}
+  return true;
+}
+async function runImport() {
+  const raw = ss.get('dd_import'); if (!raw || !S.user) return;
+  ss.del('dd_import');
+  if (S.view === 'compose' && S.draft && $('f_MaVanDon')) readDraft();
+  S.draft = blankDraft(); S.parseInfo = '';
+  await go('compose'); $('raw').value = raw; doParse(raw);
+  toast(S.draft.MaVanDon ? 'Đã nhận vận đơn ' + S.draft.MaVanDon + ' từ bccp' : 'Đã nhận dữ liệu từ bccp, hãy kiểm tra lại');
+}
+window.addEventListener('hashchange', () => { if (takeImport()) { if (S.user) runImport(); else toast('Đăng nhập để tự điền vận đơn vừa gửi từ bccp') } });
+function bmCard() {
+  const bm = bookmarklet();
+  if (!bm) return `<div class="card mt"><div class="ch"><span class="step">${ic('clip', 'width:16px;height:16px')}</span><div><h2>Nút "Gửi sang Đốc đơn" trên bccp</h2><p>Mở app bằng link trên GitHub để cài nút này.</p></div></div></div>`;
+  return `<div class="card mt"><div class="ch"><span class="step">${ic('clip', 'width:16px;height:16px')}</span><div><h2>Nút "Gửi sang Đốc đơn" trên bccp</h2><p>Mở vận đơn trên bccp.vnpost.vn, bấm nút này là app tự điền thông tin, không cần sao chép, dán</p></div></div>
+  <div class="bm"><a class="btn pri" href="${esc(bm)}" draggable="true" data-bm="1" title="Kéo nút này lên thanh dấu trang">${ic('send')}Gửi sang Đốc đơn</a><button class="btn" data-a="bmCopy">${ic('copy')}Sao chép mã nút</button></div>
+  <details class="mt" open><summary class="hint" style="cursor:pointer"><b>Máy tính (Chrome, Edge, Cốc Cốc)</b></summary><ol class="bmo"><li>Bấm <b>Ctrl + Shift + B</b> để hiện thanh dấu trang.</li><li><b>Kéo</b> nút xanh "Gửi sang Đốc đơn" ở trên thả vào thanh dấu trang.</li><li>Trên bccp, mở kết quả tra cứu vận đơn rồi bấm nút đó trên thanh dấu trang.</li></ol></details>
+  <details class="mt"><summary class="hint" style="cursor:pointer"><b>Điện thoại Android (Chrome)</b></summary><ol class="bmo"><li>Bấm <b>Sao chép mã nút</b>.</li><li>Mở trang bất kỳ, bấm ⋮ → ☆ để lưu dấu trang, rồi bấm <b>Chỉnh sửa</b>.</li><li>Đặt tên <b>docdon</b>, xoá ô URL và dán mã vừa chép, bấm lưu.</li><li>Trên bccp, mở vận đơn, gõ <b>docdon</b> vào thanh địa chỉ và chọn dấu trang có biểu tượng ☆ trong danh sách gợi ý.</li></ol></details>
+  <details class="mt"><summary class="hint" style="cursor:pointer"><b>iPhone (Safari)</b></summary><ol class="bmo"><li>Bấm <b>Sao chép mã nút</b>.</li><li>Mở trang bất kỳ, bấm Chia sẻ → <b>Thêm dấu trang</b>, đặt tên <b>Gửi sang Đốc đơn</b>, lưu.</li><li>Mở <b>Dấu trang</b> → Sửa → chọn dấu trang vừa tạo, xoá địa chỉ và dán mã vừa chép.</li><li>Trên bccp, mở vận đơn, mở Dấu trang và bấm <b>Gửi sang Đốc đơn</b>.</li></ol></details></div>`;
+}
+
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'loginForm') return; e.preventDefault();
@@ -1230,6 +1276,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('click', async e => {
+  if (e.target.closest('a[data-bm]')) { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang, rồi bấm nó khi đang mở vận đơn trên bccp'); return }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.view) return go(d.view);
@@ -1288,11 +1335,7 @@ document.addEventListener('click', async e => {
   switch (d.a) {
     case 'parse': {
       const raw = $('raw').value; if (!raw.trim()) { toast('Hãy dán nội dung tra cứu vào ô trước', 1); return $('raw').focus() }
-      const { r, info } = parsePaste(raw);
-      if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
-      Object.assign(S.draft, r); const n = Object.keys(r).length;
-      S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
-      render(); $('raw').value = raw; break;
+      doParse(raw); break;
     }
     case 'save': if (await saveDraft()) render(); break;
     case 'new': S.draft = blankDraft(); S.parseInfo = ''; if (S.view !== 'compose') await go('compose'); else render(); $('raw').focus(); break;
@@ -1336,6 +1379,7 @@ document.addEventListener('click', async e => {
     case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
+    case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'reload': hardReload(); break;
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
   }
