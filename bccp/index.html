@@ -157,6 +157,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok)}
 .perm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 0;display:grid;gap:8px}.perm legend{font-size:13.5px;font-weight:600;padding:0 6px;color:var(--mut)}
 .rem{margin-top:14px!important;font-size:14.5px}
+.reqbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px}
+.reqbar button{display:inline-flex;align-items:center;gap:8px;border:1px solid light-dark(#f2dc93,#5c4a12);background:var(--accSoft);color:light-dark(#6b4e00,#ffd966);border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:42px}
+.reqbar button b{background:var(--acc);color:#0b2f57;border-radius:99px;padding:0 8px;font-size:13px}
+.reqbar.on button{background:#0b2f57;border-color:#0b2f57;color:#fff}.reqbar small{color:var(--mut);font-size:13px;flex:1 1 260px}
 .ver{margin:18px 0 0;font-size:12px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}.side-ver+.me{margin-top:0}.side-ver{color:rgba(255,255,255,.45);margin:auto 0 6px;padding-left:12px;text-align:left}
 .verb{margin:0 0 14px;align-items:center}.verb span{flex:1}
 .forgot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:14px}
@@ -168,6 +172,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dchart div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:13.5px}
 .dchart .bar{height:14px}.dchart .bar i{background:var(--priBg)}
 .scroll{overflow-x:auto}
+/* Vùng dữ liệu cuộn, tiêu đề bảng đứng yên */
+.vs{max-height:440px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.vs thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+.vs .tot td{position:sticky;bottom:0;background:var(--soft);z-index:1}
+.vs-cards{padding:2px;max-height:560px}
 .pv{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut)}
 code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:13px;white-space:nowrap}
 
@@ -251,6 +260,27 @@ tr.tot td{background:var(--soft);font-weight:600}
  .seg button.on{font-weight:700}
  /* Tổng quan trên điện thoại */
  .d-only{display:none!important}
+ /* ===== Phối màu điện thoại: xanh Bưu điện + vàng nhấn, nền dịu ===== */
+ body{background:light-dark(linear-gradient(180deg,#e6edf7 0,#f3f6fb 320px) fixed,#0b1118)}
+ .content .card,.content .oc,.kpi{background:var(--card);border:1px solid light-dark(rgba(14,75,143,.09),#243143);box-shadow:0 1px 2px rgba(11,47,87,.05),0 8px 24px -6px rgba(11,47,87,.12)}
+ .ch{gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid light-dark(#edf1f7,#1e2a38)}
+ .ch h2{font-size:16.5px;font-weight:800;color:light-dark(#0b2f57,#e9eef5);letter-spacing:-.005em}.ch p{font-size:12.5px}
+ .step{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#0e4b8f,#1b64b5);color:#fff;box-shadow:0 4px 10px -2px rgba(14,75,143,.45)}
+ .step.done{background:linear-gradient(135deg,#15803d,#22a356)}
+ .btn.pri{background:linear-gradient(135deg,#0e4b8f,#1b64b5);border-color:transparent;box-shadow:0 6px 14px -6px rgba(14,75,143,.6)}
+ .btn.acc{background:linear-gradient(135deg,#f5b800,#ffcf3f);border-color:transparent;color:#0b2f57}
+ .seg button{background:light-dark(#fff,#131c27);border-color:light-dark(#dbe3ef,#243143);color:light-dark(#334155,#c9d4e2)}
+ .seg button.on{background:linear-gradient(135deg,#0b2f57,#0e4b8f);border-color:transparent;color:#fff;box-shadow:0 4px 10px -4px rgba(11,47,87,.5)}
+ .seg button span{background:light-dark(#eef2f8,#1e2a38);border-radius:99px;padding:0 6px;opacity:1;font-size:12px}.seg button.on span{background:rgba(255,255,255,.18)}
+ input,select,textarea{border-color:light-dark(#d8e0ec,#243143)}
+ .top p{color:light-dark(#475569,#93a3b6);font-weight:500}
+ /* Bảng xếp chồng: mỗi dòng là một khối màu nhạt */
+ .stack tbody tr{background:light-dark(#f7f9fc,#18232f);border:1px solid light-dark(#edf1f7,#1e2a38);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+ .stack tbody tr.tot{background:light-dark(#eaf1fb,#14304f)}
+ .vs{max-height:62vh;padding-right:2px}.vs-cards{max-height:70vh}
+ .pill.p-info{background:light-dark(#e3eefc,#14304f)}
+ .note{border-radius:14px}
+ .mtop{background:linear-gradient(135deg,#0a2a4f 0%,#0e4b8f 70%,#1b64b5 100%)}
  .hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 14px;margin-bottom:14px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#1b64b5 0%,transparent 55%),linear-gradient(145deg,#0b2f57,#0e4b8f);box-shadow:0 12px 28px rgba(11,47,87,.28)}
  .hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05)}
  .hz{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -305,7 +335,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-2';
+const APP_VERSION = '2026.12.04-3';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -484,7 +514,12 @@ const blankDraft = () => ({ ID: '', MaVanDon: '', TenKhachHang: '', DiaChi: '', 
 
 const TAGS = ['ĐV', 'BĐT', 'TCT', 'LĐ'], SHORT = ['Đơn vị bạn', 'Bưu điện tỉnh', 'Tổng Công ty', 'Lãnh đạo đơn vị'];
 // Nhóm gửi theo phân quyền của tài khoản (admin cấu hình ở trang Tài khoản). Chưa cấu hình: admin 3 nhóm, nhân viên 4 nhóm.
-const defPerms = role => role === 'admin' ? [0, 1, 2] : [0, 1, 2, 3];
+const defPerms = role => role === 'nhanvien' || !role ? [0, 1, 2, 3] : [0, 1, 2];
+// Vai trò: admin (quản trị), lanhdao (xem và gửi tiếp yêu cầu của nhân viên), nhanvien
+const isAdmin = () => S.user && S.user.VaiTro === 'admin';
+const isLD = () => S.user && S.user.VaiTro === 'lanhdao';
+const isMgr = () => isAdmin() || isLD();
+const ROLE_NAME = { admin: 'Quản trị viên', lanhdao: 'Lãnh đạo', nhanvien: 'Nhân viên' };
 const permsOf = u => u && Array.isArray(u.QuyenGui) ? u.QuyenGui.map(Number) : defPerms(u && u.VaiTro);
 const kindsFor = () => permsOf(S.user).slice().sort();
 // Thông tin người nhận ghi vào nhật ký gửi (để thống kê theo lãnh đạo)
@@ -501,6 +536,7 @@ function viewCompose() {
   const pending = S.orders.filter(x => x.TrangThai === 'Đang đốc').length;
   const todayN = S.orders.filter(x => (x.NgayTao || '').slice(0, 10) === today()).length;
   return `${head('Soạn tin đốc đơn', `Hôm nay bạn đã đốc ${todayN} đơn · ${pending} đơn đang chờ phát`, `<button class="btn" data-a="new">${ic('plus')}Đơn mới</button>`)}
+  ${o.NhanVien && o.NhanVien !== S.user.TenDangNhap ? `<div class="note ${isLD() ? 'ok' : 'info'}" style="margin:0 0 14px">${ic('user')}<span>Đơn của <b>${esc(o.HoTenNV || o.NhanVien)}</b>${o.GuiLanhDao ? ' (đã nhờ lãnh đạo lúc ' + esc(o.GuiLanhDao) + ')' : ''}. Tin gửi đi dùng thông tin người gửi của bạn: <b>${esc(S.user.KyTen || S.user.HoTen)}</b>.</span></div>` : ''}
   <div class="grid2">
   <section>
     <div class="card">
@@ -585,7 +621,7 @@ function orderCard(o, admin) {
   const wait = o.TrangThai === 'Đang đốc';
   return `<article class="oc"><div class="h"><span class="ma">${esc(o.MaVanDon)}</span><span class="pill ${PILL[o.TrangThai] || ''}">${esc(o.TrangThai)}</span></div>
   <div><div class="who">${esc(o.TenKhachHang)}</div><div class="addr">${esc(o.DiaChi)}${o.MaBC ? ' · BC ' + esc(o.MaBC) : ''}</div></div>
-  <div class="meta">${wait && d !== '' ? `<span class="pill ${d >= 5 ? 'p-back' : 'p-wait'}">${ic('clock', 'width:14px;height:14px')}Treo ${d} ngày</span>` : ''}<span class="pill">Đến BCP ${esc(vn(o.NgayDenBCP))}</span>${admin ? `<span class="pill p-info">${esc(o.HoTenNV)}</span>` : ''}</div>
+  <div class="meta">${wait && d !== '' ? `<span class="pill ${d >= 5 ? 'p-back' : 'p-wait'}">${ic('clock', 'width:14px;height:14px')}Treo ${d} ngày</span>` : ''}<span class="pill">Đến BCP ${esc(vn(o.NgayDenBCP))}</span>${admin ? `<span class="pill p-info">${esc(o.HoTenNV)}</span>` : ''}${o.LanhDaoChuyen ? `<span class="pill p-ok" title="Lãnh đạo đã gửi tiếp">${ic('send', 'width:13px;height:13px')}LĐ: ${esc(String(o.LanhDaoChuyen).split(' · ')[0])}</span>` : o.GuiLanhDao && o.TrangThai === 'Đang đốc' ? '<span class="pill p-wait">Chờ lãnh đạo</span>' : ''}</div>
   <div class="sd">${SENT.map((k, i) => `<i class="${o[k] ? 'y' : ''}" title="${SHORT[i]}${o[k] ? ': ' + esc(o[k]) : ''}">${o[k] ? '✓ ' : ''}${TAGS[i]}</i>`).join('')}</div>
   ${o.GhiChu ? `<div class="hint" style="margin:0">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
   <div class="ft"><select data-status="${esc(o.ID)}" aria-label="Trạng thái đơn ${esc(o.MaVanDon)}">${S.statuses.map(s => `<option${s === o.TrangThai ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -600,17 +636,21 @@ function filterBar(f, src, idq, admin) {
 const match = (o, f) => (!f.st || o.TrangThai === f.st) && (!f.nv || o.NhanVien === f.nv) && (!f.q || (o.MaVanDon + ' ' + o.TenKhachHang + ' ' + o.DiaChi).toLowerCase().includes(f.q.toLowerCase()));
 const emptyBox = t => `<div class="card empty">${ic('box')}<p>${t}</p></div>`;
 function viewMine() {
-  if (S.user.VaiTro === 'admin') return viewAll('Đơn hàng');
+  if (isMgr()) return viewAll('Đơn hàng');
   const f = S.filter || (S.filter = { q: '', st: 'Đang đốc', nv: '' });
   const list = S.orders.filter(o => match(o, f));
   return `${head('Đơn của tôi', 'Theo dõi và cập nhật trạng thái các đơn bạn đã đốc', `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}
   ${filterBar(f, S.orders, 'q', false)}<div class="cards">${list.map(o => orderCard(o, false)).join('')}</div>${list.length ? '' : emptyBox(S.orders.length ? 'Không có đơn nào khớp bộ lọc.' : 'Bạn chưa đốc đơn nào. Bấm “Đốc đơn mới” để bắt đầu.')}`;
 }
 function viewAll(title = 'Tất cả đơn') {
-  const f = S.af || (S.af = { q: '', st: 'Đang đốc', nv: '' });
+  const f = S.af || (S.af = { q: '', st: 'Đang đốc', nv: '', ld: isLD() });
   if (!S.allOrders) return head(title, 'Đang tải dữ liệu…');
-  const list = S.allOrders.filter(o => match(o, f));
-  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${filterBar(f, S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
+  // Yêu cầu nhờ lãnh đạo: đơn nhân viên đã gửi tin "Lãnh đạo đơn vị", còn đang đốc
+  const isReq = o => o.GuiLanhDao && o.TrangThai === 'Đang đốc';
+  const nReq = S.allOrders.filter(isReq).length;
+  const list = S.allOrders.filter(o => f.ld ? isReq(o) && (!f.nv || o.NhanVien === f.nv) && match(Object.assign({}, o, { TrangThai: '' }), Object.assign({}, f, { st: '' })) : match(o, f));
+  const reqBar = isMgr() ? `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
+  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
 }
 
 /* ============ TỔNG QUAN & PHÂN TÍCH ============ */
@@ -620,7 +660,7 @@ function analyze(all, r) {
   const list = all.filter(inR), pending = all.filter(o => o.TrangThai === 'Đang đốc').map(o => Object.assign({ _d: o.NgayDenBCP ? daysBetween(o.NgayDenBCP, t) : 0 }, o)).sort((a, b) => b._d - a._d);
   const by = {};
   const blank = (k, n) => ({ k, name: n, tong: 0, homnay: 0, dang: 0, phat: 0, hoan: 0, khac: 0, tin: 0, dvb: 0, bdt: 0, tct: 0, ld: 0, pend: [], last: '' });
-  if (S.user.VaiTro === 'admin') (S.users || []).filter(u => u.HoatDong && u.VaiTro !== 'admin').forEach(u => by[u.TenDangNhap] = blank(u.TenDangNhap, u.HoTen));
+  if (isMgr()) (S.users || []).filter(u => u.HoatDong && u.VaiTro === 'nhanvien').forEach(u => by[u.TenDangNhap] = blank(u.TenDangNhap, u.HoTen));
   list.forEach(o => {
     const s = by[o.NhanVien] || (by[o.NhanVien] = blank(o.NhanVien, o.HoTenNV));
     s.tong++; if ((o.NgayTao || '').slice(0, 10) === t) s.homnay++;
@@ -674,9 +714,9 @@ function supportCard(admin) {
   const mini = `<div class="row" style="gap:8px;margin-bottom:12px"><span class="pill p-info">${st.total} lượt nhờ</span><span class="pill">${st.don} đơn</span><span class="pill">${st.area.length} địa bàn</span><span class="pill p-wait">${st.ld} lượt báo cáo lãnh đạo</span></div>`;
   let body;
   if (!st.total) body = '<p class="hint">Chưa có lượt nhờ hỗ trợ nào trong khoảng thời gian này.</p>';
-  else if (tab === 'area') body = `<div class="scroll"><table class="stack sup"><thead><tr><th>Tỉnh nhận</th><th class="n">Lượt nhờ</th>${gcols}${resH}</tr></thead><tbody>${st.area.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${gtd(x)}${res(x)}</tr>`).join('')}</tbody></table></div>`;
-  else if (tab === 'lead') body = st.lead.length ? `<div class="scroll"><table class="stack sup"><thead><tr><th>Lãnh đạo nhận báo cáo</th><th class="n">Lượt báo cáo</th>${resH}<th>Nhân viên báo cáo</th><th>Gần nhất</th></tr></thead><tbody>${st.lead.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${res(x)}<td><small>${esc([...x.nv].join(', '))}</small></td><td><small>${esc(x.last)}</small></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Chưa có tin báo cáo lãnh đạo trong khoảng thời gian này.</p>';
-  else { const max = Math.max(1, ...st.per.map(x => x.n)); body = `<div class="scroll"><table class="stack sup"><thead><tr><th>${g === 'month' ? 'Tháng' : g === 'week' ? 'Tuần' : 'Ngày'}</th><th>Lượt nhờ</th>${gcols}<th class="n">Số đơn</th>${admin ? '<th class="n">Nhân viên</th>' : ''}</tr></thead><tbody>${st.per.map(x => `<tr><td><b>${esc(periodLabel(x.k, g))}</b></td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:60px"><i style="width:${x.n / max * 100}%"></i></div><b>${x.n}</b></div></td>${gtd(x)}<td class="n">${x.don}</td>${admin ? `<td class="n" title="${esc([...x.nv].join(', '))}">${x.nv.size}</td>` : ''}</tr>`).join('')}</tbody></table></div>` }
+  else if (tab === 'area') body = `<div class="scroll vs"><table class="stack sup"><thead><tr><th>Tỉnh nhận</th><th class="n">Lượt nhờ</th>${gcols}${resH}</tr></thead><tbody>${st.area.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${gtd(x)}${res(x)}</tr>`).join('')}</tbody></table></div>`;
+  else if (tab === 'lead') body = st.lead.length ? `<div class="scroll vs"><table class="stack sup"><thead><tr><th>Lãnh đạo nhận báo cáo</th><th class="n">Lượt báo cáo</th>${resH}<th>Nhân viên báo cáo</th><th>Gần nhất</th></tr></thead><tbody>${st.lead.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="n"><b>${x.n}</b></td>${res(x)}<td><small>${esc([...x.nv].join(', '))}</small></td><td><small>${esc(x.last)}</small></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Chưa có tin báo cáo lãnh đạo trong khoảng thời gian này.</p>';
+  else { const max = Math.max(1, ...st.per.map(x => x.n)); body = `<div class="scroll vs"><table class="stack sup"><thead><tr><th>${g === 'month' ? 'Tháng' : g === 'week' ? 'Tuần' : 'Ngày'}</th><th>Lượt nhờ</th>${gcols}<th class="n">Số đơn</th>${admin ? '<th class="n">Nhân viên</th>' : ''}</tr></thead><tbody>${st.per.map(x => `<tr><td><b>${esc(periodLabel(x.k, g))}</b></td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:60px"><i style="width:${x.n / max * 100}%"></i></div><b>${x.n}</b></div></td>${gtd(x)}<td class="n">${x.don}</td>${admin ? `<td class="n" title="${esc([...x.nv].join(', '))}">${x.nv.size}</td>` : ''}</tr>`).join('')}</tbody></table></div>` }
   return `<div class="card">${head}${st.total ? mini : ''}${body}</div>`;
 }
 const rangeText = r => r[0] || r[1] ? (r[0] === r[1] ? 'ngày ' + vn(r[0]) : `từ ${vn(r[0]) || 'đầu'} đến ${vn(r[1]) || 'nay'}`) : 'toàn bộ thời gian';
@@ -685,12 +725,12 @@ function reportText(a, r) {
   const lines = [`BÁO CÁO ĐỐC ĐƠN ${S.user.DonViNgan ? '- ' + S.user.DonViNgan.toUpperCase() + ' ' : ''}(${rangeText(r)})`,
     `Tổng: ${t.tong} đơn đã đốc · Đã phát ${t.phat} (${pct}%) · Đang đốc ${t.dang} · Chuyển hoàn ${t.hoan} · ${t.tin} lượt gửi tin`,
     `Hiện còn ${t.pend} đơn đang treo, ${t.over} đơn treo từ 5 ngày trở lên.`];
-  if (S.user.VaiTro === 'admin' && a.staff.length) { lines.push('', 'Theo nhân viên:'); a.staff.forEach((s, i) => lines.push(`${i + 1}. ${s.name}: ${s.tong} đơn, phát ${s.phat} (${s.rate}%), đang đốc ${s.dang}, hoàn ${s.hoan}, treo ≥5 ngày ${s.over}`)) }
+  if (isMgr() && a.staff.length) { lines.push('', 'Theo nhân viên:'); a.staff.forEach((s, i) => lines.push(`${i + 1}. ${s.name}: ${s.tong} đơn, phát ${s.phat} (${s.rate}%), đang đốc ${s.dang}, hoàn ${s.hoan}, treo ≥5 ngày ${s.over}`)) }
   if (a.pending.length) { lines.push('', 'Đơn treo lâu nhất:'); a.pending.slice(0, 5).forEach(o => lines.push(`- ${o.MaVanDon} · ${o.TenKhachHang} · ${province(o.DiaChi)} · ${o._d} ngày`)) }
   return lines.join('\n');
 }
 function viewDash() {
-  const admin = S.user.VaiTro === 'admin', r = S.range || (S.range = range('month')); S.preset = S.preset ?? 'month';
+  const admin = isMgr(), r = S.range || (S.range = range('month')); S.preset = S.preset ?? 'month';
   const src = admin ? S.allOrders : S.orders;
   const presets = [['today','Hôm nay'],['7','7 ngày'],['month','Tháng này'],['lastmonth','Tháng trước'],['all','Tất cả']];
   const bar = `<div class="toolbar"><div class="seg">${presets.map(([k, l]) => `<button class="${S.preset === k ? 'on' : ''}" data-preset="${k}">${l}</button>`).join('')}</div>
@@ -702,14 +742,14 @@ function viewDash() {
   const stackBar = s => { const n = Math.max(1, s.tong); return `<div class="sbar" title="Đã phát ${s.phat} · Đang đốc ${s.dang} · Hoàn ${s.hoan}"><i style="width:${s.phat / n * 100}%;background:var(--ok)"></i><i style="width:${s.dang / n * 100}%;background:var(--acc)"></i><i style="width:${s.hoan / n * 100}%;background:var(--bad)"></i><i style="width:${s.khac / n * 100}%;background:var(--mut)"></i></div>` };
   const insight = s => s.over ? `<div class="note bad" style="margin-top:4px">${ic('alert')}<span>Cần đôn đốc ${s.over} đơn treo từ 5 ngày trở lên.</span></div>` : s.tong && s.rate >= 80 ? `<div class="note ok" style="margin-top:4px">${ic('check')}<span>Tỉ lệ phát tốt.</span></div>` : '';
   const sendBar = `<button class="btn" data-copyrep="1">${ic('copy')}Sao chép<span class="dsk"> báo cáo</span></button><button class="btn zalo" data-send="zalo" data-src="report">${ZALO_IC}Gửi Zalo</button><button class="btn viber" data-send="viber" data-src="report">${VIBER_IC}Gửi Viber</button>`;
-  const table = admin ? `<div class="card d-only"><div class="ch"><span class="step">${ic('users', 'width:16px;height:16px')}</span><div><h2>Bảng tổng hợp theo nhân viên</h2><p>Đơn tạo trong ${rangeText(r)} · cột treo tính trên các đơn đang đốc hiện tại</p></div></div><div class="scroll">
+  const table = admin ? `<div class="card d-only"><div class="ch"><span class="step">${ic('users', 'width:16px;height:16px')}</span><div><h2>Bảng tổng hợp theo nhân viên</h2><p>Đơn tạo trong ${rangeText(r)} · cột treo tính trên các đơn đang đốc hiện tại</p></div></div><div class="scroll vs">
     <table class="stack sum"><thead><tr><th>Nhân viên</th><th class="n">Đơn</th><th class="n">Hôm nay</th><th class="n">Đang đốc</th><th class="n">Đã phát</th><th class="n">Hoàn</th><th>Tỉ lệ phát</th><th class="n">Treo TB</th><th class="n">Treo ≥5 ngày</th><th class="n">Tin gửi</th></tr></thead><tbody>
     ${a.staff.map(s => `<tr><td><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.last ? 'Cập nhật ' + esc(s.last) : 'Chưa có hoạt động'}</small></div></div></td><td class="n"><b>${s.tong}</b></td><td class="n">${s.homnay}</td><td class="n">${s.dang}</td><td class="n">${s.phat}</td><td class="n">${s.hoan}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${s.rate}%"></i></div><small>${s.rate}%</small></div></td><td class="n">${s.pend.length ? s.avg + ' ngày' : '—'}</td><td class="n">${s.over ? `<span class="pill p-back">${s.over}</span>` : '0'}</td><td class="n" title="ĐV bạn ${s.dvb} · BĐ tỉnh ${s.bdt} · TCT ${s.tct}">${s.tin}</td></tr>`).join('') || '<tr><td colspan="10">Chưa có dữ liệu.</td></tr>'}
     ${a.staff.length > 1 ? `<tr class="tot"><td><b>Toàn đơn vị</b></td><td class="n"><b>${t.tong}</b></td><td class="n">${t.homnay}</td><td class="n">${t.dang}</td><td class="n">${t.phat}</td><td class="n">${t.hoan}</td><td><small>${pct}%</small></td><td class="n"></td><td class="n">${t.over}</td><td class="n">${t.tin}</td></tr>` : ''}
     </tbody></table></div></div>` : '';
   const per = a.staff.filter(s => s.tong || s.pend.length);
   const cards = per.length ? `<div class="card d-only"><div class="ch"><span class="step">${ic('chart', 'width:16px;height:16px')}</span><div><h2>${admin ? 'Phân tích từng nhân viên' : 'Phân tích của tôi'}</h2><p>Cơ cấu trạng thái, thời gian treo và mức độ gửi tin</p></div></div>
-    <div class="cards">${per.map(s => `<div class="oc" style="box-shadow:none"><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.tong} đơn trong kỳ · ${s.pend.length} đang treo</small></div><span class="big" style="margin-left:auto">${s.rate}%</span></div>
+    <div class="cards vs vs-cards">${per.map(s => `<div class="oc" style="box-shadow:none"><div class="person">${avatar(s.name, s.k)}<div><b>${esc(s.name)}</b><small>${s.tong} đơn trong kỳ · ${s.pend.length} đang treo</small></div><span class="big" style="margin-left:auto">${s.rate}%</span></div>
       ${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div>
       <div class="kv"><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div>${insight(s)}</div>`).join('')}</div></div>` : '';
   const maxP = Math.max(1, ...a.prov.map(p => p[1])), maxD = Math.max(1, ...a.days.map(d => d[1]));
@@ -718,7 +758,7 @@ function viewDash() {
   const mHero = `<section class="hero m-only"><div class="hz"><div class="hl"><small>${admin ? 'Toàn đơn vị' : 'Của bạn'} · ${rangeText(r)}</small><b>${t.tong}</b><span>đơn đã đốc${t.homnay ? ` · <em>+${t.homnay} hôm nay</em>` : ''}</span></div><div class="hr">${ring(pct)}<div><b>${pct}%</b><small>phát thành công</small></div></div></div>
     <div class="hs"><div><b>${t.pend}</b><small>Đang treo</small></div><div class="${t.over ? 'warn' : ''}"><b>${t.over}</b><small>Treo ≥5 ngày</small></div><div><b>${t.phat}</b><small>Đã phát</small></div><div><b>${t.hoan}</b><small>Chuyển hoàn</small></div></div>
     <div class="hf">${ic('send', 'width:15px;height:15px')}<span>${t.tin} lượt gửi tin trong kỳ</span></div></section>`;
-  const mStaff = admin && a.staff.length ? `<section class="card m-only"><div class="sh"><h2>Xếp hạng nhân viên</h2><small>Theo số đơn trong kỳ · chạm để xem chi tiết</small></div><div class="rank">${a.staff.map((s, i) => `<details class="rk"><summary><span class="no${i < 3 && s.tong ? ' top' : ''}">${i + 1}</span>${avatar(s.name, s.k)}<span class="rn"><b>${esc(s.name)}</b><small>${s.tong} đơn · ${s.pend.length} treo${s.over ? ` · <em>${s.over} ≥5 ngày</em>` : ''}</small></span><span class="rr"><b>${s.rate}%</b><span class="bar"><i style="width:${s.rate}%"></i></span></span></summary>
+  const mStaff = admin && a.staff.length ? `<section class="card m-only"><div class="sh"><h2>Xếp hạng nhân viên</h2><small>Theo số đơn trong kỳ · chạm để xem chi tiết</small></div><div class="rank vs">${a.staff.map((s, i) => `<details class="rk"><summary><span class="no${i < 3 && s.tong ? ' top' : ''}">${i + 1}</span>${avatar(s.name, s.k)}<span class="rn"><b>${esc(s.name)}</b><small>${s.tong} đơn · ${s.pend.length} treo${s.over ? ` · <em>${s.over} ≥5 ngày</em>` : ''}</small></span><span class="rr"><b>${s.rate}%</b><span class="bar"><i style="width:${s.rate}%"></i></span></span></summary>
       <div class="rd">${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div><div class="kv"><span>Hôm nay</span><b>${s.homnay} đơn</b><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div></div></details>`).join('')}</div></section>` : '';
   return `${head('Tổng quan', `Số liệu ${rangeText(r)}${admin ? ' của toàn đơn vị' : ' của bạn'}`, sendBar)}${bar}
   ${mHero}${mStaff}
@@ -726,7 +766,7 @@ function viewDash() {
   ${table}${supportCard(admin)}${cards}
   <div class="grid2 g21 mt">
     <div class="card"><div class="ch"><span class="step">${ic('clock', 'width:16px;height:16px')}</span><div><h2>Đơn treo lâu nhất</h2><p>Các đơn đang đốc, xếp theo số ngày từ khi đến BCP</p></div></div>
-    ${a.pending.length ? `<div class="m-only plist">${a.pending.slice(0, 10).map(o => `<button class="prow" data-open="${esc(o.ID)}"><span class="pd ${o._d >= 5 ? 'hot' : ''}"><b>${o._d}</b>ngày</span><span class="pm"><b>${esc(o.MaVanDon)}</b><small>${esc(o.TenKhachHang)} · ${esc(province(o.DiaChi))}${admin ? ' · ' + esc(o.HoTenNV) : ''}</small></span>${ic('send', 'width:18px;height:18px')}</button>`).join('')}</div><div class="scroll d-only"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 10).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
+    ${a.pending.length ? `<div class="m-only plist vs">${a.pending.slice(0, 50).map(o => `<button class="prow" data-open="${esc(o.ID)}"><span class="pd ${o._d >= 5 ? 'hot' : ''}"><b>${o._d}</b>ngày</span><span class="pm"><b>${esc(o.MaVanDon)}</b><small>${esc(o.TenKhachHang)} · ${esc(province(o.DiaChi))}${admin ? ' · ' + esc(o.HoTenNV) : ''}</small></span>${ic('send', 'width:18px;height:18px')}</button>`).join('')}</div><div class="scroll vs d-only"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 50).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
     <div><div class="card"><div class="ch"><div><h2>Điểm nghẽn theo tỉnh</h2><p>Số đơn đang treo theo tỉnh nhận</p></div></div>${a.prov.length ? `<div class="dchart">${a.prov.map(([p, n]) => `<div><span>${esc(p)}</span><span class="bar"><i style="width:${n / maxP * 100}%;background:var(--acc)"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Không có đơn treo.</p>'}</div>
     <div class="card"><div class="ch"><div><h2>Số đơn theo ngày</h2><p>Theo ngày tạo đơn trong kỳ</p></div></div>${a.days.length ? `<div class="dchart">${a.days.map(([d, n]) => `<div><span>${esc(vn(d).replace(/\/\d{4}$/, ''))}</span><span class="bar"><i style="width:${n / maxD * 100}%"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Chưa có dữ liệu trong kỳ này.</p>'}</div></div>
   </div>`;
@@ -872,7 +912,7 @@ function viewUsers() {
   const e = S.editUser || { TenDangNhap: '', HoTen: '', KyTen: '', DonViNgan: '', VaiTro: 'nhanvien', HoatDong: true, _new: true };
   return `${head('Tài khoản', 'Cấp tài khoản đăng nhập cho nhân viên đốc đơn')}
   <div class="grid2 g31"><section class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Vai trò · Trạng thái</th><th>Nhóm được gửi</th><th></th></tr></thead><tbody>
-  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
+  ${(S.users || []).map(u => `<tr><td><div class="person">${avatar(u.HoTen, u.TenDangNhap)}<div><b>${esc(u.HoTen)}</b><small>${esc(u.TenDangNhap)}</small></div></div></td><td><div class="row" style="gap:4px">${u.VaiTro === 'admin' ? '<span class="pill p-info">Quản trị</span>' : u.VaiTro === 'lanhdao' ? '<span class="pill p-wait">Lãnh đạo</span>' : '<span class="pill">Nhân viên</span>'}${u.HoatDong ? '<span class="pill p-ok">Hoạt động</span>' : '<span class="pill p-back">Đã khoá</span>'}</div></td><td><div class="row" style="gap:4px">${permsOf(u).length ? permsOf(u).sort().map(k => `<span class="tag t${k}" title="${SHORT[k]}">${TAGS[k]}</span>`).join('') : '<span class="pill p-back">Không</span>'}</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm ghost" data-resetpw="${esc(u.TenDangNhap)}" title="Reset mật khẩu về 123456" aria-label="Reset mật khẩu ${esc(u.TenDangNhap)} về 123456">${ic('key', 'width:16px;height:16px')}<span class="ml">Reset MK</span></button><button class="btn sm" data-edituser="${esc(u.TenDangNhap)}">Sửa</button></div></td></tr>`).join('')}
   </tbody></table></div></section>
   <section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'user', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm tài khoản' : 'Sửa ' + esc(e.HoTen)}</h2><p>${e._new ? 'Nhân viên dùng tên đăng nhập và mật khẩu này' : 'Để trống mật khẩu nếu không đổi'}</p></div></div>
   <label for="u_TenDangNhap">Tên đăng nhập</label><input id="u_TenDangNhap" value="${esc(e.TenDangNhap)}" ${e._new ? '' : 'readonly'} autocapitalize="none" placeholder="VD: lan.nt">
@@ -880,7 +920,7 @@ function viewUsers() {
   <label for="u_KyTen">Ký tên trong tin gửi đơn vị bạn</label><input id="u_KyTen" value="${esc(e.KyTen)}" placeholder="Nguyễn Thị Lan - Nhân viên BĐX Thiệu hoá, Thanh hóa">
   <label for="u_DonViNgan">Tên đơn vị ngắn</label><input id="u_DonViNgan" value="${esc(e.DonViNgan)}" placeholder="Thiệu hoá">
   <label for="u_SoDienThoai">Số điện thoại (Zalo)</label><input id="u_SoDienThoai" inputmode="tel" value="${esc(e.SoDienThoai || '')}" placeholder="VD: 0912345678"><small class="hint">Với tài khoản quản trị: nhân viên quên mật khẩu sẽ nhắn Zalo tới số này.</small>
-  <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
+  <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="lanhdao"${e.VaiTro === 'lanhdao' ? ' selected' : ''}>Lãnh đạo</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
   <div><label for="u_HoatDong">Trạng thái</label><select id="u_HoatDong"><option value="TRUE">Hoạt động</option><option value="FALSE"${e.HoatDong ? '' : ' selected'}>Khoá</option></select></div></div>
   <fieldset class="perm"><legend>Phân quyền nhóm gửi</legend>${SHORT.map((n, k) => `<label class="chk"><input type="checkbox" name="qg" value="${k}"${permsOf(e).includes(k) ? ' checked' : ''}><span class="tag t${k}">${TAGS[k]}</span>${n}</label>`).join('')}<small class="hint">Tài khoản chỉ thấy và gửi được các nhóm đã chọn. Đổi vai trò không tự đổi quyền.</small></fieldset>
   <label for="u_MatKhau">${e._new ? 'Mật khẩu' : 'Mật khẩu mới'}</label><input id="u_MatKhau" type="text" autocomplete="off" placeholder="Ít nhất 6 ký tự">
@@ -938,7 +978,7 @@ function viewLogin() {
   ${[0, 1, 2].map(i => `<g transform="translate(${20 + i * 170} ${30 + i * 18})"><rect width="150" height="${150 - i * 18}" rx="14" fill="url(#g1)" stroke="#ffffff" stroke-opacity=".14"/><rect x="14" y="16" width="38" height="38" rx="10" fill="${['#f5b800', '#7cc4ff', '#9be3b4'][i]}"/><text x="33" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0b2f57" font-family="Be Vietnam Pro,sans-serif">${TAGS[i]}</text>${[70, 86, 102].filter(y => y < 140 - i * 18).map((y, j) => `<rect x="14" y="${y}" width="${[118, 96, 70][j]}" height="8" rx="4" fill="#ffffff" opacity=".22"/>`).join('')}</g>`).join('')}
   <circle cx="478" cy="44" r="22" fill="#f5b800"/><path d="m468 44 7 7 13-14" stroke="#0b2f57" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <p class="lfoot" style="font-size:13px;opacity:.6">Dữ liệu lưu trên Google Sheet của đơn vị</p></div>
-  <div class="lform"><form id="loginForm">${LIVE ? '' : `<div class="demo">Bản xem thử, dữ liệu chỉ lưu trên trình duyệt. Đăng nhập bằng <b>admin / admin123</b> hoặc <b>nv1 / 123456</b>.</div>`}
+  <div class="lform"><form id="loginForm">${LIVE ? '' : `<div class="demo">Bản xem thử, dữ liệu chỉ lưu trên trình duyệt. Đăng nhập bằng <b>admin / admin123</b> hoặc <b>nv1 / 123456</b>, lãnh đạo <b>ld1 / 123456</b>.</div>`}
   <h1>Đăng nhập</h1><p class="hint" style="margin:0 0 8px">Dùng tài khoản do quản trị viên cấp</p>
   <label for="lu">Tên đăng nhập</label><input id="lu" autocomplete="username" autocapitalize="none" value="${esc(ls.get('dd_remember') === false ? '' : ls.get('dd_lastuser') || '')}">
   <label for="lp">Mật khẩu</label><div class="pw"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="lp" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
@@ -961,18 +1001,18 @@ const head = (t, sub, actions = '') => `${LIVE ? '' : '<div class="demo">Bản x
 function render() {
   const root = $('root');
   if (!S.user) { root.innerHTML = viewLogin(); return }
-  const admin = S.user.VaiTro === 'admin', items = NAV.filter(n => !n.admin || admin);
-  const pending = ((admin && S.allOrders) || S.orders).filter(o => o.TrangThai === 'Đang đốc').length;
-  const lbl = n => n.k === 'mine' && admin ? 'Đơn hàng' : n.l;
+  const admin = isAdmin(), mgr = isMgr(), items = NAV.filter(n => !n.admin || admin);
+  const pending = ((mgr && S.allOrders) || S.orders).filter(o => o.TrangThai === 'Đang đốc').length;
+  const lbl = n => n.k === 'mine' && mgr ? 'Đơn hàng' : n.l;
   const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
   const mob = admin ? [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }] : [items[0], items[2], items[1], items[3], { k: 'me', l: 'Tôi', i: 'user' }];
-  const TITLES = { dash: 'Tổng quan', compose: 'Soạn tin đốc đơn', mine: admin ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const TITLES = { dash: 'Tổng quan', compose: 'Soạn tin đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
   const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'contacts'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>${esc(S.user.DonViNgan || 'Bưu điện')}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
-  <p class="ver side-ver">v${APP_VERSION}</p><div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${admin ? 'Quản trị viên' : 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
+  <p class="ver side-ver">v${APP_VERSION}</p><div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${ROLE_NAME[S.user.VaiTro] || 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
   <div><header class="mtop"><span class="logo">${ic('mail')}</span><div class="mt-t"><small>Đốc đơn hàng${S.user.DonViNgan ? ' · ' + esc(S.user.DonViNgan) : ''}</small><b>${TITLES[S.view] || 'Đốc đơn hàng'}</b></div>${LIVE ? '' : '<span class="mt-demo">Xem thử</span>'}<button class="mt-av" data-view="me" aria-label="Tài khoản của tôi">${avatar(S.user.HoTen, S.user.TenDangNhap)}</button></header>
   <main class="content" id="app">${verBanner()}${VIEWS[S.view]()}</main></div>
   <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${ic(n.k === 'compose' ? 'plus' : n.i)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
@@ -982,8 +1022,8 @@ async function go(v) {
   if (S.view === 'compose' && S.draft && $('f_MaVanDon')) readDraft();
   S.view = v; render(); window.scrollTo(0, 0);
   if (v === 'dash' || v === 'stats') loadSends();
-  if ((v === 'dash' || v === 'stats') && S.user.VaiTro === 'admin') { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 5000 }), call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
-  if (v === 'all' || (v === 'mine' && S.user.VaiTro === 'admin')) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
+  if ((v === 'dash' || v === 'stats') && isMgr()) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 5000 }), call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
+  if (v === 'all' || (v === 'mine' && isMgr())) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
   if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
   if (v === 'users') { S.users = await call('listUsers'); if (S.view === 'users') render() }
@@ -1073,7 +1113,8 @@ document.addEventListener('click', async e => {
   if (d.try) { const [app, id] = d.try.split('|'); const ph = $('tphone').value.trim(); if (!ph) { toast('Nhập số điện thoại để thử', 1); return $('tphone').focus() } S.testPhone = ph; const url = openChat(app, ph, app === 'viber' ? 'Tin thử từ app Đốc đơn' : '', id); $('tryUrl').textContent = 'Đã mở: ' + url; return }
   if (d.copytel) { const ok = await copyText(d.copytel); return toast(ok ? 'Đã chép số ' + d.copytel : 'Không chép được', !ok) }
   if (d.editct) { const c = S.contacts.find(x => String(x._row) === d.editct); S.editCt = Object.assign({ _oldName: c['Họ và tên'] }, c); render(); window.scrollTo(0, 0); return }
-  if (d.fst !== undefined) { const f = S.view === 'all' || (S.view === 'mine' && S.user.VaiTro === 'admin') ? S.af : S.filter; f.st = d.fst; return render() }
+  if (d.ldreq) { S.af.ld = !S.af.ld; return render() }
+  if (d.fst !== undefined) { const f = S.view === 'all' || (S.view === 'mine' && isMgr()) ? S.af : S.filter; f.ld = false; f.st = d.fst; return render() }
   if (d.copyrep) { const ok = await copyText(S.report || ''); return toast(ok ? 'Đã sao chép báo cáo' : 'Không chép được', !ok) }
   if (d.send) {
     if (d.src === 'report') return sendTo(d.send, S.report || '');
@@ -1181,13 +1222,14 @@ const Mock = (() => {
     ['72', 'Tây Ninh', 'Đặng Văn Tùng', 'Bưu tá', 'Nam', '22/04/1995', '0923456789', 'Nghỉ việc']
   ].map(a => Object.fromEntries(DBF.map((k, i) => [k, a[i]])));
   db.users.forEach(u => { if (u.TenDangNhap === 'admin' && u.SoDienThoai === undefined) u.SoDienThoai = '0911000111' });
+  if (!db.users.some(u => u.TenDangNhap === 'ld1')) { db.users.push({ TenDangNhap: 'ld1', MatKhau: '123456', HoTen: 'Phạm Văn Đức', KyTen: 'Phạm Văn Đức - Phó Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'lanhdao', HoatDong: true }); const o = db.orders.find(x => x.TrangThai === 'Đang đốc'); if (o && !o.GuiLanhDao) o.GuiLanhDao = o.CapNhat }
   if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
   const save = () => ls.set('dd_demo_db', db);
-  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro, HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '' });
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '' });
   const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
   const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
-  const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (o.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin') throw new Error('Đơn này không thuộc tài khoản của bạn.'); return o };
-  const list = (u, f) => db.orders.filter(o => (u.VaiTro === 'admin' && f.all) || o.NhanVien === u.TenDangNhap).sort((a, b) => b.CapNhat.localeCompare(a.CapNhat));
+  const own = (u, id) => { const o = db.orders.find(x => x.ID === id); if (!o) throw new Error('Không tìm thấy đơn.'); if (o.NhanVien !== u.TenDangNhap && u.VaiTro !== 'lanhdao' && u.VaiTro !== 'admin') throw new Error('Đơn này không thuộc tài khoản của bạn.'); return o };
+  const list = (u, f) => db.orders.filter(o => ((u.VaiTro === 'admin' || u.VaiTro === 'lanhdao') && f.all) || o.NhanVien === u.TenDangNhap).sort((a, b) => b.CapNhat.localeCompare(a.CapNhat));
   return {
     login(un, pw) { un = String(un).trim().toLowerCase(); const u = db.users.find(x => x.TenDangNhap === un && x.MatKhau === pw && x.HoatDong); if (!u) throw new Error('Sai tên đăng nhập hoặc mật khẩu.'); const t = Math.random().toString(36).slice(2); db.sessions[t] = un; save(); return { token: t, user: pub(u) } },
     logout(t) { delete db.sessions[t]; save(); return true },
@@ -1198,11 +1240,11 @@ const Mock = (() => {
       const miss = missingFixed(o); if (miss.length) throw new Error('Còn thiếu: ' + miss.join(', ') + '.');
       const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
       let ex = (o.ID && db.orders.find(x => x.ID === o.ID)) || db.orders.find(x => x.MaVanDon === ma && x.TrangThai === 'Đang đốc');
-      if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
+      if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin' && u.VaiTro !== 'lanhdao') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
       else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }
       save(); return ex;
     },
-    markSent(t, id, k, info) { const u = auth(t); if (!(u.QuyenGui || defPerms(u.VaiTro)).includes(+k)) throw new Error('Tài khoản của bạn không được phân quyền gửi nhóm "' + NHOM[k] + '".'); const o = own(u, id); info = info || {}; db.sends.push({ ThoiGian: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: info.nguoiNhan || '', SoDienThoai: info.soDT || '', Kenh: info.kenh || 'Sao chép', TinhNhan: province(o.DiaChi), MaBC: o.MaBC || '' }); o[SENT[k]] = now(); o.SoLanGui = String(+o.SoLanGui + 1); o.CapNhat = now(); save(); return o },
+    markSent(t, id, k, info) { const u = auth(t); if (!(u.QuyenGui || defPerms(u.VaiTro)).includes(+k)) throw new Error('Tài khoản của bạn không được phân quyền gửi nhóm "' + NHOM[k] + '".'); const o = own(u, id); info = info || {}; if (u.VaiTro === 'lanhdao' && o.NhanVien !== u.TenDangNhap) o.LanhDaoChuyen = u.HoTen + ' · ' + now(); db.sends.push({ ThoiGian: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: info.nguoiNhan || '', SoDienThoai: info.soDT || '', Kenh: info.kenh || 'Sao chép', TinhNhan: province(o.DiaChi), MaBC: o.MaBC || '' }); o[SENT[k]] = now(); o.SoLanGui = String(+o.SoLanGui + 1); o.CapNhat = now(); save(); return o },
     setStatus(t, id, s, note) { const o = own(auth(t), id); o.TrangThai = s; if (note != null) o.GhiChu = note; o.CapNhat = now(); save(); return o },
     deleteOrder(t, id) { const u = auth(t); adm(u); own(u, id); db.orders = db.orders.filter(o => o.ID !== id); save(); return true },
     saveTemplates(t, x) { adm(auth(t)); const e = tplError(x); if (e) throw new Error(e); db.templates = x; save(); return x },
@@ -1217,9 +1259,9 @@ const Mock = (() => {
       });
       return { from, to, days, staff: Object.values(by).filter(s => s.tong || (s.vaiTro !== 'admin' && s.hoatDong)).sort((a, b) => b.tong - a.tong) };
     },
-    listUsers(t) { adm(auth(t)); return db.users.map(pub) },
+    listUsers(t) { const u = auth(t); if (u.VaiTro !== 'lanhdao') adm(u); return db.users.map(pub) },
     resetPassword(t, un) { adm(auth(t)); const u = db.users.find(x => x.TenDangNhap === un); if (!u) throw new Error('Không tìm thấy tài khoản ' + un + '.'); u.MatKhau = '123456'; save(); return { TenDangNhap: un, matKhau: '123456' } },
-    listSends(t, from, to) { const u = auth(t), a = u.VaiTro === 'admin'; return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10); return (a || r.NhanVien === u.TenDangNhap) && (!from || d >= from) && (!to || d <= to) }) },
+    listSends(t, from, to) { const u = auth(t), a = u.VaiTro === 'admin' || u.VaiTro === 'lanhdao'; return db.sends.filter(r => { const d = r.ThoiGian.slice(0, 10); return (a || r.NhanVien === u.TenDangNhap) && (!from || d >= from) && (!to || d <= to) }) },
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
     deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
@@ -1229,7 +1271,7 @@ const Mock = (() => {
       if (!x.HoTen.trim()) throw new Error('Cần nhập họ tên.');
       if (x.MatKhau && x.MatKhau.length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
       let u = db.users.find(y => y.TenDangNhap === un);
-      const data = { HoTen: x.HoTen.trim(), KyTen: x.KyTen.trim(), DonViNgan: x.DonViNgan.trim(), VaiTro: x.VaiTro === 'admin' ? 'admin' : 'nhanvien', HoatDong: x.HoatDong !== 'FALSE' };
+      const data = { HoTen: x.HoTen.trim(), KyTen: x.KyTen.trim(), DonViNgan: x.DonViNgan.trim(), VaiTro: ['admin', 'lanhdao'].includes(x.VaiTro) ? x.VaiTro : 'nhanvien', HoatDong: x.HoatDong !== 'FALSE' };
       if (x.MatKhau) data.MatKhau = x.MatKhau;
       if (x.SoDienThoai !== undefined) data.SoDienThoai = normPhone(x.SoDienThoai);
       if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
