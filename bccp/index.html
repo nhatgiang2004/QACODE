@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=9">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=9">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwB8gqW-ojBi33JTYTfvTcdkQgFgzRZUzXUkOsHc8kqH6Ravdl6g34Snv_KD7blYjKZ/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbz97kbOsGsFRPNe7IWDmLJb_2ANeIsV0jumlKcQfdxyaWIKCWz8aYygzSZv6zfvAn3N/exec";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +114,10 @@ textarea{resize:vertical;min-height:90px;line-height:1.5}
 .msg .tag{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
 .t0{background:#e0ecff;color:#0e4b8f}.t1{background:#fff2c7;color:#7a5a00}.t2{background:#e4f4ea;color:#15803d}.t3{background:#f1e6ff;color:#6b3fb8}
 .msg .mh div{flex:1;line-height:1.25}.msg .mh b{font-size:15px}.msg .mh small{display:block;font-size:12.5px;color:var(--mut)}
-.msg .tx{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.msg .tx{display:block;width:100%;box-sizing:border-box;border:1px dashed transparent;border-radius:10px;background:transparent;color:inherit;font:inherit;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;resize:none;overflow:hidden;min-height:0;field-sizing:content;transition:border-color .15s,background .15s}
+.msg .tx:hover{border-color:var(--line)}.msg .tx:focus{outline:none;border:1px solid var(--pri);background:var(--field);box-shadow:0 0 0 3px var(--priSoft)}
+.msg .edh{display:flex;align-items:center;gap:5px;padding:0 14px 8px;font-size:12px;color:var(--mut)}
+.msg .edn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:10px 14px 0;padding:6px 10px;border-radius:9px;background:var(--accSoft);color:light-dark(#6b4e00,#ffd966);font-size:12.5px}.msg .edn span{flex:1}.msg .edn .linkbtn{font-size:12.5px}
 .msg.sent{border-color:light-dark(#b7e2c5,#1f5a35)}
 .msg.sent .mh small{color:var(--ok)}
 
@@ -302,7 +305,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.03-3';
+const APP_VERSION = '2026.12.04-1';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -472,7 +475,9 @@ function vars(o) {
   return { hoten: S.user.HoTen || '', kyten: S.user.KyTen || S.user.HoTen, donvi: S.user.DonViNgan || '', ma: (o.MaVanDon || '').trim().toUpperCase(), tenkh: (o.TenKhachHang || '').trim(), diachi: (o.DiaChi || '').trim(), mabc: (o.MaBC || '').trim(), ngayden: vn(o.NgayDenBCP) || '…', homnay: vn(h), songay: o.NgayDenBCP ? daysBetween(o.NgayDenBCP, h) : '…' };
 }
 const autoNd = o => fill(S.templates.tnd, vars(o));
-function messages(o) { const v = vars(o); v.noidung = (o.NoiDung && o._ndCustom ? o.NoiDung : autoNd(o)).trim().replace(/[.\s]+$/, ''); return ['t0', 't1', 't2', 't3'].map(k => fill(S.templates[k] || '', v)) }
+// Tin theo mẫu; nhân viên có thể sửa tay từng tin (lưu tạm trong đơn đang soạn: o._edit[i])
+function messages(o) { const b = baseMessages(o), e = o._edit || {}; return b.map((t, i) => typeof e[i] === 'string' ? e[i] : t) }
+function baseMessages(o) { const v = vars(o); v.noidung = (o.NoiDung && o._ndCustom ? o.NoiDung : autoNd(o)).trim().replace(/[.\s]+$/, ''); return ['t0', 't1', 't2', 't3'].map(k => fill(S.templates[k] || '', v)) }
 function missingFixed(o) { return [['MaVanDon','Mã vận đơn'],['TenKhachHang','Tên khách hàng'],['DiaChi','Địa chỉ'],['NgayDenBCP','Ngày đến BCP']].filter(([k]) => !String(o[k] || '').trim()).map(x => x[1]) }
 const blankDraft = () => ({ ID: '', MaVanDon: '', TenKhachHang: '', DiaChi: '', MaBC: '', NgayDenBCP: '', NgayXacNhanDen: '', NgayPhanTuyen: '', NgayGiaoBuuTa: '', DienBienSau: '', NoiDung: '', GhiChu: '', _ndCustom: false, _homnay: today() });
 
@@ -537,7 +542,9 @@ function ldLine() {
   return `${L.length ? '' : `<div class="note bad" style="margin:12px 14px 0">${ic('alert')}<span>Chưa khai báo lãnh đạo đơn vị trong Danh bạ. Hãy chọn người nhận bên dưới, hoặc nhờ quản trị viên khai báo.</span></div>`}
   <div class="ldto">${ic('user', 'width:16px;height:16px')}<span>Gửi tới:</span><select id="ldSel" aria-label="Chọn người nhận">${cur ? '' : '<option value="">Chọn người nhận…</option>'}${L.length ? `<optgroup label="Lãnh đạo đơn vị">${L.map(opt).join('')}</optgroup>` : ''}<optgroup label="Danh bạ khác">${T.filter(c => !L.includes(c)).map(opt).join('')}</optgroup></select></div>`;
 }
+const autoGrow = t => { if (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px' };
 function renderMsgs() {
+  const grow = () => document.querySelectorAll('.msg textarea.tx').forEach(autoGrow); requestAnimationFrame(grow); setTimeout(grow, 120); if (document.fonts) document.fonts.ready.then(grow);
   const o = S.draft; if (!o || !$('msgs')) return;
   if (!o._ndCustom) $('f_NoiDung').value = autoNd(o);
   $('ndHint').textContent = o._ndCustom ? 'Đang dùng nội dung tự gõ.' : 'Tự cập nhật theo ngày đến và ngày hôm nay.';
@@ -551,7 +558,7 @@ function renderMsgs() {
   const miss = missingFixed(o), m = messages(o), ks = kindsFor(), sentN = ks.filter(i => o[SENT[i]]).length;
   $('step3').className = 'step' + (sentN === ks.length ? ' done' : ''); $('step3').innerHTML = sentN === ks.length ? ic('check', 'width:16px;height:16px') : '3';
   $('msgs').innerHTML = (miss.length ? `<div class="note bad">${ic('alert')}<span>Còn thiếu mốc cố định: <b>${miss.join(', ')}</b>.</span></div><div style="height:12px"></div>` : '') +
-    (ks.length ? '' : `<div class="note bad">${ic('alert')}<span>Tài khoản của bạn chưa được phân quyền gửi nhóm nào. Hãy nhờ quản trị viên cấp quyền ở trang Tài khoản.</span></div>`) + ks.map(i => { const t = m[i], at = o[SENT[i]]; const dis = miss.length ? ' disabled' : ''; return `<div class="msg${at ? ' sent' : ''}"><div class="mh"><span class="tag t${i}">${TAGS[i]}</span><div><b>${KINDS[i]}</b><small>${at ? '✓ Đã gửi lúc ' + esc(at) : 'Chưa gửi'}</small></div></div>${i === 3 ? ldLine() : ''}<div class="tx">${esc(t)}</div><div class="mf"><button class="btn sm ${at ? '' : 'acc'}" data-copy="${i}"${dis}>${ic(at ? 'check' : 'copy', 'width:17px;height:17px')}${at ? 'Chép lại' : 'Sao chép'}</button>${i === 3 && ldTarget() ? `<button class="btn sm zalo" data-zalo="${esc(zaloPhone(phoneOf(ldTarget())))}" data-ldmsg="1"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-viber="${esc(phoneOf(ldTarget()))}" data-ldmsg="1"${dis}>${VIBER_IC}Viber</button>` : `<button class="btn sm zalo" data-send="zalo" data-src="${i}"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-send="viber" data-src="${i}"${dis}>${VIBER_IC}Viber</button>`}</div></div>` }).join('');
+    (ks.length ? '' : `<div class="note bad">${ic('alert')}<span>Tài khoản của bạn chưa được phân quyền gửi nhóm nào. Hãy nhờ quản trị viên cấp quyền ở trang Tài khoản.</span></div>`) + ks.map(i => { const t = m[i], at = o[SENT[i]]; const dis = miss.length ? ' disabled' : ''; return `<div class="msg${at ? ' sent' : ''}"><div class="mh"><span class="tag t${i}">${TAGS[i]}</span><div><b>${KINDS[i]}</b><small>${at ? '✓ Đã gửi lúc ' + esc(at) : 'Chưa gửi'}</small></div></div>${i === 3 ? ldLine() : ''}${(o._edit || {})[i] !== undefined ? `<div class="edn">${ic('alert', 'width:14px;height:14px')}<span>Đã sửa tay${o._edit[i].includes(o.MaVanDon || '§§') ? '' : ' · <b>thiếu mã vận đơn</b>'}</span><button type="button" class="linkbtn" data-tplreset="${i}">Về theo mẫu</button></div>` : ''}<textarea class="tx" id="m_${i}" rows="4" aria-label="Nội dung ${KINDS[i]}, có thể sửa" spellcheck="false">${esc(t)}</textarea><div class="edh">${ic('file', 'width:13px;height:13px')}Chạm vào nội dung để sửa trước khi gửi</div><div class="mf"><button class="btn sm ${at ? '' : 'acc'}" data-copy="${i}"${dis}>${ic(at ? 'check' : 'copy', 'width:17px;height:17px')}${at ? 'Chép lại' : 'Sao chép'}</button>${i === 3 && ldTarget() ? `<button class="btn sm zalo" data-zalo="${esc(zaloPhone(phoneOf(ldTarget())))}" data-ldmsg="1"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-viber="${esc(phoneOf(ldTarget()))}" data-ldmsg="1"${dis}>${VIBER_IC}Viber</button>` : `<button class="btn sm zalo" data-send="zalo" data-src="${i}"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-send="viber" data-src="${i}"${dis}>${VIBER_IC}Viber</button>`}</div></div>` }).join('');
 }
 function readDraft() { for (const el of document.querySelectorAll('[id^=f_]')) S.draft[el.id.slice(2)] = el.value; }
 async function saveDraft(quiet) {
@@ -1021,6 +1028,7 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('input', e => {
   const id = e.target.id;
+  if (/^m_\d$/.test(id) && S.draft) { const i = +id.slice(2); (S.draft._edit = S.draft._edit || {})[i] = e.target.value; autoGrow(e.target); if (!e.target.closest('.msg').querySelector('.edn')) keepFocus(id, renderMsgs); return }
   if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
   if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
   if (id === 'cq') keepFocus('cq', () => { S.cf.q = e.target.value; render() });
@@ -1091,6 +1099,7 @@ document.addEventListener('click', async e => {
   if (d.suptab) { S.supTab = d.suptab; return render() }
   if (d.supgran) { S.supGran = d.supgran; return render() }
   if (d.preset) { S.preset = d.preset; S.range = range(d.preset); return loadStats() }
+  if (d.tplreset !== undefined) { if (S.draft && S.draft._edit) delete S.draft._edit[+d.tplreset]; renderMsgs(); return }
   if (d.resetpw) {
     if (!d.sure) { d.sure = 1; b.innerHTML = 'Về 123456?'; b.title = 'Bấm lần nữa để đặt mật khẩu về 123456'; b.classList.remove('ghost'); b.classList.add('acc'); setTimeout(() => { if (b.isConnected && d.sure) { delete d.sure; b.innerHTML = ic('key', 'width:16px;height:16px') + 'Reset MK'; b.classList.add('ghost'); b.classList.remove('acc') } }, 4000); return }
     b.disabled = true;
