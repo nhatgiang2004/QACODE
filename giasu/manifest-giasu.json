@@ -3,7 +3,7 @@
   "short_name": "Trung tâm gia sư",
   "description": "Trung tâm gia sư",
 
-  "start_url": "./giasu.html",
+  "start_url": "index.html",
   "scope": "./",
 
   "display": "standalone",
