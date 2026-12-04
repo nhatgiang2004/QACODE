@@ -354,7 +354,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.04-7';
+const APP_VERSION = '2026.12.04-8';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -634,8 +634,12 @@ async function saveDraft(quiet) {
   const miss = missingFixed(o); if (miss.length) { toast('Còn thiếu: ' + miss.join(', '), 1); return null }
   const payload = Object.assign({}, o, { NoiDung: o._ndCustom ? o.NoiDung : '' });
   const saved = await call('saveOrder', payload);
+  // Máy chủ bản cũ không có cột bưu tá: giữ số trên màn hình và báo rõ để cập nhật Code.gs
+  const oldSrv = (o.BuuTaPhat || o.SdtBuuTa) && saved.SdtBuuTa === undefined;
+  if (oldSrv) { saved.BuuTaPhat = o.BuuTaPhat; saved.SdtBuuTa = o.SdtBuuTa }
   Object.assign(o, saved); upsert(saved);
-  if (!quiet) toast('Đã lưu đơn ' + saved.MaVanDon);
+  if (oldSrv) toast('Đã lưu đơn nhưng CHƯA lưu được bưu tá: máy chủ Apps Script chưa cập nhật Code.gs bản ' + APP_VERSION + '.', 1);
+  else if (!quiet) toast('Đã lưu đơn ' + saved.MaVanDon);
   return saved;
 }
 function upsert(x) { if (S.allOrders) { const j = S.allOrders.findIndex(o => o.ID === x.ID); if (j >= 0) S.allOrders[j] = x; else S.allOrders.unshift(x) } const i = S.orders.findIndex(o => o.ID === x.ID); if (i >= 0) S.orders[i] = x; else S.orders.unshift(x) }
