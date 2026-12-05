@@ -10,9 +10,9 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxsE04nlA9pmcEtScYqpeP8Fwq_HLlOjeqk98khWlC_OZuw6LwFVbo2l9LCJgKAO7zK/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxcJwszmPn3aVuPj6z8yt1p6TR2LjrBXjk0eXYYOjLGRMu0xMOzkuTcLntl9JPBGUkA/exec";</script>
 
-<title>Đốc đơn hàng BCCP</title>
+<title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -210,6 +210,16 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .btl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.btl b{color:var(--ink)}.btl .btn{margin-left:auto}
 .bm{display:flex;gap:8px;flex-wrap:wrap}.bm a{cursor:grab;text-decoration:none}
 .bmo{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.5}
+.ctiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.ct{position:relative;overflow:hidden;border-radius:16px;padding:16px 18px 15px;color:#fff;display:flex;flex-direction:column;gap:2px;min-height:118px;box-shadow:0 12px 26px -14px rgba(16,27,42,.55)}
+.ct small{font-size:14px;font-weight:700;opacity:.96;padding-right:40px;position:relative;z-index:1}.ct b{font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.5px;margin-top:4px}.ct>span:last-child{font-size:13px;opacity:.92}
+.ct .cti{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}.ct .cti svg{width:20px;height:20px}
+.ct::after{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.09)}
+.ct.c1{background:linear-gradient(135deg,#35b0f5,#1677e0)}.ct.c2{background:linear-gradient(135deg,#22c47c,#0d955a)}
+.ct.c3{background:linear-gradient(135deg,#ffa62b,#f0640d)}.ct.c4{background:linear-gradient(135deg,#9a7bff,#6a45e6)}
+.lcard{margin-bottom:16px}.lchart{width:100%;height:auto;display:block}.lchart .gl{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.lchart .tk{font-size:11px;fill:var(--mut)}
+.lgd{display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media(max-width:860px){.ctiles{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.ct{min-height:108px;padding:14px 14px 13px;border-radius:16px}.ct b{font-size:30px}.ct small{font-size:13px}.ct>span:last-child{font-size:12px}.ct .cti{width:32px;height:32px;border-radius:10px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
@@ -791,6 +801,31 @@ function reportText(a, r) {
   if (a.pending.length) { lines.push('', 'Đơn treo lâu nhất:'); a.pending.slice(0, 5).forEach(o => lines.push(`- ${o.MaVanDon} · ${o.TenKhachHang} · ${province(o.DiaChi)} · ${o._d} ngày`)) }
   return lines.join('\n');
 }
+// Biểu đồ đường theo ngày: số đơn tạo và số lượt gửi tin (nhờ hỗ trợ)
+function trendCard(a, r) {
+  const od = Object.fromEntries(a.days), sd = {};
+  (S.sends || []).forEach(x => { const d = String(x.ThoiGian || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (!r[0] || d >= r[0]) && (!r[1] || d <= r[1])) sd[d] = (sd[d] || 0) + 1 });
+  const all = [...Object.keys(od), ...Object.keys(sd)].sort(); if (!all.length) return '';
+  const iso = d => d.toISOString().slice(0, 10), days = [];
+  let d0 = new Date((r[0] && r[0] > all[0] ? r[0] : all[0]) + 'T00:00:00Z'); const d1 = new Date(((r[1] && r[1] < today() ? r[1] : today()) > all[all.length - 1] ? (r[1] && r[1] < today() ? r[1] : today()) : all[all.length - 1]) + 'T00:00:00Z');
+  for (; d0 <= d1 && days.length < 400; d0.setUTCDate(d0.getUTCDate() + 1)) days.push(iso(d0));
+  const ds = days.slice(-62), A = ds.map(d => od[d] || 0), B = ds.map(d => sd[d] || 0);
+  const max = Math.max(1, ...A, ...B), W = (window.innerWidth || 1000) < 861 ? 360 : 1000, H = (window.innerWidth || 1000) < 861 ? 200 : 240, L = 30, R = 10, T = 12, Bt = 26, n = ds.length;
+  const x = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)), y = v => T + (H - T - Bt) * (1 - v / max);
+  const path = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const area = arr => `${path(arr)}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`;
+  const lab = d => d.slice(8, 10) + '/' + d.slice(5, 7), ticks = n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : [...Array(n).keys()];
+  const dots = (arr, c) => n <= 31 ? arr.map((v, i) => v ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${c}"><title>${lab(ds[i])}: ${v}</title></circle>` : '').join('') : '';
+  const half = Math.round(max / 2);
+  return `<div class="card lcard"><div class="ch"><div><h2>Diễn biến theo ngày</h2><p>Số đơn đốc mới và lượt gửi tin nhờ hỗ trợ · ${rangeText(r)}</p></div></div>
+  <svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ đơn và tin theo ngày">
+  <defs><linearGradient id="lgA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1e88e5" stop-opacity=".22"/><stop offset="1" stop-color="#1e88e5" stop-opacity="0"/></linearGradient></defs>
+  ${[0, half, max].filter((v, i, z) => z.indexOf(v) === i).map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="tk">${v}</text>`).join('')}
+  ${ticks.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 && n > 1 ? 'start' : i === n - 1 && n > 1 ? 'end' : 'middle'}" class="tk">${lab(ds[i])}</text>`).join('')}
+  <path d="${area(A)}" fill="url(#lgA)"/><path d="${path(A)}" fill="none" stroke="#1e88e5" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="${path(B)}" fill="none" stroke="#f57c00" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${dots(A, '#1e88e5')}${dots(B, '#f57c00')}</svg>
+  <div class="lgd"><span><i style="background:#1e88e5"></i>Đơn đốc mới</span><span><i style="background:#f57c00"></i>Tin đã gửi</span></div></div>`;
+}
 function viewDash() {
   const admin = isMgr(), r = S.range || (S.range = range('month')); S.preset = S.preset ?? 'month';
   const src = admin ? S.allOrders : S.orders;
@@ -817,14 +852,14 @@ function viewDash() {
   const maxP = Math.max(1, ...a.prov.map(p => p[1])), maxD = Math.max(1, ...a.days.map(d => d[1]));
   // ---- Giao diện điện thoại: thẻ tổng hợp + bảng xếp hạng nhân viên ----
   const ring = (p, sz = 92) => { const R = 40, C = 2 * Math.PI * R; return `<svg class="ring" viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="50" cy="50" r="${R}" stroke="rgba(255,255,255,.18)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="${R}" stroke="#f5b800" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 50 50)"/></svg>` };
-  const mHero = `<section class="hero m-only"><div class="hz"><div class="hl"><small>${admin ? 'Toàn đơn vị' : 'Của bạn'} · ${rangeText(r)}</small><b>${t.tong}</b><span>đơn đã đốc${t.homnay ? ` · <em>+${t.homnay} hôm nay</em>` : ''}</span></div><div class="hr">${ring(pct)}<div><b>${pct}%</b><small>phát thành công</small></div></div></div>
-    <div class="hs"><div><b>${t.pend}</b><small>Đang treo</small></div><div class="${t.over ? 'warn' : ''}"><b>${t.over}</b><small>Treo ≥5 ngày</small></div><div><b>${t.phat}</b><small>Đã phát</small></div><div><b>${t.hoan}</b><small>Chuyển hoàn</small></div></div>
-    <div class="hf">${ic('send', 'width:15px;height:15px')}<span>${t.tin} lượt gửi tin trong kỳ</span></div></section>`;
   const mStaff = admin && a.staff.length ? `<section class="card m-only"><div class="sh"><h2>Xếp hạng nhân viên</h2><small>Theo số đơn trong kỳ · chạm để xem chi tiết</small></div><div class="rank vs">${a.staff.map((s, i) => `<details class="rk"><summary><span class="no${i < 3 && s.tong ? ' top' : ''}">${i + 1}</span>${avatar(s.name, s.k)}<span class="rn"><b>${esc(s.name)}</b><small>${s.tong} đơn · ${s.pend.length} treo${s.over ? ` · <em>${s.over} ≥5 ngày</em>` : ''}</small></span><span class="rr"><b>${s.rate}%</b><span class="bar"><i style="width:${s.rate}%"></i></span></span></summary>
       <div class="rd">${stackBar(s)}<div class="lg"><span><i style="background:var(--ok)"></i>Phát ${s.phat}</span><span><i style="background:var(--acc)"></i>Đang ${s.dang}</span><span><i style="background:var(--bad)"></i>Hoàn ${s.hoan}</span></div><div class="kv"><span>Hôm nay</span><b>${s.homnay} đơn</b><span>Treo trung bình</span><b>${s.pend.length ? s.avg + ' ngày' : '—'}</b><span>Treo lâu nhất</span><b>${s.pend[0] ? esc(s.pend[0].MaVanDon) + ' · ' + s.pend[0]._d + ' ngày' : '—'}</b><span>Đã gửi tin</span><b>ĐV ${s.dvb} · BĐT ${s.bdt} · TCT ${s.tct} · LĐ ${s.ld}</b></div></div></details>`).join('')}</div></section>` : '';
+  // ---- Thẻ màu tổng hợp (2x2 trên điện thoại, 4 cột trên máy tính) ----
+  const tile = (cls, icn, lbl, v, cap) => `<div class="ct ${cls}"><span class="cti">${ic(icn)}</span><small>${lbl}</small><b>${v}</b><span>${cap}</span></div>`;
+  const tiles = `<div class="ctiles">${tile('c1', 'box', admin ? 'Đơn đã đốc' : 'Đơn của tôi', t.tong, t.homnay ? `+${t.homnay} đơn hôm nay` : 'đơn trong kỳ')}${tile('c2', 'check', 'Đã phát thành công', t.phat, `Tỉ lệ ${pct}% · Hoàn ${t.hoan}`)}${tile('c3', 'clock', 'Đang treo', t.pend, `${t.over} đơn treo ≥5 ngày`)}${tile('c4', 'send', 'Tin đã gửi', t.tin, 'lượt nhờ hỗ trợ trong kỳ')}</div>`;
+  const lineCard = trendCard(a, r);
   return `${head('Tổng quan', `Số liệu ${rangeText(r)}${admin ? ' của toàn đơn vị' : ' của bạn'}`, sendBar)}${bar}
-  ${mHero}${mStaff}
-  <div class="kpis d-only">${kpi('box', 'var(--priSoft)', 'var(--pri)', t.tong, 'Đơn đã đốc', t.homnay + ' đơn hôm nay')}${kpi('clock', 'var(--accSoft)', '#b07f00', t.pend, 'Đang treo', t.over + ' đơn ≥5 ngày')}${kpi('check', 'var(--okSoft)', 'var(--ok)', t.phat, 'Đã phát thành công', 'Tỉ lệ ' + pct + '%')}${kpi('back', 'var(--badSoft)', 'var(--bad)', t.hoan, 'Chuyển hoàn', '')}${kpi('send', 'var(--soft)', 'var(--mut)', t.tin, 'Lượt gửi tin', '')}</div>
+  ${tiles}${lineCard}${mStaff}
   ${table}${supportCard(admin)}${cards}
   <div class="grid2 g21 mt">
     <div class="card"><div class="ch"><span class="step">${ic('clock', 'width:16px;height:16px')}</span><div><h2>Đơn treo lâu nhất</h2><p>Các đơn đang đốc, xếp theo số ngày từ khi đến BCP</p></div></div>
@@ -1038,7 +1073,7 @@ function viewMore() {
 function viewLogin() {
   return `<div class="login"><div class="lart">
   <div class="brand" style="padding:0"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>Bưu điện</small></div></div>
-  <div><h2>Đốc đơn nhanh, theo dõi rõ từng nhân viên</h2><p>Dán kết quả tra cứu, hệ thống tự soạn các tin nhắn gửi Tổng Công ty, Đơn vị bạn, Bưu điện tỉnh và Lãnh đạo đơn vị, đồng thời lưu vào Google Sheet.</p>
+  <div><h2>Đốc đơn nhanh, theo dõi rõ từng nhân viên</h2><p>Dán kết quả tra cứu, hệ thống tự soạn 3 tin nhắn gửi đơn vị bạn, Bưu điện tỉnh và Tổng Công ty, đồng thời lưu vào Google Sheet.</p>
   <svg class="scene" viewBox="0 0 520 220" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b4f86"/><stop offset="1" stop-color="#123f6e"/></linearGradient></defs>
   <rect x="0" y="196" width="520" height="4" rx="2" fill="#ffffff" opacity=".12"/>
   ${[0, 1, 2].map(i => `<g transform="translate(${20 + i * 170} ${30 + i * 18})"><rect width="150" height="${150 - i * 18}" rx="14" fill="url(#g1)" stroke="#ffffff" stroke-opacity=".14"/><rect x="14" y="16" width="38" height="38" rx="10" fill="${['#f5b800', '#7cc4ff', '#9be3b4'][i]}"/><text x="33" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0b2f57" font-family="Be Vietnam Pro,sans-serif">${TAGS[i]}</text>${[70, 86, 102].filter(y => y < 140 - i * 18).map((y, j) => `<rect x="14" y="${y}" width="${[118, 96, 70][j]}" height="8" rx="4" fill="#ffffff" opacity=".22"/>`).join('')}</g>`).join('')}
