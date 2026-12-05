@@ -2,9 +2,9 @@
 <html lang="vi">
 <head>
 
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Gọi món · Hường Đỗ Hotel - Homestay</title><meta name="theme-color" content="#0b6e75"><link rel="icon" type="image/png" href="./icon/homestay-192.png"><link rel="apple-touch-icon" href="./icon/homestay-180.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>G&#x1ecd;i m&#xf3;n &#xb7; H&#x1b0;&#x1edd;ng &#x110;&#x1ed7;</title><meta name="theme-color" content="#0b6e75"><link rel="icon" type="image/png" href="../icon/homestay-192.png"><link rel="apple-touch-icon" href="../icon/homestay-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be&#43;Vietnam&#43;Pro:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
 <style>
 :root{--bg:#f4f6f7;--card:#fff;--ink:#132a2d;--ink2:#566b6e;--ink3:#8a9b9d;--line:#e1e7e8;--acc:#0b6e75;--acc2:#e1f0f0;--warn:#a86a00;--warn2:#fbecc8;--ok:#2b7a3d;--ok2:#dcefdf}
 *{box-sizing:border-box}html,body{margin:0}
@@ -59,13 +59,14 @@ label input,label textarea{border:1px solid var(--line);border-radius:10px;paddi
 .load{min-height:70vh;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--ink3);text-align:center;padding:20px}
 .load i{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .lk{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;padding:6px 0;text-align:left}
-</style>
+.mver{text-align:center;font-size:11px;color:#9aa5b1;padding:6px 0 90px}</style>
 </head>
 <body>
 <div id="root"><div class="load"><i></i>&#x110;ang t&#x1ea3;i th&#x1ef1;c &#x111;&#x1a1;n&#x2026;</div></div>
 <script>
- 
-const STATIC_APP = "https://script.google.com/macros/s/AKfycbxd3MT9bJRyroSEM-EsEP3KFx7odVSAvrOo6WaGEoNQUNEOtBDQzzZZpVVM8r-GBhUu/exec";
+/* B\u1ea3n ch\u1ea1y tr\u00ean GitHub Pages: STATIC_APP l\u00e0 link Apps Script (file t\u1ea3i t\u1eeb Nh\u00e0 h\u00e0ng \u2192 Thi\u1ebft l\u1eadp \u2192 M\u00e3 QR g\u1ecdi m\u00f3n) */
+const STATIC_APP = "https://script.google.com/macros/s/AKfycbwZ7aWdG-Y8nofIB_kfEhZsoEEvwu7dAYpU25tN_n5F-ZtwZolBcrFgO9A1puLh1gh7/exec";
+const MENU_VER = "2026.12.04";
 const PARAMS = STATIC_APP ? Object.fromEntries(new URLSearchParams(location.search)) : null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +102,7 @@ function render() {
    <div class="bar"><input type="search" id="q" placeholder="T\u00ecm m\u00f3n\u2026" value="${esc(M.q)}"><div class="chips"><button class="${M.grp ? '' : 'on'}" data-g="">T\u1ea5t c\u1ea3</button>${groups.map(g => `<button class="${g === M.grp ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
    <div class="wrap">${d.ordered.length ? `<button class="lk" data-sheet="done">${CI()}Gi\u1ecf m\u00f3n \u00b7 xem ${d.ordered.length} m\u00f3n \u0111\u00e3 g\u1ecdi \u203a</button>` : ''}
     ${byG.map(g => `<h2>${esc(g)}</h2>${list.filter(m => m.group === g).map(m => `<div class="it">${m.image ? `<div class="im" style="background-image:url('${esc(thumb(m.image))}')"></div>` : `<div class="im">${esc(m.name.slice(0, 1).toUpperCase())}</div>`}<div><b>${esc(m.name)}</b>${m.desc ? `<div class="d">${esc(m.desc)}</div>` : ''}<div class="p">${vnd(m.price)}${m.unit ? ` <span class="d" style="display:inline">/ ${esc(m.unit)}</span>` : ''}</div></div>${step(m.id)}</div>`).join('')}`).join('') || '<div class="note">Kh\u00f4ng t\u00ecm th\u1ea5y m\u00f3n ph\u00f9 h\u1ee3p.</div>'}
-    <div class="note">Gi\u00e1 ch\u01b0a g\u1ed3m VAT v\u00e0 ph\u1ee5 thu (n\u1ebfu c\u00f3). Thanh to\u00e1n t\u1ea1i qu\u1ea7y, chuy\u1ec3n kho\u1ea3n ho\u1eb7c ghi v\u00e0o h\u00f3a \u0111\u01a1n ph\u00f2ng.</div></div>
+    <div class="note">Gi\u00e1 ch\u01b0a g\u1ed3m VAT v\u00e0 ph\u1ee5 thu (n\u1ebfu c\u00f3). Thanh to\u00e1n t\u1ea1i qu\u1ea7y, chuy\u1ec3n kho\u1ea3n ho\u1eb7c ghi v\u00e0o h\u00f3a \u0111\u01a1n ph\u00f2ng.</div><div class="mver" title="${d.ver && MENU_VER && d.ver !== MENU_VER ? 'M\u00e1y ch\u1ee7: ' + esc(d.ver) : ''}">Phi\u00ean b\u1ea3n ${esc(MENU_VER || d.ver || '')}${d.ver && MENU_VER && d.ver !== MENU_VER ? ' \u00b7 c\u1ea7n c\u1eadp nh\u1eadt trang' : ''}</div></div>
    ${count() ? `<button class="cart" data-sheet="cart"><span class="ci">${CART}Gi\u1ecf m\u00f3n \u00b7 ${count()} m\u00f3n</span><span>${vnd(sum())} \u203a</span></button>` : ''}
    ${M.sheet ? sheet() : ''}`;
   bind(); window.scrollTo(0, y);
