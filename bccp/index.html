@@ -1038,7 +1038,7 @@ function viewMore() {
 function viewLogin() {
   return `<div class="login"><div class="lart">
   <div class="brand" style="padding:0"><span class="logo">${ic('mail')}</span><div><b>Đốc đơn hàng</b><small>Bưu điện</small></div></div>
-  <div><h2>Đốc đơn nhanh, theo dõi rõ từng nhân viên</h2><p>Dán kết quả tra cứu, hệ thống tự soạn 3 tin nhắn gửi đơn vị bạn, Bưu điện tỉnh và Tổng Công ty, đồng thời lưu vào Google Sheet.</p>
+  <div><h2>Đốc đơn nhanh, theo dõi rõ từng nhân viên</h2><p>Dán kết quả tra cứu, hệ thống tự soạn các tin nhắn gửi Tổng Công ty, Đơn vị bạn, Bưu điện tỉnh và Lãnh đạo đơn vị, đồng thời lưu vào Google Sheet.</p>
   <svg class="scene" viewBox="0 0 520 220" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b4f86"/><stop offset="1" stop-color="#123f6e"/></linearGradient></defs>
   <rect x="0" y="196" width="520" height="4" rx="2" fill="#ffffff" opacity=".12"/>
   ${[0, 1, 2].map(i => `<g transform="translate(${20 + i * 170} ${30 + i * 18})"><rect width="150" height="${150 - i * 18}" rx="14" fill="url(#g1)" stroke="#ffffff" stroke-opacity=".14"/><rect x="14" y="16" width="38" height="38" rx="10" fill="${['#f5b800', '#7cc4ff', '#9be3b4'][i]}"/><text x="33" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0b2f57" font-family="Be Vietnam Pro,sans-serif">${TAGS[i]}</text>${[70, 86, 102].filter(y => y < 140 - i * 18).map((y, j) => `<rect x="14" y="${y}" width="${[118, 96, 70][j]}" height="8" rx="4" fill="#ffffff" opacity=".22"/>`).join('')}</g>`).join('')}
