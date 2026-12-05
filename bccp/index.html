@@ -220,6 +220,14 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .lcard{margin-bottom:16px}.lchart{width:100%;height:auto;display:block}.lchart .gl{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.lchart .tk{font-size:11px;fill:var(--mut)}
 .lgd{display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 @media(max-width:860px){.ctiles{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.ct{min-height:108px;padding:14px 14px 13px;border-radius:16px}.ct b{font-size:30px}.ct small{font-size:13px}.ct>span:last-child{font-size:12px}.ct .cti{width:32px;height:32px;border-radius:10px}}
+.gtg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.gtg .seg{margin:0}.gtg .seg button{display:inline-flex;align-items:center;gap:6px}
+.ngrp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ngrp>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;background:linear-gradient(90deg,var(--priSoft),transparent)}
+.ngrp>summary::-webkit-details-marker{display:none}.ngrp .gt{flex:1;min-width:0;display:flex;flex-direction:column}.ngrp .gt b{font-size:15.5px}.ngrp .gt small{color:var(--mut);font-size:13px}.ngrp .gt em{color:var(--bad);font-style:normal;font-weight:700}
+.ngrp .gc{min-width:34px;height:28px;padding:0 10px;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.ngrp .gch{color:var(--mut);transition:.2s;display:grid}.ngrp[open] .gch{transform:rotate(90deg)}
+.ngrp>.cards{padding:12px 16px 4px}.ngrp .gft{padding:0 16px 12px;text-align:right}
+@media(max-width:860px){.ngrp>summary{padding:10px 12px}.ngrp>.cards{padding:10px 10px 2px}.ngrp .gft{padding:0 12px 10px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
@@ -708,6 +716,22 @@ function viewMine() {
   return `${head('Đơn của tôi', 'Theo dõi và cập nhật trạng thái các đơn bạn đã đốc', `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}
   ${filterBar(f, S.orders, 'q', false)}<div class="cards">${list.map(o => orderCard(o, false)).join('')}</div>${list.length ? '' : emptyBox(S.orders.length ? 'Không có đơn nào khớp bộ lọc.' : 'Bạn chưa đốc đơn nào. Bấm “Đốc đơn mới” để bắt đầu.')}`;
 }
+// Tài khoản quản lý (admin, lãnh đạo): đơn hàng xếp theo nhóm từng nhân viên. Đã chọn 1 nhân viên thì hiện danh sách thường.
+function groupedCards(list, f) {
+  if (f.nv || f.flat || !list.length) return `${list.length && !f.nv ? groupToggle(f) : ''}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>`;
+  const g = new Map();
+  list.forEach(o => { if (!g.has(o.NhanVien)) g.set(o.NhanVien, { k: o.NhanVien, name: o.HoTenNV || o.NhanVien, os: [] }); g.get(o.NhanVien).os.push(o) });
+  const t = today(), closed = f.closed || (f.closed = {});
+  const groups = [...g.values()].sort((a, b) => b.os.length - a.os.length || a.name.localeCompare(b.name, 'vi'));
+  return groupToggle(f) + groups.map(x => {
+    const dang = x.os.filter(o => o.TrangThai === 'Đang đốc'), over = dang.filter(o => o.NgayDenBCP && daysBetween(o.NgayDenBCP, t) >= 5).length;
+    return `<details class="ngrp" data-grp="${esc(x.k)}"${closed[x.k] ? '' : ' open'}><summary>${avatar(x.name, x.k)}<div class="gt"><b>${esc(x.name)}</b><small>${x.os.length} đơn${dang.length ? ` · ${dang.length} đang đốc` : ''}${over ? ` · <em>${over} treo ≥5 ngày</em>` : ''}</small></div><span class="gc">${x.os.length}</span><span class="gch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></summary>
+    <div class="cards">${x.os.map(o => orderCard(o, false)).join('')}</div><div class="gft"><button class="linkbtn" data-onlynv="${esc(x.k)}">Chỉ xem đơn của ${esc(x.name)}</button></div></details>`;
+  }).join('');
+}
+const groupToggle = f => `<div class="gtg"><span class="hint" style="margin:0">Hiển thị:</span><div class="seg sm"><button class="${f.flat ? '' : 'on'}" data-gflat="0">${ic('users', 'width:15px;height:15px')}Theo nhân viên</button><button class="${f.flat ? 'on' : ''}" data-gflat="1">${ic('list', 'width:15px;height:15px')}Danh sách</button></div>${f.flat ? '' : '<button class="linkbtn" data-gall="1">Mở / thu gọn tất cả</button>'}</div>`;
+// Ghi nhớ nhóm đang mở/thu gọn khi vẽ lại
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('ngrp') && S.af) (S.af.closed = S.af.closed || {})[d.dataset.grp] = !d.open }, true);
 function viewAll(title = 'Tất cả đơn') {
   const f = S.af || (S.af = { q: '', st: 'Đang đốc', nv: '', ld: isLD() });
   if (!S.allOrders) return head(title, 'Đang tải dữ liệu…');
@@ -722,7 +746,7 @@ function viewAll(title = 'Tất cả đơn') {
   const unitNote = isLD() ? (unitOfUser(S.user) ? `<div class="note info" style="margin:0 0 12px">${ic('users')}<span>Bạn đang xem đơn của đơn vị <b>${esc(unitName(S.user))}</b> (${new Set(S.allOrders.map(o => o.NhanVien)).size} nhân viên).</span></div>` : `<div class="note bad" style="margin:0 0 12px">${ic('alert')}<span>Tài khoản lãnh đạo chưa có <b>mã đơn vị</b> nên chưa xem được đơn của nhân viên. Nhờ quản trị viên nhập Mã đơn vị ở menu Tài khoản.</span></div>`) : '';
   const unitSel = units.length > 1 ? `<select id="adv" style="width:auto;margin:0 0 12px" aria-label="Lọc theo đơn vị"><option value="">Tất cả đơn vị (${units.length})</option>${units.map(u => `<option${unitKey(u) === unitKey(f.dv) ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : '';
   const reqBar = isMgr() ? unitNote + unitSel + `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
-  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}<div class="cards">${list.map(o => orderCard(o, true)).join('')}</div>${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
+  return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}${groupedCards(list, f)}${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
 }
 
 /* ============ TỔNG QUAN & PHÂN TÍCH ============ */
@@ -1383,6 +1407,9 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.view) return go(d.view);
+  if (d.gflat !== undefined) { S.af.flat = d.gflat === '1'; render(); return }
+  if (d.gall) { const ds = [...document.querySelectorAll('details.ngrp')], open = ds.some(x => !x.open); S.af.closed = {}; ds.forEach(x => { x.open = open; S.af.closed[x.dataset.grp] = !open }); return }
+  if (d.onlynv) { S.af.nv = d.onlynv; render(); window.scrollTo(0, 0); return }
   if (d.call) { launchApp('tel:' + d.call); return }
   if (d.zalo || d.viber) {
     const app = d.zalo ? 'zalo' : 'viber', phone = d.zalo || d.viber;
