@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
+/* Mở file này trên GitHub Pages (không phải Apps Script): chuyển sang trang chạy app baohiem.html */
+(function(){try{if(/github\.io$/i.test(location.hostname)){location.replace("../baohiem.html")}}catch(e){}})();
 (function(){try{var ua=navigator.userAgent||"",sw=Math.min(screen.width||9999,screen.height||9999),touch=(navigator.maxTouchPoints||0)>0;
 if(/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|Zalo|FBAN|FBAV/i.test(ua)||(touch&&sw<=600)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua)))document.documentElement.classList.add("is-mobile")}catch(e){}})();
 </script>
@@ -597,7 +599,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 <!-- ============ SPLASH ============ -->
 <div id="splash" class="splash"><div style="text-align:center;max-width:420px;padding:0 20px">
   <div class="spinner"></div><div id="splashText">Đang tải…</div>
-  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản 2026.12.05-a · <span id="splashSec">0</span>s</div>
+  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản 2026.12.05-b · <span id="splashSec">0</span>s</div>
   <div class="alert err" id="splashErr" hidden style="margin-top:16px;text-align:left;word-break:break-word"></div>
   <div id="splashAct" hidden style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="btn" type="button" id="splashReload">Tải lại trang</button>
@@ -671,7 +673,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
       <button class="btn primary lg" type="submit" id="lgBtn">Đăng nhập</button>
       <p class="muted small" style="margin:0;text-align:center"><button type="button" class="linkbtn" id="btnForgot">Quên mật khẩu?</button> <span id="forgotHint">Gửi yêu cầu hỗ trợ qua Zalo cho quản trị viên.</span></p>
       <div class="auth-foot" id="authFoot"></div>
-      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản 2026.12.05-a</div>
+      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản 2026.12.05-b</div>
     </form>
 
     <!-- forced password change -->
