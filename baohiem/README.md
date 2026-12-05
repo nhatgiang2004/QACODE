@@ -1,12 +1,15 @@
-# Sổ Khách hàng Bảo hiểm (Google Apps Script)
+# Quản lý Bảo hiểm
 
-Mã nguồn app chạy trong Google Apps Script, đọc và ghi trực tiếp Google Sheet. **Mở app tại https://nhatgiang2004.github.io/QACODE/baohiem.html**. Các file trong thư mục này là mã nguồn để dán vào Apps Script, không tự chạy trên GitHub (mở Index.html ở đây sẽ tự chuyển sang baohiem.html).
+**Mở app:** https://nhatgiang2004.github.io/QACODE/baohiem/
 
-- `Code.gs`: dán vào file Code.gs trong Apps Script
-- `Index.html`: dán vào file HTML tên **Index** trong Apps Script
-- `HUONG-DAN-CAI-DAT.md`: cài đặt, triển khai, phân quyền, nhập DS tái tục
+`index.html` là trang mở app: hiện màn chờ, rồi nhúng app Google Apps Script (biến `APP_URL`). Trên điện thoại bấm "Thêm vào Màn hình chính" để có icon.
 
-Sau khi dán: **Triển khai → Quản lý triển khai → sửa → Phiên bản mới → Triển khai** (giữ nguyên link, baohiem.html không cần sửa).
-Kiểm tra số phiên bản ở cuối màn đăng nhập.
+## Mã nguồn (thư mục `src/`)
+App chạy trong Google Apps Script, đọc và ghi trực tiếp Google Sheet, nên code không tự chạy trên GitHub:
+- `src/Code.gs`: dán vào file Code.gs trong Apps Script
+- `src/Index.html`: dán vào file HTML tên **Index** trong Apps Script
+- `src/HUONG-DAN-CAI-DAT.md`: cài đặt, triển khai, phân quyền, nhập DS tái tục
 
-Phiên bản hiện tại: **2026.12.05-b**: nhập danh sách tái tục của Bưu điện tỉnh theo điểm bán.
+Sau khi dán: **Triển khai → Quản lý triển khai → sửa → Phiên bản mới → Triển khai**. Link giữ nguyên nên `index.html` không cần sửa. Nếu tạo triển khai mới (link mới), sửa `APP_URL` trong `index.html` (và `../baohiem.html`).
+
+Phiên bản hiện tại: **2026.12.05-c** (xem ở cuối màn đăng nhập).
