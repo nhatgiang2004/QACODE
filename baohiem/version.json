@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.07-c",
+  "version": "2026.12.07-d",
   "date": "07/12/2026",
   "notes": [
-    "Mục Phân giao: giao hàng loạt hợp đồng chưa có người theo dõi, gom theo điểm bán, có gợi ý người nhận",
-    "Giao cả nhóm điểm bán tự ghi nhớ vào TAIKHOAN để lần nhập sau tự gán",
-    "Nhắc trên Tổng quan và nút Phân giao ngay sau khi nhập DS tái tục",
-    "Tự gán điểm bán theo tab DANHMUC, đổi tên app thành Tái tục Bảo hiểm (2026.12.07-b)"
+    "Phân giao hiện đầy đủ thông tin khách: địa bàn (xã/phường), địa chỉ, điểm bán, hợp đồng, hiệu lực, phí, NV bán cũ",
+    "Gom theo điểm bán / địa bàn / NV bán cũ; gợi ý người nhận theo khách quen (cùng số điện thoại)",
+    "Nhập DS tái tục lưu thêm cột NV bán (DS tỉnh)",
+    "Mục Phân giao khách hàng chưa có người theo dõi (2026.12.07-c)"
   ]
 }

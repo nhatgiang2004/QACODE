@@ -104,6 +104,8 @@ Sau khi nhập DS tái tục, hợp đồng nào chưa tự gán được ngư�
 - Hợp đồng được **gom theo điểm bán**. Mỗi nhóm có ô **Giao cả nhóm cho…** (gợi ý sẵn người khai điểm bán đó trong TAIKHOAN/DANHMUC) → **Giao N**. Khi giao cả nhóm, điểm bán được **ghi nhớ vào TAIKHOAN** của người nhận, nên lần nhập sau tự gán.
 - Chọn lẻ: bấm vào từng dòng (hoặc ô chọn cả nhóm) → thanh **Đã chọn** → chọn người → **Giao**. Có thể chọn **Bỏ giao** để trả về "chưa giao".
 - **Gán luôn điểm bán của người nhận**: hợp đồng chưa có điểm bán sẽ nhận điểm bán của người được giao.
+- Mỗi dòng hiện đủ thông tin để biết địa bàn: họ tên, SĐT, **địa bàn** (xã/phường lấy từ địa chỉ; không có địa chỉ thì suy từ điểm bán), địa chỉ, điểm bán + mã BC, loại, biển số, số ấn chỉ cũ, mã HĐ, hiệu lực, phí, trạng thái, **NV bán cũ** (theo file tỉnh), nguồn nhập. Có nhãn **khác điểm bán** khi địa chỉ ở xã khác điểm bán, và **Khách quen của …** khi SĐT đã có hợp đồng do nhân viên khác phụ trách. Nút ✏️ mở hồ sơ đầy đủ.
+- **Gom theo**: điểm bán, địa bàn (xã/phường) hoặc NV bán cũ. Nhóm không có người khai điểm bán sẽ gợi ý theo khách quen.
 - Chuyển sang **Tất cả hợp đồng** để giao lại hợp đồng đã có người phụ trách (VD nhân viên nghỉ việc). Lọc theo điểm bán, nguồn nhập, ô tìm kiếm.
 
 ## Tab DANHMUC: tự gán điểm bán

@@ -603,17 +603,28 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 .as-gh .act .select{min-width:200px}
 .as-gh .sug{font-size:11.5px}
 .as-rows{display:flex;flex-direction:column}
-.as-r{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(0,1.3fr) 110px minmax(0,1.2fr);gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.as-r{display:grid;grid-template-columns:24px minmax(0,1.6fr) minmax(0,1.5fr) minmax(0,1.1fr) 108px 96px minmax(0,1.2fr) 34px;gap:12px;align-items:start;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.as-head{cursor:default;padding:8px 16px;background:var(--surface);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.as-head:hover{background:var(--surface)}
+.as-r small{white-space:normal!important;line-height:1.35}
+.as-reg{color:var(--good)!important;margin-top:2px}
+.as-r .mo{display:none!important}
+.as-reg b{display:inline!important;color:inherit}
+.as-det{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:8px}
+.as-det:hover{background:var(--surface-2);color:var(--accent)}
+.as-r .pill{font-size:10.5px;padding:1px 6px;vertical-align:1px}
 .as-r:hover{background:var(--surface-2)}
 .as-r.on{background:var(--accent-soft)}
 .as-r b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as-r input{margin-top:2px}
 .as-r small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .as-r input,.as-gh input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
 .as-more{padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px}
 .as-empty{padding:40px 16px;text-align:center;color:var(--muted)}
 .as-empty b{display:block;color:var(--good);font-size:16px;margin-bottom:4px}
 @media (max-width:860px){.upd-bar{flex-wrap:wrap}.upd-bar .t{flex:1 1 calc(100% - 40px)}.upd-bar .r{width:100%}.upd-bar .r .btn{flex:1;justify-content:center}}
-@media (max-width:860px){.as-r{grid-template-columns:26px minmax(0,1fr) 92px}.as-r .hm{display:none}.as-bulk .select,.as-gh .act .select{min-width:0;flex:1}}
+@media (max-width:1180px){.as-r{grid-template-columns:24px minmax(0,1.6fr) minmax(0,1.4fr) minmax(0,1fr) 100px minmax(0,1.1fr) 34px}.as-r>div.hm:nth-of-type(5),.as-head>span:nth-child(6){display:none}}
+@media (max-width:860px){.as-head{display:none}.as-r{grid-template-columns:24px minmax(0,1fr) 92px 30px}.as-r .hm{display:none}.as-r .mo{display:block!important}.as-bulk .select,.as-gh .act .select{min-width:0;flex:1}}
 </style>
 </head>
 <body>
@@ -623,6 +634,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></symbol>
   <symbol id="i-assign" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M17 8h5"/><path d="m19.5 5.5 2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
@@ -667,7 +679,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 <!-- ============ SPLASH ============ -->
 <div id="splash" class="splash"><div style="text-align:center;max-width:420px;padding:0 20px">
   <div class="spinner"></div><div id="splashText">Đang tải…</div>
-  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản <span class="appver">2026.12.07-c</span> · <span id="splashSec">0</span>s</div>
+  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản <span class="appver">2026.12.07-d</span> · <span id="splashSec">0</span>s</div>
   <div class="alert err" id="splashErr" hidden style="margin-top:16px;text-align:left;word-break:break-word"></div>
   <div id="splashAct" hidden style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="btn" type="button" id="splashReload">Tải lại trang</button>
@@ -741,7 +753,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
       <button class="btn primary lg" type="submit" id="lgBtn">Đăng nhập</button>
       <p class="muted small" style="margin:0;text-align:center"><button type="button" class="linkbtn" id="btnForgot">Quên mật khẩu?</button> <span id="forgotHint">Gửi yêu cầu hỗ trợ qua Zalo cho quản trị viên.</span></p>
       <div class="auth-foot" id="authFoot"></div>
-      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản <span class="appver">2026.12.07-c</span></div>
+      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản <span class="appver">2026.12.07-d</span></div>
     </form>
 
     <!-- forced password change -->
@@ -952,6 +964,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
             </div>
             <select id="asPoint" class="select" aria-label="Điểm bán"><option value="">Mọi điểm bán</option></select>
             <select id="asSrc" class="select" aria-label="Nguồn nhập"><option value="">Mọi nguồn</option></select>
+            <select id="asBy" class="select" aria-label="Gom theo"><option value="point">Gom theo điểm bán</option><option value="area">Gom theo địa bàn (xã/phường)</option><option value="seller">Gom theo NV bán cũ</option></select>
             <span class="count" id="asCount"></span>
           </div>
           <div class="as-bulk" id="asBulk" hidden>
@@ -1135,6 +1148,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
         <label class="f">Mã bưu cục<input id="f_maBuuCuc" inputmode="numeric" placeholder="VD: 445613" autocomplete="off"></label>
         <label class="f">Số ấn chỉ cũ<input id="f_anChiCu" autocomplete="off"></label>
         <label class="f">Nguồn nhập<input id="f_nguon" disabled></label>
+        <label class="f">NV bán (DS tỉnh)<input id="f_nvBan" disabled></label>
         <label class="f full">Địa chỉ<input id="f_diaChi" autocomplete="off"></label>
         <datalist id="dlPoints"></datalist>
       </fieldset>
@@ -1507,7 +1521,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 (function(){
 "use strict";
 try{
-const APP_VER="2026.12.07-c";   /* phải trùng SERVER_VER trong Code.gs */
+const APP_VER="2026.12.07-d";   /* phải trùng SERVER_VER trong Code.gs */
 const STATUSES=["Đã mua","Đã liên hệ","Chưa liên hệ","Đã nộp","Chưa nộp"];
 const STATUS_T={"Đã mua":"t-good","Đã nộp":"t-good","Đã liên hệ":"t-info","Chưa liên hệ":"t-warn","Chưa nộp":"t-bad"};
 const STATUS_C={"Đã mua":"var(--good)","Đã nộp":"color-mix(in srgb,var(--good) 55%,var(--surface))","Đã liên hệ":"var(--info)","Chưa liên hệ":"var(--warn)","Chưa nộp":"var(--bad)"};
@@ -2522,7 +2536,7 @@ function openEdit(id,preset,title,sub){
   $("dlgSub").textContent=sub||(id?`Dòng ${id} trong tab DATAS`:"Một dòng mới sẽ được thêm vào cuối tab DATAS");
   setType(r.loai);
   for(const k of F){let v=r[k];if((k==="giaAnChi"||k==="giaThucMua")&&v!=null&&v!=="")v=Number(v).toLocaleString("vi-VN");$("f_"+k).value=v==null?"":v}
-  $("f_nguon").value=(id&&r.nguon)||"";$("dlPoints").innerHTML=[...new Set(rows.map(x=>x.diemBan).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join("");
+  $("f_nguon").value=(id&&r.nguon)||"";$("f_nvBan").value=(id&&r.nvBan)||"";$("dlPoints").innerHTML=[...new Set(rows.map(x=>x.diemBan).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join("");
   if(r.trangThai&&![...$("f_trangThai").options].some(o=>o.value===r.trangThai))$("f_trangThai").insertAdjacentHTML("beforeend",`<option>${esc(r.trangThai)}</option>`);
   $("f_trangThai").value=r.trangThai||"Chưa liên hệ";
   if(me.isAdmin){const o=r.owner||"";if(o&&![...$("f_owner").options].some(x=>x.value===o))$("f_owner").insertAdjacentHTML("beforeend",`<option value="${esc(o)}">${esc(o)}</option>`);$("f_owner").value=o}
@@ -2926,7 +2940,7 @@ function suggestOwner(point,code){
 function asRows(){
   const q=norm($("q").value),fp=$("asPoint").value,fs=$("asSrc").value;
   return rows.filter(r=>(asScope==="all"||!r.owner)&&(!fp||(r.diemBan||"")===fp)&&(!fs||(r.nguon||"")===fs)
-    &&(!q||norm([r.ten,r.bienSo,r.dienThoai,r.diemBan,r.maBuuCuc,r.anChiCu,accName(r.owner)].join(" ")).includes(q)));
+    &&(!q||norm([r.ten,r.bienSo,r.dienThoai,r.diemBan,r.maBuuCuc,r.anChiCu,r.diaChi,r.nvBan,r.maHD,accName(r.owner)].join(" ")).includes(q)));
 }
 function accOptions(sel,blank){return(blank?`<option value="">${blank}</option>`:"")+accounts.filter(a=>a.username&&a.trangThai!=="Khoá"&&a.trangThai!=="Khóa").map(a=>`<option value="${esc(a.username)}" ${sel&&a.username===sel?"selected":""}>${esc(a.hoTen||a.username)}${a.boPhan?" · "+esc(a.boPhan):""}</option>`).join("")}
 function renderAssign(){
@@ -2945,25 +2959,40 @@ function renderAssign(){
   const list=asRows();
   for(const id of [...asSelSet])if(!list.some(r=>r.id===id))asSelSet.delete(id);
   $("asCount").textContent=`${list.length} hợp đồng`;
-  const groups={};list.forEach(r=>{const k=(r.diemBan||"")+"|"+(r.maBuuCuc||"");(groups[k]=groups[k]||{point:r.diemBan||"",code:r.maBuuCuc||"",rows:[]}).rows.push(r)});
-  const G=Object.values(groups).sort((a,b)=>(!a.point-!b.point)||b.rows.length-a.rows.length);
+  const by=$("asBy").value,REG=regularsMap();
+  const groups={};list.forEach(r=>{
+    let k,lab,code="",point="";
+    if(by==="area"){const a=areaOf(r);k="a|"+norm(a.name);lab=a.name}
+    else if(by==="seller"){k="s|"+norm(r.nvBan);lab=r.nvBan?(/^cas$/i.test(r.nvBan)?"Cas (hệ thống tỉnh)":r.nvBan):""}
+    else{k=(r.diemBan||"")+"|"+(r.maBuuCuc||"");lab=r.diemBan||"";code=r.maBuuCuc||"";point=r.diemBan||""}
+    const g=groups[k]=groups[k]||{label:lab,point,code,rows:[],pts:{}};g.rows.push(r);if(r.diemBan)g.pts[r.diemBan+"|"+(r.maBuuCuc||"")]=1;
+  });
+  const G=Object.values(groups).sort((a,b)=>(!a.label-!b.label)||b.rows.length-a.rows.length);
   if(!G.length){
     $("asGroups").innerHTML=asScope==="none"&&!$("asPoint").value&&!$("q").value?`<div class="as-empty"><b>Đã giao hết</b>Mọi hợp đồng đều có người theo dõi.</div>`:`<div class="as-empty">Không có hợp đồng phù hợp bộ lọc.</div>`;
   }else $("asGroups").innerHTML=G.map((g,gi)=>{
-    const sug=suggestOwner(g.point,g.code),allSel=g.rows.every(r=>asSelSet.has(r.id)),key=g.point+"|"+g.code,open=asOpen[key]||G.length===1,show=open?g.rows:g.rows.slice(0,8);
+    if(!g.point&&Object.keys(g.pts).length===1){const[p0,c0]=Object.keys(g.pts)[0].split("|");g.point=p0;g.code=c0}
+    let sug=suggestOwner(g.point,g.code),sugWhy="khai điểm bán";
+    if(!sug){const cnt={};g.rows.forEach(r=>{const x=regularOf(r,REG);if(x)cnt[x.u]=(cnt[x.u]||0)+1});const b=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(b){sug=accounts.find(a=>a.username===b[0])||null;sugWhy=`khách quen (${b[1]}/${g.rows.length})`}}
+    const allSel=g.rows.every(r=>asSelSet.has(r.id)),key=g.point+"|"+g.code,open=asOpen[key]||G.length===1,show=open?g.rows:g.rows.slice(0,8);
     return`<div class="as-g" data-as-g="${gi}">
       <div class="as-gh"><input type="checkbox" data-as-gsel="${gi}" ${allSel?"checked":""} aria-label="Chọn cả nhóm">
-        <div class="t"><b>${esc(g.point||"Chưa có điểm bán")}</b><small>${g.code?"Mã BC "+esc(g.code)+" · ":""}${g.rows.length} hợp đồng${sug?"":(g.point?" · chưa có tài khoản nào khai điểm bán này":"")}</small></div>
+        <div class="t"><b>${esc(g.label||(by==="area"?"Chưa rõ địa bàn":by==="seller"?"Không có tên NV bán":"Chưa có điểm bán"))}</b><small>${by!=="point"&&Object.keys(g.pts).length?esc(Object.keys(g.pts).map(x=>x.split("|")[0]).slice(0,3).join(", "))+(Object.keys(g.pts).length>3?"…":"")+" · ":""}${g.code&&by==="point"?"Mã BC "+esc(g.code)+" · ":""}${g.rows.length} hợp đồng${sug?"":(g.point?" · chưa có tài khoản nào khai điểm bán này":"")}</small></div>
         <div class="act"><select class="select" data-as-gto="${gi}">${accOptions(sug?sug.username:"","Giao cả nhóm cho…")}</select>
-          ${sug?`<span class="pill plain t-good sug">Gợi ý: ${esc(sug.hoTen||sug.username)}</span>`:""}
+          ${sug?`<span class="pill plain t-good sug" title="Gợi ý theo ${esc(sugWhy)}">Gợi ý: ${esc(sug.hoTen||sug.username)} · ${esc(sugWhy)}</span>`:""}
           <button class="btn sm primary" type="button" data-as-ggo="${gi}">Giao ${g.rows.length}</button></div>
       </div>
-      <div class="as-rows">${show.map(r=>{const d=dueInfo(r),n=listName(r.ten);return`<div class="as-r ${asSelSet.has(r.id)?"on":""}" data-as-id="${esc(r.id)}">
+      <div class="as-rows"><div class="as-r as-head" aria-hidden="true"><span></span><span>Khách hàng</span><span class="hm">Địa bàn · điểm bán</span><span class="hm">Hợp đồng</span><span>Hiệu lực</span><span class="hm">Phí</span><span class="hm">Bán cũ / phụ trách</span><span></span></div>${show.map(r=>{const d=dueInfo(r),n=listName(r.ten),a=areaOf(r),rg=regularOf(r,REG);
+        const pa=areaOf({diemBan:r.diemBan}).name,mis=a.from==="addr"&&/^Xã /.test(pa)&&norm(pa)!==norm(a.name);
+        return`<div class="as-r ${asSelSet.has(r.id)?"on":""}" data-as-id="${esc(r.id)}">
         <input type="checkbox" ${asSelSet.has(r.id)?"checked":""} tabindex="-1" aria-label="Chọn">
-        <div><b>${esc(n.main)}</b><small>${esc([r.dienThoai,n.sub].filter(Boolean).join(" · "))||"&nbsp;"}</small></div>
-        <div class="hm"><b>${esc(r.loai||"")}</b><small>${esc(r.bienSo||r.anChiCu||"")}</small></div>
-        <div><b>${fmtDate(r.denNgay)||"—"}</b><small>${d&&d.days!=null&&!isNaN(d.days)?(d.days<0?"Quá "+(-d.days)+" ngày":"Còn "+d.days+" ngày"):""}</small></div>
-        <div class="hm"><b>${esc(accName(r.owner))}</b><small>${esc(r.nguon||"")}</small></div></div>`}).join("")}
+        <div><b>${esc(n.main)}</b><small>${r.dienThoai?phoneLink(r.dienThoai):'<span class="muted">Không có SĐT</span>'}${n.sub?" · "+esc(n.sub):""}</small><small class="mo">${esc([a.name,r.diemBan&&r.diemBan!==a.name?r.diemBan:"",r.loai,r.bienSo].filter(Boolean).join(" · "))}${r.nvBan?" · bán: "+esc(r.nvBan):""}</small>${rg?`<small class="as-reg">Khách quen của <b>${esc(accName(rg.u))}</b> (${rg.n} HĐ)</small>`:""}</div>
+        <div class="hm"><b>${esc(a.name||"—")}${mis?' <span class="pill plain t-warn" title="Địa chỉ khác địa bàn điểm bán">khác điểm bán</span>':""}</b><small>${esc(r.diaChi||"")}${r.diaChi?"<br>":""}${esc(r.diemBan||"Chưa có điểm bán")}${r.maBuuCuc?" · BC "+esc(r.maBuuCuc):""}</small></div>
+        <div class="hm"><b>${esc(r.loai||"—")}</b><small>${esc(r.bienSo||"")}${r.anChiCu&&r.anChiCu!==r.bienSo?"<br>Ấn chỉ cũ "+esc(r.anChiCu):""}${r.maHD?"<br>"+esc(r.maHD):""}</small></div>
+        <div><b>${fmtDate(r.denNgay)||"—"}</b><small>${r.tuNgay?"từ "+fmtDate(r.tuNgay)+"<br>":""}${d&&d.days!=null&&!isNaN(d.days)?(d.days<0?"Quá "+(-d.days)+" ngày":"Còn "+d.days+" ngày"):""}</small></div>
+        <div class="hm"><b>${r.giaAnChi?money(r.giaAnChi):"—"}</b><small>${esc(r.trangThai||"")}</small></div>
+        <div class="hm"><b>${esc(r.nvBan?(/^cas$/i.test(r.nvBan)?"Cas (hệ thống)":r.nvBan):"—")}</b><small>Phụ trách: ${esc(accName(r.owner))}${r.nguon?"<br>"+esc(r.nguon):""}</small></div>
+        <button class="icon-btn as-det" type="button" data-as-det="${esc(r.id)}" title="Xem đầy đủ / sửa" aria-label="Chi tiết"><svg class="i"><use href="#i-edit"/></svg></button></div>`}).join("")}
       ${!open&&g.rows.length>8?`<div class="as-more"><button class="btn sm" type="button" data-as-more="${esc(key)}">Xem thêm ${g.rows.length-8} hợp đồng</button></div>`:""}</div>
     </div>`}).join("");
   asGroupsCache=G;
@@ -2971,6 +3000,19 @@ function renderAssign(){
   if(!$("asTo").options.length||$("asTo").dataset.n!==String(accounts.length)){$("asTo").innerHTML=accOptions("","Giao cho…")+'<option value="-">— Bỏ giao (chưa giao) —</option>';$("asTo").dataset.n=String(accounts.length)}
 }
 let asGroupsCache=[];
+/* Địa bàn: xã/phường trong địa chỉ; không có địa chỉ thì suy từ điểm bán (Điểm BĐVHX Thiệu Giang → Xã Thiệu Giang) */
+function areaOf(r){
+  const m=/(Xã|Phường|Thị trấn|TT\.?)\s+([^\-,;]+)/i.exec(r.diaChi||"");
+  if(m)return{name:(/^tt/i.test(m[1])?"Thị trấn":m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase())+" "+m[2].trim(),from:"addr"};
+  const p=String(r.diemBan||"").trim();if(!p)return{name:"",from:""};
+  const v=/^(điểm\s+)?(bđvhx|bdvhx|vhx|bưu điện văn hoá xã|bưu điện văn hóa xã)\s+/i;
+  return{name:v.test(p)?"Xã "+p.replace(v,"").trim():p,from:"point"};
+}
+function phoneKey(p){return String(p||"").replace(/\D/g,"").replace(/^84/,"0")}
+function regularsMap(){
+  const m={};rows.forEach(r=>{const k=phoneKey(r.dienThoai);if(k.length<9||!r.owner)return;(m[k]=m[k]||{})[r.owner]=(m[k][r.owner]||0)+1});return m;
+}
+function regularOf(r,M){const k=phoneKey(r.dienThoai),o=M[k];if(!o)return null;const best=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return best&&best[0]!==r.owner?{u:best[0],n:best[1]}:null}
 async function doAssign(list,to,nho){
   if(!list.length)return;
   if(!to){toast("Chọn người nhận trước",true);return}
@@ -2992,14 +3034,15 @@ $("asGroups").addEventListener("click",e=>{
     if(!to){toast("Chọn người nhận cho nhóm này",true);return}
     gg.disabled=true;gg.textContent="Đang giao…";
     doAssign(g.rows,to,g.point||g.code?[{maBuuCuc:g.code,diemBan:g.point}]:[]);return}
-  if(e.target.closest("select"))return;
+  const det=e.target.closest("[data-as-det]");if(det){openEdit(det.dataset.asDet);return}
+  if(e.target.closest("select")||e.target.closest("a"))return;
   const r=e.target.closest("[data-as-id]");if(!r)return;
   const id=r.dataset.asId;asSelSet.has(id)?asSelSet.delete(id):asSelSet.add(id);renderAssign();
 });
 $("asGo").addEventListener("click",async()=>{const list=rows.filter(r=>asSelSet.has(r.id));const b=$("asGo");b.disabled=true;await doAssign(list,$("asTo").value,null);b.disabled=false});
 $("asClear").addEventListener("click",()=>{asSelSet.clear();renderAssign()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-as-scope]");if(!b)return;asScope=b.dataset.asScope;asSelSet.clear();renderAssign()});
-["asPoint","asSrc"].forEach(id=>$(id).addEventListener("input",renderAssign));
+["asPoint","asSrc","asBy"].forEach(id=>$(id).addEventListener("input",()=>{asOpen={};renderAssign()}));
 $("q").addEventListener("input",()=>{if(view==="assign")renderAssign()});
 document.addEventListener("click",e=>{if(e.target.closest("[data-go-assign]")){document.querySelectorAll("dialog[open]").forEach(d=>d.close());asScope="none";showView("assign")}});
 

@@ -51,10 +51,11 @@ const HEADERS = {
   diemBan:    ['diem ban'],
   diaChi:     ['dia chi'],
   anChiCu:    ['so an chi cu'],
-  nguon:      ['nguon nhap']
+  nguon:      ['nguon nhap'],
+  nvBan:      ['nv ban (ds tinh)', 'nv ban ds tinh', 'nv ban', 'nhan vien ban']
 };
 // Cột phụ trên DATAS: app tự thêm khi lần đầu cần ghi (nhập DS tái tục, sửa hợp đồng)
-const EXTRA_HEADERS = { maBuuCuc: 'Mã bưu cục', diemBan: 'Điểm bán', diaChi: 'Địa chỉ', anChiCu: 'Số ấn chỉ cũ', nguon: 'Nguồn nhập' };
+const EXTRA_HEADERS = { maBuuCuc: 'Mã bưu cục', diemBan: 'Điểm bán', diaChi: 'Địa chỉ', anChiCu: 'Số ấn chỉ cũ', nguon: 'Nguồn nhập', nvBan: 'NV bán (DS tỉnh)' };
 const TEXT_KEYS = ['dienThoai', 'owner', 'bienSo', 'maBuuCuc', 'anChiCu'];   // giữ nguyên dạng chữ (số 0 ở đầu, số dài)
 
 // Thứ tự cột tab TAIKHOAN — không đổi thứ tự cột trên Sheet
@@ -781,6 +782,7 @@ function analyzeImport_(rows, assign) {
           if (!ex.denNgay && r.denNgay) f.denNgay = r.denNgay;
           if (!ex.giaAnChi && r.phi) f.giaAnChi = r.phi;
           ['maBuuCuc', 'diemBan', 'diaChi', 'anChiCu'].forEach(k => { if (!ex[k] && r[k]) f[k] = r[k]; });
+          if (!ex.nvBan && r.nhanVien) f.nvBan = r.nhanVien;
           if (!ex.owner) f.owner = '@';                     // gán theo nhóm khi ghi
           it.fill = f;
           const real = Object.keys(f).filter(k => k !== 'owner' || g.owner);
@@ -853,7 +855,7 @@ function nhapTaiTuc(token, rows, opts) {
         return {
           loai: r.loai, ten: r.ten, bienSo: r.bienSo, dienThoai: r.dienThoai, trangThai: st,
           tuNgay: r.tuNgay, denNgay: r.denNgay, giaAnChi: r.phi, owner: gmap[it.group].owner || '',
-          maHD: 'HD' + pad6_(++max), maBuuCuc: r.maBuuCuc, diemBan: r.diemBan, diaChi: r.diaChi, anChiCu: r.anChiCu, nguon: nguon
+          maHD: 'HD' + pad6_(++max), maBuuCuc: r.maBuuCuc, diemBan: r.diemBan, diaChi: r.diaChi, anChiCu: r.anChiCu, nguon: nguon, nvBan: r.nhanVien
         };
       });
       const tz = tz_();
@@ -1272,7 +1274,7 @@ function clearResetRequest(token, username) {
 /* ======================= Cấu hình đơn vị ======================= */
 
 // Phiên bản mã nguồn: phải trùng APP_VER trong Index (cảnh báo khi chỉ dán 1 trong 2 file)
-const SERVER_VER = '2026.12.07-c';
+const SERVER_VER = '2026.12.07-d';
 // Nơi đăng phiên bản mới (GitHub Pages) và mã nguồn để cập nhật
 const UPDATE_URL = 'https://nhatgiang2004.github.io/QACODE/baohiem/version.json';
 const SOURCE_URL = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/baohiem/src/';
@@ -1693,7 +1695,7 @@ function readRows_() {
       maHD: String(getD('maHD') || '').trim(),
       maBuuCuc: String(getD('maBuuCuc') || '').trim(), diemBan: String(getD('diemBan') || '').trim(),
       diaChi: String(getD('diaChi') || '').trim(), anChiCu: String(getD('anChiCu') || '').trim(),
-      nguon: String(getD('nguon') || '').trim()
+      nguon: String(getD('nguon') || '').trim(), nvBan: String(getD('nvBan') || '').trim()
     });
   }
   return out;
