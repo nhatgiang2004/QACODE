@@ -1,4 +1,4 @@
-# Cài đặt Web App "Sổ Khách hàng Bảo hiểm" (có đăng nhập & phân quyền)
+# Cài đặt Web App "Tái tục Bảo hiểm" (có đăng nhập & phân quyền)
 
 Web app đọc và ghi trực tiếp vào Google Sheet *Datas Khách hàng đăng ký mua Bảo hiểm*:
 - Tab **DATAS**: khách hàng và hợp đồng. Script tự thêm cột **Tài khoản phụ trách** ở cuối tab.
@@ -92,11 +92,25 @@ Mở **https://nhatgiang2004.github.io/QACODE/baohiem/** trên điện thoại:
 - **iPhone (Safari):** nút **Chia sẻ** → **Thêm vào MH chính** → **Thêm**.
 - Mở từ Zalo/Facebook: bấm **⋯ → Mở bằng trình duyệt** trước.
 
-Biểu tượng tên **Bảo hiểm** (khiên trắng trên nền xanh ngọc), mở toàn màn hình như app.
+Biểu tượng tên **Tái tục Bảo hiểm** (khiên trắng trên nền xanh ngọc), mở toàn màn hình như app.
 
 ## Bố cục màu
 
 **Cấu hình → Bố cục màu của app:** chọn 1 trong 9 bộ màu (Ngọc lam PTI, Xanh biển, Bưu điện, Lục bảo, Tím hoàng gia, Hồng san hô, Đỏ đô, Cam hoàng hôn, Than chì) hoặc **Tuỳ chỉnh** (màu nền menu + màu nhấn). Bấm là xem thử ngay; **Lưu cấu hình** để áp dụng cho mọi người (menu, màn đăng nhập, nút bấm, thanh trạng thái điện thoại). Có tự đổi theo chế độ tối của máy.
+
+## Tab DANHMUC: tự gán điểm bán
+
+Tạo tab **DANHMUC** với các cột **Mã bưu cục | Điểm bán | Tên nhân viên** (tuỳ chọn thêm cột **Tài khoản** = tên đăng nhập để chỉ định chính xác). Mỗi điểm bán một dòng.
+
+App tìm tài khoản phụ trách cho từng điểm bán theo thứ tự:
+1. Cột **Tài khoản** trong DANHMUC (nếu có).
+2. **Tên nhân viên** = Họ tên (hoặc Tên trên DS tỉnh) trong TAIKHOAN; trùng tên thì chọn người có **Bộ phận** khớp điểm bán.
+3. Tên chưa có tài khoản → tài khoản có **Bộ phận** khớp điểm bán (VD bộ phận "VHX Thiệu Giang" ≈ "Điểm BĐVHX Thiệu Giang"). So có giữ dấu thanh: "Thiệu Hóa" khác "Thiệu Hòa".
+4. Không tìm được → "Chưa có tài khoản": tạo tài khoản hoặc ghi cột Tài khoản.
+
+**Tài khoản → Đối chiếu DANHMUC điểm bán** cho xem kết quả từng điểm bán, rồi **Áp dụng**: ghi Mã bưu cục/Điểm bán vào TAIKHOAN và gán điểm bán cho hợp đồng cũ chưa có (theo người phụ trách).
+Khi **nhập DS tái tục**, người phụ trách được gán theo: TAIKHOAN (mã BC/điểm bán đã khai) → DANHMUC → tên nhân viên trong file → bộ phận. Dòng ghi nhân viên "Cas" vẫn tự gán đúng nhờ DANHMUC.
+**Hợp đồng mới** tự nhận điểm bán của người phụ trách (khi người đó có đúng 1 điểm bán).
 
 ## Nhập danh sách tái tục của Bưu điện tỉnh (Quản trị)
 

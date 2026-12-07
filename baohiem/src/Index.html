@@ -10,7 +10,7 @@
 (function(){try{var ua=navigator.userAgent||"",sw=Math.min(screen.width||9999,screen.height||9999),touch=(navigator.maxTouchPoints||0)>0;
 if(/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|Zalo|FBAN|FBAV/i.test(ua)||(touch&&sw<=600)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua)))document.documentElement.classList.add("is-mobile")}catch(e){}})();
 </script>
-<title>Sổ Khách hàng Bảo hiểm</title>
+<title>Tái tục Bảo hiểm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
@@ -640,7 +640,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 <!-- ============ SPLASH ============ -->
 <div id="splash" class="splash"><div style="text-align:center;max-width:420px;padding:0 20px">
   <div class="spinner"></div><div id="splashText">Đang tải…</div>
-  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản <span class="appver">2026.12.07-a</span> · <span id="splashSec">0</span>s</div>
+  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản <span class="appver">2026.12.07-b</span> · <span id="splashSec">0</span>s</div>
   <div class="alert err" id="splashErr" hidden style="margin-top:16px;text-align:left;word-break:break-word"></div>
   <div id="splashAct" hidden style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="btn" type="button" id="splashReload">Tải lại trang</button>
@@ -714,7 +714,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
       <button class="btn primary lg" type="submit" id="lgBtn">Đăng nhập</button>
       <p class="muted small" style="margin:0;text-align:center"><button type="button" class="linkbtn" id="btnForgot">Quên mật khẩu?</button> <span id="forgotHint">Gửi yêu cầu hỗ trợ qua Zalo cho quản trị viên.</span></p>
       <div class="auth-foot" id="authFoot"></div>
-      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản <span class="appver">2026.12.07-a</span></div>
+      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản <span class="appver">2026.12.07-b</span></div>
     </form>
 
     <!-- forced password change -->
@@ -1006,6 +1006,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
           <div class="toolbar">
             <select id="fDept" class="select" aria-label="Bộ phận"><option value="">Mọi bộ phận</option></select>
             <span class="count" id="countAcc"></span>
+            <button class="btn sm" type="button" data-dm><svg class="i" style="width:15px;height:15px"><use href="#i-sheet"/></svg>Đối chiếu DANHMUC điểm bán</button>
             <button class="btn primary sm" type="button" id="btnAddAcc"><svg class="i"><use href="#i-plus"/></svg>Thêm tài khoản</button>
           </div>
           <div class="tablewrap">
@@ -1173,7 +1174,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
         </fieldset>
         <fieldset>
           <legend>Gán người phụ trách theo điểm bán</legend>
-          <div class="full imp-bulk"><span class="muted small" id="impGrpNote"></span><select id="impAllOwner" class="select"><option value="">Gán nhanh các nhóm chưa khớp…</option></select></div>
+          <div class="full imp-bulk"><span class="muted small" id="impGrpNote"></span><button class="btn sm" type="button" data-dm>Xem đối chiếu DANHMUC</button><select id="impAllOwner" class="select"><option value="">Gán nhanh các nhóm chưa khớp…</option></select></div>
           <div class="full tablewrap imp-tw"><table class="imp-t"><thead><tr><th class="nosort">Điểm bán</th><th class="nosort">NV trong file</th><th class="nosort num">Dòng</th><th class="nosort">Gán cho</th></tr></thead><tbody id="impGroups"></tbody></table></div>
         </fieldset>
         <fieldset>
@@ -1234,6 +1235,39 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
       <div class="imp-file"><svg class="i"><use href="#i-phone"/></svg><div style="min-width:0"><b><a id="instLink" class="phone" target="_blank" rel="noopener" style="word-break:break-all;white-space:normal"></a></b><small id="instNote"></small></div><button class="btn sm" type="button" id="instCopy">Sao chép link</button></div>
     </div>
     <div class="sh-f"><span></span><div class="r"><button class="btn primary" type="button" data-close>Đã hiểu</button></div></div>
+  </form>
+</dialog>
+
+<!-- ============ Đối chiếu DANHMUC điểm bán (admin) ============ -->
+<dialog id="dlgDm" class="sheet wide" aria-labelledby="dmTitle">
+  <form id="dmForm" method="dialog" novalidate>
+    <div class="sh-h band-h">
+      <div><h2 id="dmTitle">Đối chiếu DANHMUC điểm bán</h2><p>Tab DANHMUC (Mã bưu cục · Điểm bán · Tên nhân viên) so với TAIKHOAN để tự gán điểm bán</p></div>
+      <button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sh-b">
+      <div class="alert err" id="dmErr" role="alert" hidden></div>
+      <div class="imp-sum" id="dmSum"></div>
+      <fieldset>
+        <legend>Điểm bán → tài khoản phụ trách</legend>
+        <div class="full tablewrap imp-tw" style="max-height:420px"><table class="imp-t"><thead><tr><th class="nosort">Điểm bán</th><th class="nosort">NV trong DANHMUC</th><th class="nosort">Tài khoản gán</th></tr></thead><tbody id="dmRows"></tbody></table></div>
+        <p class="full muted small" style="margin:0">Muốn chỉ định chính xác, thêm cột <b>Tài khoản</b> (tên đăng nhập) vào tab DANHMUC. Điểm bán chưa có tài khoản: tạo tài khoản cho nhân viên đó, hoặc ghi cột Tài khoản.</p>
+      </fieldset>
+      <fieldset id="dmFree" hidden>
+        <legend>Tài khoản chưa có điểm bán trong DANHMUC</legend>
+        <div class="full" id="dmFreeList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Áp dụng</legend>
+        <label class="ck full"><input type="checkbox" id="dmAcc" checked> <span id="dmAccTxt">Ghi Mã bưu cục &amp; Điểm bán vào TAIKHOAN</span></label>
+        <label class="ck full"><input type="checkbox" id="dmCon" checked> <span id="dmConTxt">Gán điểm bán cho hợp đồng chưa có, theo người phụ trách</span></label>
+        <p class="full muted small" style="margin:0">Từ nay hợp đồng mới tự nhận điểm bán của người phụ trách. Khi nhập DS tái tục, điểm bán trong file tự gán đúng người theo DANHMUC.</p>
+      </fieldset>
+    </div>
+    <div class="sh-f">
+      <span class="muted small" id="dmFoot"></span>
+      <div class="r"><button class="btn" type="button" data-close>Đóng</button><button class="btn primary" type="submit" id="dmGo">Áp dụng</button></div>
+    </div>
   </form>
 </dialog>
 
@@ -1422,7 +1456,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 (function(){
 "use strict";
 try{
-const APP_VER="2026.12.07-a";   /* phải trùng SERVER_VER trong Code.gs */
+const APP_VER="2026.12.07-b";   /* phải trùng SERVER_VER trong Code.gs */
 const STATUSES=["Đã mua","Đã liên hệ","Chưa liên hệ","Đã nộp","Chưa nộp"];
 const STATUS_T={"Đã mua":"t-good","Đã nộp":"t-good","Đã liên hệ":"t-info","Chưa liên hệ":"t-warn","Chưa nộp":"t-bad"};
 const STATUS_C={"Đã mua":"var(--good)","Đã nộp":"color-mix(in srgb,var(--good) 55%,var(--surface))","Đã liên hệ":"var(--info)","Chưa liên hệ":"var(--warn)","Chưa nộp":"var(--bad)"};
@@ -2001,7 +2035,7 @@ function renderThemes(){
 function hexSoft(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function applyCfg(c){
   cfg=c||{};
-  const name=cfg.tenDonVi||"Sổ Khách hàng Bảo hiểm",short=cfg.tenNgan||cfg.tenDonVi||"Sổ Khách hàng",sub=cfg.khauHieu||"Quản lý bảo hiểm";
+  const name=cfg.tenDonVi||"Tái tục Bảo hiểm",short=cfg.tenNgan||cfg.tenDonVi||"Sổ Khách hàng",sub=cfg.khauHieu||"Quản lý bảo hiểm";
   ["authLogo","formLogo","sideLogo","mbLogo"].forEach(id=>setLogo($(id),cfg.logo));
   if($("mbName")){$("mbName").textContent=name;$("mbSub").textContent=sub}
   $("authName").textContent=name;$("authSub").textContent=sub;
@@ -2630,7 +2664,7 @@ function renderImp(){
     return`<tr><td><b>${esc(g.diemBan||"—")}</b><small>Mã BC ${esc(g.maBuuCuc||"—")}</small></td><td>${esc(g.nhanVien||"—")}</td>
       <td class="num"><b>${g.total}</b><small>${c.new} mới${c.update?" · "+c.update+" bổ sung":""}</small></td>
       <td><select data-imp-g="${esc(g.key)}" class="${o?"":"miss"}"><option value="">— Chưa giao —</option>${opts}</select>
-      <span class="pill plain imp-how ${o?(o===g.auto?"t-good":"t-info"):"t-warn"}">${esc(how)}${!o&&g.candidates&&g.candidates.length?": "+esc(g.candidates.map(impAccName).join(", ")):""}</span></td></tr>`}).join("");
+      <span class="pill plain imp-how ${o?(o===g.auto?"t-good":"t-info"):"t-warn"}">${esc(how)}${!o&&g.candidates&&g.candidates.length?": "+esc(g.candidates.map(impAccName).join(", ")):""}</span>${g.note&&o===g.auto?`<small>${esc(g.note)}</small>`:""}</td></tr>`}).join("");
   $("impGroups").querySelectorAll("select[data-imp-g]").forEach(sel=>{sel.value=gOwner(sel.dataset.impG)});
   const cnt={};pv.items.forEach(it=>{cnt[it.action]=(cnt[it.action]||0)+1});
   $("impSeg").innerHTML=`<button type="button" data-imp-f="" aria-pressed="${!IMP.filter}">Tất cả ${pv.items.length}</button>`+Object.keys(IMP_ACT).filter(k=>cnt[k]).map(k=>`<button type="button" data-imp-f="${k}" aria-pressed="${IMP.filter===k}">${IMP_ACT[k][0]} ${cnt[k]}</button>`).join("");
@@ -2764,8 +2798,8 @@ function showInstallHelp(){
   const inShell=!!SHELL;
   let steps;
   if(IN_APPBROWSER)steps=[`Đang mở trong trình duyệt của Zalo/Facebook: bấm <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (${IS_IOS?"Safari":"Chrome"}).`,"Làm tiếp các bước cài bên dưới trong trình duyệt đó."];
-  else if(IS_IOS)steps=[`Mở bằng <b>Safari</b> tại link bên dưới.`,`Bấm nút <b>Chia sẻ</b> <svg class="i"><use href="#i-share"/></svg> ở thanh dưới.`,`Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.`,"Mở app bằng biểu tượng <b>Bảo hiểm</b> vừa tạo."];
-  else steps=[`Mở bằng <b>Chrome</b> tại link bên dưới.`,`Bấm <b>⋮</b> (góc trên phải) → <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào Màn hình chính</b>.`,`Bấm <b>Cài đặt</b>. Biểu tượng <b>Bảo hiểm</b> xuất hiện trên màn hình chính.`];
+  else if(IS_IOS)steps=[`Mở bằng <b>Safari</b> tại link bên dưới.`,`Bấm nút <b>Chia sẻ</b> <svg class="i"><use href="#i-share"/></svg> ở thanh dưới.`,`Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.`,"Mở app bằng biểu tượng <b>Tái tục Bảo hiểm</b> vừa tạo."];
+  else steps=[`Mở bằng <b>Chrome</b> tại link bên dưới.`,`Bấm <b>⋮</b> (góc trên phải) → <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào Màn hình chính</b>.`,`Bấm <b>Cài đặt</b>. Biểu tượng <b>Tái tục Bảo hiểm</b> xuất hiện trên màn hình chính.`];
   $("instSteps").innerHTML=steps.map(s=>`<li>${s}</li>`).join("");
   $("instLink").textContent=APP_HOME;$("instLink").href=APP_HOME;
   $("instNote").textContent=inShell?"":"Bạn đang mở app trực tiếp từ link Google. Hãy mở bằng link trên để cài được biểu tượng.";
@@ -2777,6 +2811,46 @@ document.addEventListener("click",e=>{
 });
 $("instCopy").addEventListener("click",async()=>{const ok=await copyText(APP_HOME);toast(ok?"Đã sao chép link":"Không sao chép được")});
 pingShell();
+
+/* ---------- Đối chiếu DANHMUC điểm bán ---------- */
+let DM=null;
+const DM_HOW={"Cột Tài khoản":"t-good","Tên nhân viên":"t-good","Bộ phận":"t-warn","Trùng tên":"t-bad","Trùng bộ phận":"t-bad","Chưa có tài khoản":"t-bad"};
+async function openDm(){
+  const d=$("dlgDm");$("dmErr").hidden=true;$("dmRows").innerHTML='<tr><td colspan="3" class="muted">Đang đọc tab DANHMUC…</td></tr>';$("dmSum").innerHTML="";$("dmGo").disabled=true;
+  d.showModal();
+  try{DM=await callLong("doiChieuDanhMuc");renderDm()}
+  catch(err){if(cleanMsg(err)==="__handled")return;$("dmErr").hidden=false;$("dmErr").textContent=cleanMsg(err);$("dmRows").innerHTML=""}
+}
+function renderDm(){
+  const L=DM.list,ok=L.filter(x=>x.owner).length,warn=L.filter(x=>x.owner&&x.how==="Bộ phận").length,bad=L.length-ok;
+  const box=(n,l,c)=>`<div class="${c}"><b>${n}</b>${l}</div>`;
+  $("dmSum").innerHTML=box(L.length,"điểm bán trong DANHMUC","t-info")+box(ok-warn,"khớp đúng tài khoản","t-good")+box(warn,"gán theo bộ phận (tên khác)",warn?"t-warn":"t-teal")+box(bad,"chưa có tài khoản",bad?"t-bad":"t-good")+box(DM.contracts.noPoint,"hợp đồng chưa có điểm bán",DM.contracts.noPoint?"t-warn":"t-good");
+  const nm=u=>{const a=DM.accounts.find(x=>x.username===u);return a?(a.hoTen||u):u};
+  $("dmRows").innerHTML=L.slice().sort((a,b)=>(!!a.owner-!!b.owner)||((a.how==="Bộ phận")-(b.how==="Bộ phận"))*-1||String(a.diemBan).localeCompare(b.diemBan,"vi")).map(x=>`<tr>
+    <td><b>${esc(x.diemBan||"—")}</b><small>Mã BC ${esc(x.maBuuCuc||"—")}${x.dupRows&&x.dupRows.length?` · trùng dòng ${x.dupRows.join(", ")}`:""}</small></td>
+    <td>${esc(x.nhanVien||"—")}</td>
+    <td>${x.owner?`<b>${esc(nm(x.owner))}</b><small>${esc(x.owner)}</small>`:'<span class="muted">— chưa gán —</span>'}
+      <span class="pill plain imp-how ${DM_HOW[x.how]||"t-info"}">${esc(x.how)}</span>${x.note?`<small>${esc(x.note)}</small>`:""}${x.candidates&&x.candidates.length?`<small>Có thể: ${esc(x.candidates.map(nm).join(", "))}</small>`:""}</td></tr>`).join("");
+  const free=DM.accounts.filter(a=>!a.inDM&&a.vaiTro!=="Quản trị");
+  $("dmFree").hidden=!free.length;
+  $("dmFreeList").innerHTML=free.map(a=>`<span class="pill plain t-teal">${esc(a.hoTen||a.username)}${a.boPhan?" · "+esc(a.boPhan):""}</span>`).join("");
+  $("dmAccTxt").textContent=`Ghi Mã bưu cục & Điểm bán vào TAIKHOAN (${DM.accFill} tài khoản cần cập nhật)`;
+  $("dmConTxt").textContent=`Gán điểm bán cho hợp đồng chưa có, theo người phụ trách (${DM.contracts.fillable}/${DM.contracts.noPoint} hợp đồng gán được)`;
+  $("dmAcc").checked=DM.accFill>0;$("dmCon").checked=DM.contracts.fillable>0;
+  $("dmGo").disabled=!(DM.accFill||DM.contracts.fillable);
+  $("dmFoot").textContent=bad?`${bad} điểm bán chưa có tài khoản: hợp đồng ở đó sẽ chờ Quản trị giao tay.`:"";
+}
+$("dmForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("dmGo");b.disabled=true;const t=b.textContent;b.textContent="Đang áp dụng…";
+  try{
+    const r=await callLong("apDungDanhMuc",{taiKhoan:$("dmAcc").checked,hopDong:$("dmCon").checked});
+    if(r.rows){rows=r.rows;renderAll()}loadAccounts();
+    toast(`Đã cập nhật ${r.accounts} tài khoản, gán điểm bán cho ${r.contracts} hợp đồng`);
+    DM=await callLong("doiChieuDanhMuc");renderDm();
+  }catch(err){if(cleanMsg(err)!=="__handled"){$("dmErr").hidden=false;$("dmErr").textContent=cleanMsg(err)}}
+  finally{b.textContent=t}
+});
+document.addEventListener("click",e=>{if(e.target.closest("[data-dm]"))openDm()});
 
 /* ---------- data ---------- */
 async function saveDoc(id,data){
@@ -2808,7 +2882,7 @@ function zaloNum(){let z=String(cfg.zaloAdmin||"").replace(/[^0-9]/g,"");if(!z)z
 function zaloUrl(){const z=zaloNum();return z?"https:"+"/"+"/"+"zalo.me"+"/"+z:""}
 function forgotMsg(u){
   const t=new Date(),p=n=>String(n).padStart(2,"0");
-  return[`[${cfg.tenDonVi||"Sổ Khách hàng Bảo hiểm"}] YÊU CẦU HỖ TRỢ MẬT KHẨU`,
+  return[`[${cfg.tenDonVi||"Tái tục Bảo hiểm"}] YÊU CẦU HỖ TRỢ MẬT KHẨU`,
     `Tài khoản đăng nhập: ${u||"(chưa nhập)"}`,
     `Thời gian: ${p(t.getDate())}/${p(t.getMonth()+1)}/${t.getFullYear()} ${p(t.getHours())}:${p(t.getMinutes())}`,
     `Thiết bị: ${isPhone()?"Điện thoại":"Máy tính"}`,

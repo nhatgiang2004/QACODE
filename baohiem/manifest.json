@@ -1,7 +1,7 @@
 {
-  "name": "Quản lý Bảo hiểm",
-  "short_name": "Bảo hiểm",
-  "description": "Sổ khách hàng bảo hiểm: hợp đồng, tái tục, thu phí",
+  "name": "Tái tục Bảo hiểm",
+  "short_name": "Tái tục Bảo hiểm",
+  "description": "Tái tục Bảo hiểm: hợp đồng, tái tục, thu phí theo điểm bán",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

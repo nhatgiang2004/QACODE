@@ -1,6 +1,6 @@
 /* Service worker tối thiểu: cho phép cài app lên màn hình chính, lưu sẵn màn chờ để mở nhanh.
    Dữ liệu app (Google Apps Script) luôn lấy trực tiếp từ mạng, không lưu. */
-const CACHE = "baohiem-shell-v1";
+const CACHE = "baohiem-shell-v2";
 const SHELL = ["./", "./index.html", "./manifest.json", "../icon/baohiem-180.png?v=1", "../icon/baohiem-192.png?v=1", "../icon/baohiem-512.png?v=1"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

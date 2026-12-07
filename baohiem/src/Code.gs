@@ -1,5 +1,5 @@
 /**
- * Sổ Khách hàng Bảo hiểm — Web App chạy trên Google Sheet
+ * Tái tục Bảo hiểm — Web App chạy trên Google Sheet
  * ------------------------------------------------------------
  * - Tab DATAS (gid 78343798): dữ liệu khách hàng / hợp đồng
  * - Tab TAIKHOAN (tự tạo): tài khoản đăng nhập, bộ phận, ngân hàng
@@ -84,7 +84,7 @@ const ACC_MATCH_KEYS = ['maBuuCuc', 'diemBan', 'tenDS'];
 /* ======================= Web app ======================= */
 
 function doGet() {
-  let title = 'Sổ Khách hàng Bảo hiểm';
+  let title = 'Tái tục Bảo hiểm';
   try { title = getPublicConfig().tenDonVi || title; } catch (e) {}
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle(title)
@@ -201,6 +201,12 @@ function saveRow(token, payload) {
       if (!admin || !data.owner) data.owner = acc.username;
       r = lastDataRow_(sh, map) + 1;
       if (!map.maHD) { addHeader_(sh, MAHD_HEADER); map = colMap_(sh); }
+      if (!data.diemBan) {                       // tự gán điểm bán theo người phụ trách (DANHMUC)
+        try {
+          const p = pointOfOwner_(dmIndex_(readAccounts_()), ownerKey_(data.owner));
+          if (p && p.diemBan) { data.diemBan = p.diemBan; if (!data.maBuuCuc && p.maBuuCuc) data.maBuuCuc = p.maBuuCuc; }
+        } catch (e) {}
+      }
       data.maHD = nextContractId_(sh, map);
     }
     if (data.owner !== undefined && admin && data.owner) {
@@ -382,6 +388,196 @@ function layMaNguon(token, file) {
   return { file: file, text: text, version: m ? m[1] : '', size: text.length };
 }
 
+/* ======================= DANHMUC điểm bán: tự gán điểm bán ↔ người phụ trách ======================= */
+/*
+ * Tab DANHMUC (quản trị tự lập): Mã bưu cục | Điểm bán | Tên nhân viên  (tuỳ chọn thêm cột "Tài khoản" = tên đăng nhập)
+ * Đối chiếu với TAIKHOAN để biết mỗi điểm bán do tài khoản nào phụ trách:
+ *   1. Cột "Tài khoản" trong DANHMUC (nếu có) → dùng luôn
+ *   2. Tên nhân viên = Họ tên / Tên trên DS tỉnh của tài khoản; trùng tên thì lọc theo Bộ phận ≈ Điểm bán
+ *   3. Tên trong DANHMUC chưa có tài khoản → tài khoản có Bộ phận ≈ Điểm bán (VD "VHX Thiệu Giang" ≈ "Điểm BĐVHX Thiệu Giang")
+ *   4. Không tìm được → "Chưa có tài khoản"
+ * Dùng cho: nhập DS tái tục (điểm bán → người phụ trách), hợp đồng mới (người phụ trách → điểm bán),
+ *           nút "Đối chiếu DANHMUC" (ghi Mã BC / Điểm bán vào TAIKHOAN, gán điểm bán cho hợp đồng cũ).
+ */
+const DM_SHEET = 'DANHMUC';
+
+/** Lõi tên điểm bán để so: bỏ "Điểm", "BĐVHX", "VHX", "Bưu điện văn hoá xã", "Bưu cục"…
+ *  GIỮ dấu thanh (Thiệu Hóa ≠ Thiệu Hòa), chỉ chuẩn hoá kiểu bỏ dấu cũ/mới (Hoá = Hóa, Thuý = Thúy). */
+function pointCore_(s) {
+  let t = String(s == null ? '' : s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const T = { 'oá': 'óa', 'oà': 'òa', 'oả': 'ỏa', 'oã': 'õa', 'oạ': 'ọa', 'oé': 'óe', 'oè': 'òe', 'oẻ': 'ỏe', 'oẽ': 'õe', 'oẹ': 'ọe',
+              'uý': 'úy', 'uỳ': 'ùy', 'uỷ': 'ủy', 'uỹ': 'ũy', 'uỵ': 'ụy' };
+  t = t.replace(/(o[áàảãạéèẻẽẹ]|u[ýỳỷỹỵ])(?![\p{L}])/gu, m => T[m] || m);
+  let w = t.split(' ').filter(Boolean);
+  const a = () => w.map(x => norm_(x));
+  if (a()[0] === 'diem') w = w.slice(1);
+  const x = a();
+  if (x.slice(0, 5).join(' ') === 'buu dien van hoa xa') w = w.slice(5);
+  else if (x.slice(0, 2).join(' ') === 'buu cuc') w = w.slice(2);
+  else if (['bdvhx', 'vhx', 'bdvh', 'bc', 'bdx'].indexOf(x[0]) >= 0) w = w.slice(1);
+  if (w.length && norm_(w[0]) === 'diem') w = w.slice(1);
+  return w.join('');
+}
+function codeStr_(v) {
+  const s = String(v == null ? '' : v).trim();
+  return /^\d+(\.0+)?$/.test(s) ? String(Number(s)) : s.replace(/\s+/g, '');
+}
+
+function readDanhMuc_() {
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(DM_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const vals = sh.getRange(1, 1, sh.getLastRow(), Math.max(sh.getLastColumn(), 3)).getDisplayValues();
+  const head = vals[0].map(h => norm_(h).replace(/\s+/g, ' ').trim());
+  const find = arr => head.findIndex(h => arr.indexOf(h) >= 0);
+  const cMa = find(['ma buu cuc', 'ma bc']), cPt = find(['diem ban', 'ten diem ban']),
+        cNv = find(['ten nhan vien', 'nhan vien', 'nguoi phu trach']), cTk = find(['tai khoan', 'ten dang nhap', 'tai khoan phu trach']);
+  if (cMa < 0 && cPt < 0) return [];
+  const seen = {}, out = [];
+  vals.slice(1).forEach((r, i) => {
+    const o = { row: i + 2, maBuuCuc: cMa >= 0 ? codeStr_(r[cMa]) : '', diemBan: cPt >= 0 ? String(r[cPt]).trim() : '',
+                nhanVien: cNv >= 0 ? String(r[cNv]).trim() : '', taiKhoan: cTk >= 0 ? String(r[cTk]).trim() : '' };
+    if (!o.maBuuCuc && !o.diemBan) return;
+    const k = o.maBuuCuc + '|' + pointCore_(o.diemBan);
+    if (seen[k]) { seen[k].dupRows.push(o.row); return; }
+    o.dupRows = []; seen[k] = o; out.push(o);
+  });
+  return out;
+}
+
+/** Gắn người phụ trách cho từng dòng DANHMUC. */
+function resolveDanhMuc_(accounts, dm) {
+  const act = accounts.filter(a => a.trangThai !== STATUS_OFF);
+  const byU = {}; act.forEach(a => { byU[a.username] = a; });
+  return (dm || readDanhMuc_()).map(d => {
+    const res = Object.assign({}, d, { owner: '', how: '', note: '', candidates: [] });
+    const pc = pointCore_(d.diemBan);
+    const sameDept = list => list.filter(a => a.boPhan && pointCore_(a.boPhan) === pc);
+    if (d.taiKhoan) {
+      const u = ownerKey_(d.taiKhoan);
+      if (byU[u]) { res.owner = u; res.how = 'Cột Tài khoản'; return res; }
+      res.note = 'Tài khoản "' + d.taiKhoan + '" không có hoặc đã khoá. ';
+    }
+    const nk = keyOf_(d.nhanVien);
+    let c = nk ? act.filter(a => [a.hoTen].concat(splitList_(a.tenDS)).map(keyOf_).indexOf(nk) >= 0) : [];
+    if (c.length > 1) {
+      const f = sameDept(c);
+      const g = f.length ? f : c.filter(a => splitList_(a.maBuuCuc).indexOf(d.maBuuCuc) >= 0);
+      if (g.length === 1) c = g;
+    }
+    if (c.length === 1) {
+      res.owner = c[0].username; res.how = 'Tên nhân viên';
+      if (c[0].boPhan && pc && pointCore_(c[0].boPhan) !== pc && sameDept(act).length)
+        res.note += 'Bộ phận của ' + c[0].hoTen + ' là "' + c[0].boPhan + '". ';
+      return res;
+    }
+    if (c.length > 1) { res.how = 'Trùng tên'; res.candidates = c.map(a => a.username); res.note += 'Có ' + c.length + ' tài khoản tên "' + d.nhanVien + '".'; return res; }
+    const dept = sameDept(act);
+    if (dept.length === 1) {
+      res.owner = dept[0].username; res.how = 'Bộ phận';
+      res.note += (d.nhanVien ? '"' + d.nhanVien + '" chưa có tài khoản; ' : '') + 'gán theo bộ phận "' + dept[0].boPhan + '" (' + dept[0].hoTen + ').';
+      return res;
+    }
+    if (dept.length > 1) { res.how = 'Trùng bộ phận'; res.candidates = dept.map(a => a.username); res.note += 'Nhiều tài khoản cùng bộ phận, cần ghi cột Tài khoản.'; return res; }
+    res.how = 'Chưa có tài khoản'; res.note += (d.nhanVien ? '"' + d.nhanVien + '" chưa có tài khoản.' : 'Chưa ghi tên nhân viên.');
+    return res;
+  });
+}
+
+/** Tra cứu nhanh: điểm bán → người phụ trách và người phụ trách → điểm bán. */
+function dmIndex_(accounts) {
+  const res = resolveDanhMuc_(accounts);
+  const byPoint = {}, byCode = {}, byOwner = {};
+  res.forEach(r => {
+    if (!r.owner) return;
+    byPoint[r.maBuuCuc + '|' + pointCore_(r.diemBan)] = r;
+    (byCode[r.maBuuCuc] = byCode[r.maBuuCuc] || []).push(r);
+    (byOwner[r.owner] = byOwner[r.owner] || []).push(r);
+  });
+  return { list: res, byPoint: byPoint, byCode: byCode, byOwner: byOwner };
+}
+/** Điểm bán của 1 tài khoản (chỉ khi xác định được duy nhất). */
+function pointOfOwner_(idx, u) {
+  const l = (idx.byOwner[u] || []);
+  if (!l.length) return null;
+  const codes = l.map(x => x.maBuuCuc).filter((v, i, a) => v && a.indexOf(v) === i);
+  return { maBuuCuc: codes.length === 1 ? codes[0] : '', diemBan: l.length === 1 ? l[0].diemBan : '' };
+}
+
+/** Quản trị: báo cáo đối chiếu DANHMUC ↔ TAIKHOAN ↔ DATAS. */
+function doiChieuDanhMuc(token) {
+  const acc = auth_(token);
+  if (!isAdmin_(acc)) throw new Error('Chỉ quản trị viên được đối chiếu danh mục.');
+  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(DM_SHEET);
+  if (!sh) throw new Error('Chưa có tab DANHMUC. Tạo tab DANHMUC với các cột: Mã bưu cục | Điểm bán | Tên nhân viên (tuỳ chọn: Tài khoản).');
+  const accounts = readAccounts_(), idx = dmIndex_(accounts);
+  const used = {}; idx.list.forEach(r => { if (r.owner) used[r.owner] = 1; });
+  const rows = readRows_();
+  let fillable = 0, noPoint = 0;
+  rows.forEach(r => { if (!r.diemBan) { noPoint++; if (r.owner && pointOfOwner_(idx, r.owner) && pointOfOwner_(idx, r.owner).diemBan) fillable++; } });
+  const accFill = accounts.filter(a => idx.byOwner[a.username] && idx.byOwner[a.username].some(p =>
+    splitList_(a.maBuuCuc).indexOf(p.maBuuCuc) < 0 || splitList_(a.diemBan).map(pointCore_).indexOf(pointCore_(p.diemBan)) < 0)).length;
+  return {
+    list: idx.list.map(r => ({ maBuuCuc: r.maBuuCuc, diemBan: r.diemBan, nhanVien: r.nhanVien, owner: r.owner, how: r.how, note: r.note, candidates: r.candidates, row: r.row, dupRows: r.dupRows })),
+    accounts: accounts.filter(a => a.trangThai !== STATUS_OFF).map(a => ({ username: a.username, hoTen: a.hoTen, boPhan: a.boPhan, vaiTro: a.vaiTro, inDM: !!used[a.username] })),
+    contracts: { total: rows.length, noPoint: noPoint, fillable: fillable }, accFill: accFill
+  };
+}
+
+/** Quản trị: áp dụng DANHMUC. opts: { taiKhoan: ghi Mã BC/Điểm bán vào TAIKHOAN, hopDong: gán điểm bán cho hợp đồng chưa có } */
+function apDungDanhMuc(token, opts) {
+  const acc = auth_(token);
+  if (!isAdmin_(acc)) throw new Error('Chỉ quản trị viên được áp dụng danh mục.');
+  opts = opts || {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  const out = { accounts: 0, contracts: 0 };
+  try {
+    ACC_KEYS_ = null;
+    const accounts = readAccounts_(), idx = dmIndex_(accounts);
+    if (opts.taiKhoan) {
+      accounts.forEach(a => {
+        const l = idx.byOwner[a.username]; if (!l) return;
+        const codes = splitList_(a.maBuuCuc), pts = splitList_(a.diemBan);
+        let ch = false;
+        l.forEach(p => {
+          if (p.maBuuCuc && codes.indexOf(p.maBuuCuc) < 0) { codes.push(p.maBuuCuc); ch = true; }
+          if (p.diemBan && pts.map(pointCore_).indexOf(pointCore_(p.diemBan)) < 0) { pts.push(p.diemBan); ch = true; }
+        });
+        if (ch) { a.maBuuCuc = codes.join(', '); a.diemBan = pts.join(', '); writeAccount_(a); out.accounts++; }
+      });
+    }
+    if (opts.hopDong) {
+      const sh = sheet_();
+      let map = colMap_(sh);
+      ['maBuuCuc', 'diemBan'].forEach(k => { if (!map[k]) { addHeader_(sh, EXTRA_HEADERS[k]); map = colMap_(sh); } });
+      const last = lastDataRow_(sh, map);
+      if (last >= 2 && map.owner) {
+        const n = last - 1;
+        const own = sh.getRange(2, map.owner, n, 1).getDisplayValues().map(x => ownerKey_(x[0]));
+        const pts = sh.getRange(2, map.diemBan, n, 1).getDisplayValues().map(x => x[0]);
+        const cds = sh.getRange(2, map.maBuuCuc, n, 1).getDisplayValues().map(x => x[0]);
+        const names = sh.getRange(2, map.ten, n, 1).getDisplayValues().map(x => x[0]);
+        let changed = false;
+        for (let i = 0; i < n; i++) {
+          if (!names[i] || pts[i]) continue;
+          const p = own[i] && pointOfOwner_(idx, own[i]);
+          if (!p || !p.diemBan) continue;
+          pts[i] = p.diemBan; if (!cds[i] && p.maBuuCuc) cds[i] = p.maBuuCuc;
+          out.contracts++; changed = true;
+        }
+        if (changed) {
+          const tz = tz_();
+          bulkColumn_(sh, map.diemBan, 2, pts, 'plain', tz);
+          bulkColumn_(sh, map.maBuuCuc, 2, cds, 'text', tz);
+        }
+      }
+    }
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  out.rows = getData(token);
+  return out;
+}
+
 /* ======================= Nhập danh sách tái tục (file Bưu điện tỉnh gửi hằng tháng) ======================= */
 /*
  * Trình duyệt đọc file Excel, gửi lên mảng dòng đã chuẩn hoá:
@@ -421,32 +617,44 @@ function cleanImportRow_(r) {
 /** Bộ so khớp tài khoản theo tên / mã bưu cục / điểm bán. */
 function ownerMatcher_(accounts) {
   const act = accounts.filter(a => a.trangThai !== STATUS_OFF);
+  let dmx = null; try { dmx = dmIndex_(accounts); } catch (e) {}
   const info = act.map(a => ({
     u: a.username,
     names: [a.hoTen].concat(splitList_(a.tenDS)).map(keyOf_).filter(Boolean),
-    codes: splitList_(a.maBuuCuc).map(x => x.replace(/\s+/g, '')),
-    points: splitList_(a.diemBan).map(keyOf_)
+    codes: splitList_(a.maBuuCuc).map(codeStr_),
+    points: splitList_(a.diemBan).map(pointCore_),
+    dept: a.boPhan ? pointCore_(a.boPhan) : ''
   }));
+  // Thứ tự: TAIKHOAN (mã BC + điểm bán đã khai) → DANHMUC → tên NV trong file → Bộ phận ≈ điểm bán
   return function (code, point, staff) {
-    const st = keyOf_(staff), pt = keyOf_(point);
-    let c = st ? info.filter(x => x.names.indexOf(st) >= 0) : [];
-    if (c.length > 1) { const f = c.filter(x => x.codes.indexOf(code) >= 0); if (f.length) c = f; }
-    if (c.length === 1) return { owner: c[0].u, how: 'Tên nhân viên' };
+    code = codeStr_(code);
+    const st = keyOf_(staff), pc = pointCore_(point);
     let k = code ? info.filter(x => x.codes.indexOf(code) >= 0) : [];
     if (k.length > 1) {
-      const f = k.filter(x => x.points.indexOf(pt) >= 0);
-      if (f.length === 1) return { owner: f[0].u, how: 'Mã bưu cục + điểm bán' };
-      return { owner: '', how: 'Trùng mã bưu cục', candidates: k.map(x => x.u) };
+      const f = k.filter(x => x.points.indexOf(pc) >= 0);
+      if (f.length === 1) return { owner: f[0].u, how: 'TAIKHOAN: mã BC + điểm bán' };
+    } else if (k.length === 1 && (!k[0].points.length || k[0].points.indexOf(pc) >= 0)) return { owner: k[0].u, how: 'TAIKHOAN: mã bưu cục' };
+    const p = pc ? info.filter(x => x.points.indexOf(pc) >= 0 && (!x.codes.length || x.codes.indexOf(code) >= 0)) : [];
+    if (p.length === 1) return { owner: p[0].u, how: 'TAIKHOAN: điểm bán' };
+    if (dmx) {
+      const d = dmx.byPoint[code + '|' + pc];
+      if (d) return { owner: d.owner, how: 'DANHMUC', note: d.note };
+      const dc = dmx.byCode[code] || [];
+      const owners = dc.map(x => x.owner).filter((v, i, a) => a.indexOf(v) === i);
+      if (owners.length === 1) return { owner: owners[0], how: 'DANHMUC: mã bưu cục', note: dc[0].note };
     }
-    if (k.length === 1) return { owner: k[0].u, how: 'Mã bưu cục' };
-    const p = pt ? info.filter(x => x.points.indexOf(pt) >= 0) : [];
-    if (p.length === 1) return { owner: p[0].u, how: 'Điểm bán' };
-    if (p.length > 1) return { owner: '', how: 'Trùng điểm bán', candidates: p.map(x => x.u) };
-    return { owner: '', how: 'Chưa khớp' };
+    let c = st ? info.filter(x => x.names.indexOf(st) >= 0) : [];
+    if (c.length > 1) { const f = c.filter(x => x.dept === pc || x.codes.indexOf(code) >= 0); if (f.length) c = f; }
+    if (c.length === 1) return { owner: c[0].u, how: 'Tên NV trong file' };
+    const dp = pc ? info.filter(x => x.dept === pc) : [];
+    if (dp.length === 1) return { owner: dp[0].u, how: 'Bộ phận' };
+    const cand = k.length > 1 ? k : dp.length > 1 ? dp : c;
+    if (cand.length > 1) return { owner: '', how: 'Nhiều tài khoản phù hợp', candidates: cand.map(x => x.u) };
+    return { owner: '', how: dmx && dmx.list.some(x => x.maBuuCuc === code && pointCore_(x.diemBan) === pc) ? 'DANHMUC: chưa có tài khoản' : 'Chưa khớp' };
   };
 }
 
-function groupKey_(r) { return r.maBuuCuc + '|' + keyOf_(r.diemBan) + '|' + keyOf_(r.nhanVien); }
+function groupKey_(r) { return codeStr_(r.maBuuCuc) + '|' + pointCore_(r.diemBan) + '|' + keyOf_(r.nhanVien); }
 
 /** Phân loại từng dòng: new / update / same / renewed / dup / error. */
 function analyzeImport_(rows, assign) {
@@ -471,7 +679,7 @@ function analyzeImport_(rows, assign) {
       const m = match(r.maBuuCuc, r.diemBan, r.nhanVien);
       const chosen = assign[gk] !== undefined ? String(assign[gk]) : null;
       g = groups[gk] = {
-        key: gk, maBuuCuc: r.maBuuCuc, diemBan: r.diemBan, nhanVien: r.nhanVien, how: m.how, candidates: m.candidates || [],
+        key: gk, maBuuCuc: r.maBuuCuc, diemBan: r.diemBan, nhanVien: r.nhanVien, how: m.how, note: m.note || '', candidates: m.candidates || [],
         auto: m.owner, owner: chosen !== null ? (valid[chosen] ? chosen : '') : m.owner,
         counts: { new: 0, update: 0, same: 0, renewed: 0, dup: 0, error: 0 }, total: 0
       };
@@ -993,7 +1201,7 @@ function clearResetRequest(token, username) {
 /* ======================= Cấu hình đơn vị ======================= */
 
 // Phiên bản mã nguồn: phải trùng APP_VER trong Index (cảnh báo khi chỉ dán 1 trong 2 file)
-const SERVER_VER = '2026.12.07-a';
+const SERVER_VER = '2026.12.07-b';
 // Nơi đăng phiên bản mới (GitHub Pages) và mã nguồn để cập nhật
 const UPDATE_URL = 'https://nhatgiang2004.github.io/QACODE/baohiem/version.json';
 const SOURCE_URL = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/baohiem/src/';
@@ -1013,7 +1221,7 @@ function cfgSheet_() {
     sh.getRange(1, 1, 1, 3).setValues([['Khoá', 'Giá trị', 'Mô tả']]).setFontWeight('bold')
       .setBackground('#0c1f38').setFontColor('#ffffff');
     sh.getRange(2, 1, 200, 2).setNumberFormat('@');
-    const rows = CFG_KEYS.map(k => [k, k === 'tenDonVi' ? 'Sổ Khách hàng Bảo hiểm' : k === 'tenNgan' ? 'Sổ Khách hàng' : k === 'khauHieu' ? 'Quản lý bảo hiểm' : '', CFG_LABELS[k]]);
+    const rows = CFG_KEYS.map(k => [k, k === 'tenDonVi' ? 'Tái tục Bảo hiểm' : k === 'tenNgan' ? 'Sổ Khách hàng' : k === 'khauHieu' ? 'Quản lý bảo hiểm' : '', CFG_LABELS[k]]);
     sh.getRange(2, 1, rows.length, 3).setValues(rows);
     sh.setFrozenRows(1);
     sh.setColumnWidth(1, 140); sh.setColumnWidth(2, 360); sh.setColumnWidth(3, 200);
