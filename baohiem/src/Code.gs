@@ -378,7 +378,7 @@ function layMaNguon(token, file) {
   const r = UrlFetchApp.fetch(SOURCE_URL + file + '?t=' + Date.now(), { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('Không tải được ' + file + ' (HTTP ' + r.getResponseCode() + ').');
   const text = r.getContentText('UTF-8');
-  const m = text.match(file === 'Code.gs' ? /SERVER_VER = '([^']+)'/ : /APP_VER="([^"]+)"/);
+  const m = text.match(file === 'Code.gs' ? /SERVER_VER = '(\d{4}\.\d{2}\.\d{2}-[a-z]+)'/ : /APP_VER="(\d{4}\.\d{2}\.\d{2}-[a-z]+)"/);
   return { file: file, text: text, version: m ? m[1] : '', size: text.length };
 }
 
