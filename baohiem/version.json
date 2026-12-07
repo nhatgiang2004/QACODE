@@ -1,0 +1,11 @@
+{
+  "version": "2026.12.07-a",
+  "date": "07/12/2026",
+  "notes": [
+    "Cảnh báo phiên bản mới cho Quản trị, tải và sao chép Code.gs / Index ngay trong app",
+    "Cảnh báo khi Code.gs và Index chưa cùng phiên bản",
+    "Cài app lên điện thoại: biểu tượng riêng, nút Cài app trong menu Thêm và trên Tổng quan",
+    "Cấu hình: chọn Bố cục màu cho cả app (9 bộ màu có sẵn + tuỳ chỉnh)",
+    "Nhập DS tái tục của Bưu điện tỉnh theo điểm bán (bản 2026.12.05)"
+  ]
+}

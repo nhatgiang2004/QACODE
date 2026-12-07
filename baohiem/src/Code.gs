@@ -347,6 +347,41 @@ function saveAccount(token, a, isNew) {
 
 
 
+/* ======================= Cảnh báo phiên bản mới ======================= */
+/** Quản trị: so phiên bản đang chạy với bản mới nhất đăng trên GitHub (lưu tạm 30 phút). */
+function kiemTraPhienBan(token, force) {
+  const acc = auth_(token);
+  const out = { server: SERVER_VER, admin: isAdmin_(acc), latest: null, error: '', scriptId: '' };
+  if (!out.admin) return out;
+  try { out.scriptId = ScriptApp.getScriptId(); } catch (e) {}
+  const cache = CacheService.getScriptCache();
+  const hit = !force && cache.get('VER_INFO');
+  if (hit) { out.latest = JSON.parse(hit); return out; }
+  try {
+    const r = UrlFetchApp.fetch(UPDATE_URL + '?t=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
+    if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode());
+    const j = JSON.parse(r.getContentText());
+    if (!j || !/^\d{4}\.\d{2}\.\d{2}-[a-z]+$/.test(String(j.version || ''))) throw new Error('version.json không đúng định dạng');
+    out.latest = { version: String(j.version), date: String(j.date || ''), notes: (Array.isArray(j.notes) ? j.notes : []).slice(0, 20).map(String) };
+    cache.put('VER_INFO', JSON.stringify(out.latest), 1800);
+  } catch (e) {
+    out.error = /permission|quyền|UrlFetchApp/i.test(String(e)) ? 'Chưa cấp quyền kết nối ngoài: chạy hàm khoiTao một lần trong Apps Script.' : 'Không kiểm tra được bản mới (' + (e && e.message || e) + ').';
+  }
+  return out;
+}
+
+/** Quản trị: tải mã nguồn bản mới nhất (Code.gs / Index.html) để sao chép dán vào Apps Script. */
+function layMaNguon(token, file) {
+  const acc = auth_(token);
+  if (!isAdmin_(acc)) throw new Error('Chỉ quản trị viên được cập nhật phiên bản.');
+  if (['Code.gs', 'Index.html'].indexOf(file) < 0) throw new Error('Tên file không hợp lệ.');
+  const r = UrlFetchApp.fetch(SOURCE_URL + file + '?t=' + Date.now(), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('Không tải được ' + file + ' (HTTP ' + r.getResponseCode() + ').');
+  const text = r.getContentText('UTF-8');
+  const m = text.match(file === 'Code.gs' ? /SERVER_VER = '([^']+)'/ : /APP_VER="([^"]+)"/);
+  return { file: file, text: text, version: m ? m[1] : '', size: text.length };
+}
+
 /* ======================= Nhập danh sách tái tục (file Bưu điện tỉnh gửi hằng tháng) ======================= */
 /*
  * Trình duyệt đọc file Excel, gửi lên mảng dòng đã chuẩn hoá:
@@ -957,6 +992,12 @@ function clearResetRequest(token, username) {
 
 /* ======================= Cấu hình đơn vị ======================= */
 
+// Phiên bản mã nguồn: phải trùng APP_VER trong Index (cảnh báo khi chỉ dán 1 trong 2 file)
+const SERVER_VER = '2026.12.07-a';
+// Nơi đăng phiên bản mới (GitHub Pages) và mã nguồn để cập nhật
+const UPDATE_URL = 'https://nhatgiang2004.github.io/QACODE/baohiem/version.json';
+const SOURCE_URL = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/baohiem/src/';
+
 const CFG_KEYS = ['tenDonVi', 'tenNgan', 'khauHieu', 'diaChi', 'hotline', 'email', 'maSoThue', 'website', 'mauChuDao', 'zaloAdmin', 'zaloTen', 'zaloNhom'];
 const CFG_LABELS = {
   tenDonVi: 'Tên đơn vị', tenNgan: 'Tên viết tắt', khauHieu: 'Khẩu hiệu / mô tả', diaChi: 'Địa chỉ',
@@ -1022,7 +1063,8 @@ function saveConfig(token, cfg) {
   const isUrl  = /^https:\/\/[^\s"'<>]{4,1500}$/.test(logo);   // link ảnh logo dán trực tiếp
   if (logo && !isData && !isUrl) throw new Error('Logo phải là ảnh PNG, JPG, WEBP, SVG hoặc một link ảnh bắt đầu bằng https.');
   if (logo.length > 400000) throw new Error('Logo quá lớn. Hãy chọn ảnh nhỏ hơn.');
-  if (cfg.mauChuDao && !/^#[0-9a-fA-F]{6}$/.test(cfg.mauChuDao)) throw new Error('Màu chủ đạo không hợp lệ.');
+  // Bố cục màu: "t:<mã bộ màu>" | "c:#nền menu,#màu nhấn" (tuỳ chỉnh) | "#rrggbb" (bản cũ: chỉ màu nhấn)
+  if (cfg.mauChuDao && !/^(t:[a-z0-9-]{1,24}|c:#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}|#[0-9a-fA-F]{6})$/.test(cfg.mauChuDao)) throw new Error('Bố cục màu không hợp lệ.');
   cfg.zaloAdmin = String(cfg.zaloAdmin || '').replace(/[^\d]/g, '').replace(/^84/, '0');
   cfg.zaloNhom = String(cfg.zaloNhom || '').trim();
   if (cfg.zaloNhom && !/^https:\/\/zalo\.me\/g\/[\w-]{4,}$/.test(cfg.zaloNhom.replace(/\/$/, ''))) throw new Error('Link nhóm Zalo phải có dạng https://zalo.me/g/xxxxxx (lấy trong Zalo: nhóm → Tuỳ chọn → Link tham gia nhóm).');

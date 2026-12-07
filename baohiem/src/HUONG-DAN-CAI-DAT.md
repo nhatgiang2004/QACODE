@@ -75,6 +75,29 @@ Vào mục **Cấu hình** trên thanh bên:
 3. Hàm sẽ gộp các dòng trùng hợp đồng (do gia hạn hoặc đóng phí kiểu cũ), giữ dòng mới nhất, chuyển các kỳ cũ và kỳ hiện hành đã mua sang DONGPHI. Nhật ký thực thi ghi số phiếu đã chuyển và số dòng đã gộp.
 4. Chạy lại lần nữa cũng không tạo trùng.
 
+## Cập nhật phiên bản mới (Quản trị)
+
+App tự so với bản mới nhất đăng trên GitHub (`QACODE/baohiem/version.json`). Khi có bản mới, Quản trị thấy thanh **"Có phiên bản mới …"** ở đầu trang. Bấm **Xem & cập nhật**:
+1. **Mở Apps Script** (nút có sẵn).
+2. **Tải Code.gs** → bấm lần nữa để **sao chép** → dán đè vào Code.gs. Làm tương tự với **Index**.
+3. **Lưu** → **Triển khai → Quản lý triển khai → ✏️ → Phiên bản mới → Triển khai**.
+
+Nếu chỉ dán 1 trong 2 file, app báo **"Code.gs và Index chưa cùng phiên bản"**. Kiểm tra tay: menu tài khoản → **Kiểm tra phiên bản mới**.
+Lần đầu dùng chức năng này, có thể Google hỏi cấp quyền kết nối ngoài: chạy hàm `khoiTao` một lần trong Apps Script.
+
+## Cài app lên điện thoại
+
+Mở **https://nhatgiang2004.github.io/QACODE/baohiem/** trên điện thoại:
+- **Android (Chrome):** bấm **Cài app lên điện thoại** (thẻ trên Tổng quan, hoặc menu **Thêm**) → **Cài đặt**.
+- **iPhone (Safari):** nút **Chia sẻ** → **Thêm vào MH chính** → **Thêm**.
+- Mở từ Zalo/Facebook: bấm **⋯ → Mở bằng trình duyệt** trước.
+
+Biểu tượng tên **Bảo hiểm** (khiên trắng trên nền xanh ngọc), mở toàn màn hình như app.
+
+## Bố cục màu
+
+**Cấu hình → Bố cục màu của app:** chọn 1 trong 9 bộ màu (Ngọc lam PTI, Xanh biển, Bưu điện, Lục bảo, Tím hoàng gia, Hồng san hô, Đỏ đô, Cam hoàng hôn, Than chì) hoặc **Tuỳ chỉnh** (màu nền menu + màu nhấn). Bấm là xem thử ngay; **Lưu cấu hình** để áp dụng cho mọi người (menu, màn đăng nhập, nút bấm, thanh trạng thái điện thoại). Có tự đổi theo chế độ tối của máy.
+
 ## Nhập danh sách tái tục của Bưu điện tỉnh (Quản trị)
 
 Hằng tháng tỉnh gửi file Excel khách hàng đến kỳ đáo hạn (cột: Mã bưu cục, Điểm bán, Tên nhân viên, Họ và tên khách hàng, Số điện thoại, Địa chỉ, Biển kiểm soát, Số ấn chỉ cũ, Loại BH, Mức phí, Ngày bắt đầu, Ngày kết thúc).

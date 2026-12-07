@@ -1,25 +1,33 @@
 {
   "name": "Quản lý Bảo hiểm",
-  "short_name": "Quản lý Bảo hiểm",
-  "description": "Quản lý Bảo hiểm",
+  "short_name": "Bảo hiểm",
+  "description": "Sổ khách hàng bảo hiểm: hợp đồng, tái tục, thu phí",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#06172d",
-  "theme_color": "#0b4a87",
+  "background_color": "#0c1f38",
+  "theme_color": "#0c1f38",
   "icons": [
     {
-      "src": "../icon/pti-192.png?v=7",
+      "src": "../icon/baohiem-192.png?v=1",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icon/pti-512.png?v=7",
+      "src": "../icon/baohiem-512.png?v=1",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "../icon/baohiem-maskable-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./",
+  "lang": "vi"
 }

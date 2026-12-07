@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Quản lý Bảo hiểm</title>
-  <meta name="theme-color" content="#0b4a87">
+  <meta name="theme-color" content="#0c1f38" id="themeColor">
 
   <!-- iPhone / iPad: hiện icon khi "Thêm vào Màn hình chính" -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Quản lý Bảo hiểm">
+  <meta name="apple-mobile-web-app-title" content="Bảo hiểm">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" sizes="180x180" href="../icon/pti-180.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icon/baohiem-180.png?v=1">
 
   <!-- Android / trình duyệt -->
-  <link rel="icon" type="image/png" sizes="192x192" href="../icon/pti-192.png?v=7">
-  <link rel="icon" type="image/png" sizes="512x512" href="../icon/pti-512.png?v=7">
-  <link rel="manifest" href="./manifest.json?v=8">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon/baohiem-192.png?v=1">
+  <link rel="icon" type="image/png" sizes="512x512" href="../icon/baohiem-512.png?v=1">
+  <link rel="manifest" href="./manifest.json?v=9">
 
 
   <style>
@@ -42,7 +42,7 @@
 <body>
   <!-- Màn hình chờ trong lúc trang đăng nhập đang tải (tự ẩn) -->
   <div id="splash">
-    <img src="../icon/pti-180.png?v=7" alt="">
+    <img src="../icon/baohiem-180.png?v=1" alt="">
     <div class="t">Quản lý Bảo hiểm</div>
     <div class="s" id="msg">Đang mở hệ thống…</div>
     <div class="spin"></div>
@@ -60,6 +60,34 @@
       "https://script.google.com/macros/s/AKfycbyygsr6FziIHjZgHR5toxP52jZRQxv4HJEzXKtdWqKpWw1YQAa6X3McEDNwqZSiZyw9sQ/exec";
 
     /* ===== KHÔNG CẦN SỬA PHẦN BÊN DƯỚI ===== */
+    /* ===== Cầu nối với app (trong khung): cài app lên màn hình chính, màu thanh trạng thái ===== */
+    let deferredPrompt = null, appWin = null;
+    const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent || "";
+    function env() {
+      return { bh: "env", standalone: isStandalone(), canPrompt: !!deferredPrompt,
+        ios: /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)), android: /Android/i.test(ua) };
+    }
+    function tell(msg) { try { if (appWin) appWin.postMessage(msg, "*"); } catch (e) {} }
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; tell(env()); });
+    window.addEventListener("appinstalled", function () { deferredPrompt = null; tell({ bh: "installed" }); });
+    window.addEventListener("message", async function (e) {
+      const d = e.data; if (!d || typeof d !== "object" || !d.bh) return;
+      if (!/(^|\.)(googleusercontent\.com|google\.com)$/.test(new URL(e.origin).hostname)) return;
+      appWin = e.source;
+      if (d.bh === "hello") tell(env());
+      if (d.bh === "theme" && /^#[0-9a-f]{6}$/i.test(d.color || "")) document.getElementById("themeColor").setAttribute("content", d.color);
+      if (d.bh === "install") {
+        if (!deferredPrompt) { tell({ bh: "prompt-result", ok: false, reason: "noprompt" }); return; }
+        deferredPrompt.prompt();
+        const r = await deferredPrompt.userChoice.catch(function () { return {}; });
+        deferredPrompt = null;
+        tell({ bh: "prompt-result", ok: r && r.outcome === "accepted" });
+        tell(env());
+      }
+    });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () {});
+
     const splash = document.getElementById("splash");
     const msg = document.getElementById("msg");
     const frame = document.getElementById("app");

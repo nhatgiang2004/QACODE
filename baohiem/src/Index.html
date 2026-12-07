@@ -529,6 +529,7 @@ dialog.sheet.wide{width:min(860px,100%)}
 .imp-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .imp-file>svg{width:26px;height:26px;color:var(--good);flex:none}
 .imp-file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dlgInst .imp-file b{white-space:normal}
 .imp-file small{color:var(--muted);font-size:12px}
 .imp-file .btn{margin-left:auto;flex:none}
 .imp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
@@ -550,11 +551,51 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 .imp-res{display:flex;flex-direction:column;gap:12px}
 .imp-res ul{margin:0;padding-left:18px;font-size:12.5px;max-height:160px;overflow:auto}
 @media (max-width:860px){.imp-t .hide-m{display:none}.imp-tw{max-height:300px}}
+.thm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:8px}
+.thm{display:flex;flex-direction:column;gap:8px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+.thm:hover{transform:translateY(-1px)}
+.thm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.thm-mock{display:flex;height:62px;border-radius:9px;overflow:hidden;border:1px solid rgba(0,0,0,.06)}
+.thm-side{width:34%;display:flex;flex-direction:column;gap:5px;padding:9px 7px}
+.thm-side i{display:block;height:6px;border-radius:3px}
+.thm-main{flex:1;display:flex;flex-direction:column;gap:5px;padding:9px 8px}
+.thm-main i{display:block;height:6px;border-radius:3px}
+.thm-main i:first-child{width:70%}
+.thm-main b{display:block;height:12px;width:52%;border-radius:4px;margin-top:auto}
+.thm-name{font-size:12.5px;font-weight:600}
+.thm-custom{cursor:default}
+.thm-custom label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+.thm-custom input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer}
+.nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--nav-mark,#2fc6cb)}
+.auth-art::before{background:radial-gradient(circle,var(--glow,rgba(19,163,168,.45)),transparent 70%)}
+/* cảnh báo phiên bản mới */
+.upd-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;margin-bottom:16px;background:var(--info-soft);color:var(--ink);border:1px solid rgba(47,91,211,.25)}
+.upd-bar.warn{background:var(--warn-soft);border-color:rgba(178,97,0,.3)}
+.upd-bar>svg{width:22px;height:22px;flex:none;color:var(--info)}
+.upd-bar.warn>svg{color:var(--warn)}
+.upd-bar .t{flex:1;min-width:0;font-size:13px}
+.upd-bar .t b{display:block;font-size:14px}
+.upd-bar .r{display:flex;gap:8px;flex-wrap:wrap}
+.upd-notes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.upd-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.upd-steps .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ver-chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+/* cài app */
+.inst-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--g-navy);color:#fff}
+.inst-card img{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.inst-card .t{flex:1;min-width:0;font-size:12.5px;opacity:.92}
+.inst-card .t b{display:block;font-size:14.5px;opacity:1}
+.inst-card .x{background:none;border:0;color:#fff;opacity:.7;cursor:pointer;padding:4px}
+.inst-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.inst-steps svg{width:16px;height:16px;vertical-align:-3px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
@@ -599,7 +640,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 <!-- ============ SPLASH ============ -->
 <div id="splash" class="splash"><div style="text-align:center;max-width:420px;padding:0 20px">
   <div class="spinner"></div><div id="splashText">Đang tải…</div>
-  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản 2026.12.05-c · <span id="splashSec">0</span>s</div>
+  <div class="small muted" style="margin-top:6px;opacity:.7">Phiên bản <span class="appver">2026.12.07-a</span> · <span id="splashSec">0</span>s</div>
   <div class="alert err" id="splashErr" hidden style="margin-top:16px;text-align:left;word-break:break-word"></div>
   <div id="splashAct" hidden style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="btn" type="button" id="splashReload">Tải lại trang</button>
@@ -673,7 +714,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
       <button class="btn primary lg" type="submit" id="lgBtn">Đăng nhập</button>
       <p class="muted small" style="margin:0;text-align:center"><button type="button" class="linkbtn" id="btnForgot">Quên mật khẩu?</button> <span id="forgotHint">Gửi yêu cầu hỗ trợ qua Zalo cho quản trị viên.</span></p>
       <div class="auth-foot" id="authFoot"></div>
-      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản 2026.12.05-c</div>
+      <div class="small muted" style="text-align:center;opacity:.6">Phiên bản <span class="appver">2026.12.07-a</span></div>
     </form>
 
     <!-- forced password change -->
@@ -742,17 +783,21 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
           <div class="mh"><span class="av" id="mAv" style="background:rgba(255,255,255,.2)"></span><div><b id="mName"></b><small id="mSub"></small></div></div>
           <button type="button" role="menuitem" id="mnProfile"><svg class="i"><use href="#i-id"/></svg>Thông tin tài khoản</button>
           <button type="button" role="menuitem" id="mnPw"><svg class="i"><use href="#i-key"/></svg>Đổi mật khẩu</button>
+          <button type="button" role="menuitem" data-install><svg class="i"><use href="#i-phone"/></svg>Cài app lên điện thoại</button>
+          <button type="button" role="menuitem" class="admin-only" id="mnVer"><svg class="i"><use href="#i-refresh"/></svg>Kiểm tra phiên bản mới</button>
           <button type="button" role="menuitem" class="out" id="mnOut"><svg class="i"><use href="#i-logout"/></svg>Đăng xuất</button>
         </div>
       </div>
     </div>
 
     <div class="content">
+      <div class="upd-bar" id="updBar" hidden></div>
       <div class="alert err" id="banner" hidden></div>
 
       <!-- DASHBOARD -->
       <section id="v-dash" class="view">
         <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="inst-card" id="instCard" hidden><img src="https://nhatgiang2004.github.io/QACODE/icon/baohiem-192.png?v=1" alt="" width="46" height="46"><div class="t"><b>Cài app lên điện thoại</b>Có biểu tượng trên màn hình chính, mở nhanh toàn màn hình</div><button class="btn sm" type="button" data-install style="background:#fff;color:#0f1b2d;border:0">Cài đặt</button><button class="x" type="button" data-inst-hide aria-label="Ẩn"><svg class="i"><use href="#i-x"/></svg></button></div>
           <div class="kpis" id="kpis"></div>
           <div class="grid2">
             <div class="card tinted h-teal">
@@ -912,9 +957,9 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
                   <label class="f">Tên người tiếp nhận<input id="c_zaloTen" placeholder="VD: Anh Tuấn – Quản trị"></label>
                   <label class="f full">Link nhóm Zalo hỗ trợ<input id="c_zaloNhom" placeholder="https://zalo.me/g/xxxxxx" autocomplete="off" spellcheck="false"><span class="help">Nhóm tự chọn nhận yêu cầu. Lấy trong Zalo: mở nhóm → Tuỳ chọn → Link tham gia nhóm</span></label>
                 </fieldset>
-                <div class="f">Màu chủ đạo
-                  <div class="swatches" id="cfgColors"></div>
-                  <span class="help">Áp dụng cho nút bấm, mục đang chọn và đường viền nhấn</span>
+                <div class="f">Bố cục màu của app
+                  <span class="help">Chọn để xem thử ngay, bấm <b>Lưu cấu hình</b> để áp dụng cho mọi người: menu, màn đăng nhập, nút bấm, mục đang chọn</span>
+                  <div class="thm-grid" id="cfgColors"></div>
                 </div>
               </div>
             </div>
@@ -984,6 +1029,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
     <div class="msheet-h"><b>Chức năng khác</b><button type="button" class="icon-btn" data-close-sheet aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="msheet-grid" id="mSheetGrid"></div>
     <div class="msheet-foot">
+      <button type="button" class="btn" id="msInstall" data-install><svg class="i"><use href="#i-phone"/></svg>Cài app lên điện thoại</button>
       <button type="button" class="btn" id="msReload"><svg class="i"><use href="#i-refresh"/></svg>Tải lại dữ liệu</button>
       <a class="btn admin-only" id="msSheet" target="_blank" rel="noopener"><svg class="i"><use href="#i-sheet"/></svg>Mở Google Sheet</a>
     </div>
@@ -1145,6 +1191,49 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
         <button class="btn primary" type="submit" id="impGo" hidden>Nhập vào Sheet</button>
       </div>
     </div>
+  </form>
+</dialog>
+
+<!-- ============ Cập nhật phiên bản (admin) ============ -->
+<dialog id="dlgUpd" class="sheet" aria-labelledby="updTitle">
+  <form method="dialog">
+    <div class="sh-h band-h">
+      <div><h2 id="updTitle">Cập nhật phiên bản</h2><p>Mã nguồn mới nhất lưu trên GitHub, chạy thật trong Google Apps Script</p></div>
+      <button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sh-b">
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="updHead"></div>
+      <div id="updNotes"></div>
+      <div>
+        <h3 style="margin:0 0 8px;font-size:14px">Cách cập nhật (khoảng 2 phút)</h3>
+        <ol class="upd-steps">
+          <li>Mở trình soạn Apps Script của app.<div class="r"><a class="btn sm" id="updEdit" target="_blank" rel="noopener"><svg class="i"><use href="#i-code"/></svg>Mở Apps Script</a></div></li>
+          <li>Bấm <b>Tải Code.gs</b>, rồi bấm lần nữa để sao chép. Trong Apps Script mở file <b>Code.gs</b> → Ctrl+A → Ctrl+V.<div class="r"><button class="btn sm primary" type="button" data-src="Code.gs"></button></div></li>
+          <li>Làm tương tự với <b>Index</b>.<div class="r"><button class="btn sm primary" type="button" data-src="Index.html"></button></div></li>
+          <li>Bấm <b>Lưu</b> (Ctrl+S) → <b>Triển khai</b> → <b>Quản lý triển khai</b> → ✏️ → Phiên bản: <b>Phiên bản mới</b> → <b>Triển khai</b>.</li>
+          <li>Tải lại trang app. Cuối màn đăng nhập hiện số phiên bản mới là xong.</li>
+        </ol>
+        <p class="muted small" style="margin:12px 0 0">Không sao chép được? Mở <a id="updSrc" target="_blank" rel="noopener" class="phone">trang mã nguồn trên GitHub</a>, chọn file → nút <b>Copy raw file</b>.</p>
+      </div>
+    </div>
+    <div class="sh-f">
+      <button class="btn" type="button" id="updRecheck"><svg class="i"><use href="#i-refresh"/></svg>Kiểm tra lại</button>
+      <div class="r"><button class="btn" type="button" data-close>Đóng</button></div>
+    </div>
+  </form>
+</dialog>
+<!-- ============ Cài app lên điện thoại ============ -->
+<dialog id="dlgInst" class="sheet" aria-labelledby="instTitle">
+  <form method="dialog">
+    <div class="sh-h band-h">
+      <div><h2 id="instTitle">Cài app lên màn hình chính</h2><p>Mở nhanh như app thật, toàn màn hình, có biểu tượng riêng</p></div>
+      <button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sh-b">
+      <ol class="inst-steps" id="instSteps"></ol>
+      <div class="imp-file"><svg class="i"><use href="#i-phone"/></svg><div style="min-width:0"><b><a id="instLink" class="phone" target="_blank" rel="noopener" style="word-break:break-all;white-space:normal"></a></b><small id="instNote"></small></div><button class="btn sm" type="button" id="instCopy">Sao chép link</button></div>
+    </div>
+    <div class="sh-f"><span></span><div class="r"><button class="btn primary" type="button" data-close>Đã hiểu</button></div></div>
   </form>
 </dialog>
 
@@ -1333,6 +1422,7 @@ label.ck input{margin-top:2px;accent-color:var(--accent)}
 (function(){
 "use strict";
 try{
+const APP_VER="2026.12.07-a";   /* phải trùng SERVER_VER trong Code.gs */
 const STATUSES=["Đã mua","Đã liên hệ","Chưa liên hệ","Đã nộp","Chưa nộp"];
 const STATUS_T={"Đã mua":"t-good","Đã nộp":"t-good","Đã liên hệ":"t-info","Chưa liên hệ":"t-warn","Chưa nộp":"t-bad"};
 const STATUS_C={"Đã mua":"var(--good)","Đã nộp":"color-mix(in srgb,var(--good) 55%,var(--surface))","Đã liên hệ":"var(--info)","Chưa liên hệ":"var(--warn)","Chưa nộp":"var(--bad)"};
@@ -1524,6 +1614,8 @@ function enterApp(){
   renderMe();
   showView("dash");
   load();
+  renderInstall();pingShell();
+  if(me.isAdmin)setTimeout(()=>checkVersion(false),1500);
 }
 function renderMe(){
   const sub=[me.vaiTro,me.boPhan].filter(Boolean).join(" · ");
@@ -1541,11 +1633,13 @@ $("userBtn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.target.closes
 document.addEventListener("click",e=>{if(!e.target.closest("#userBtn"))toggleMenu(false)});
 $("mnOut").addEventListener("click",()=>{toggleMenu(false);doLogout()});
 $("mnPw").addEventListener("click",()=>{toggleMenu(false);openPw()});
+$("mnVer").addEventListener("click",async()=>{toggleMenu(false);toast("Đang kiểm tra phiên bản…");await checkVersion(true);openUpd()});
 $("mnProfile").addEventListener("click",()=>{toggleMenu(false);openMe()});
 
 /* ---------- navigation ---------- */
 function showView(v){
   if((v==="acc"||v==="cfg")&&!me.isAdmin)v="dash";
+  if(v!=="cfg"&&view==="cfg")applyTheme(cfg.mauChuDao);
   if(v==="cfg"){openCfg();loadBot()}
   view=v;
   document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -1841,6 +1935,69 @@ const CFGK="bh_cfg";
 let cfg={},cfgDraft=null;
 function logoHtml(src){return src?`<img src="${esc(src)}" alt="">`:'<svg viewBox="0 0 24 24"><use href="#i-shield"/></svg>'}
 function setLogo(el,src){if(!el)return;el.innerHTML=logoHtml(src);el.classList.toggle("has-img",!!src)}
+/* ---------- Bố cục màu (Cấu hình → Bố cục màu) ---------- */
+/* mauChuDao: "t:<mã>" bộ màu có sẵn | "c:#nền,#nhấn" tuỳ chỉnh | "#hex" (bản cũ: chỉ màu nhấn) */
+const THEMES=[
+  {id:"pti",name:"Ngọc lam PTI",side:"#0c1f38",accent:"#0d8a8f"},
+  {id:"bien",name:"Xanh biển",side:"#0b2545",accent:"#1d6fd8"},
+  {id:"buudien",name:"Bưu điện",side:"#0a2e6e",accent:"#e8a100"},
+  {id:"lucbao",name:"Lục bảo",side:"#0d2a22",accent:"#12855a"},
+  {id:"tim",name:"Tím hoàng gia",side:"#221640",accent:"#6b4fd8"},
+  {id:"hong",name:"Hồng san hô",side:"#2c1222",accent:"#d63f75"},
+  {id:"dodo",name:"Đỏ đô",side:"#2b0f16",accent:"#b3263e"},
+  {id:"cam",name:"Cam hoàng hôn",side:"#2a1a0c",accent:"#d0671a"},
+  {id:"than",name:"Than chì",side:"#15181e",accent:"#4b5b72"}
+];
+function hexRgb(h){const n=parseInt(String(h).slice(1),16);return[n>>16,n>>8&255,n&255]}
+function rgbHex(a){return"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("")}
+function mixHex(a,b,t){const x=hexRgb(a),y=hexRgb(b);return rgbHex(x.map((v,i)=>v+(y[i]-v)*t))}
+function lumHex(h){const[r,g,b]=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}
+function themeOf(v){
+  v=String(v||"");let m;
+  if((m=/^t:([a-z0-9-]+)$/.exec(v))){const t=THEMES.find(x=>x.id===m[1]);if(t)return t}
+  if((m=/^c:(#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6})$/.exec(v))){let sd=m[1].toLowerCase();for(let i=0;i<8&&lumHex(sd)>.06;i++)sd=mixHex(sd,"#000000",.3);return{id:"custom",name:"Tuỳ chỉnh",side:sd,pick:m[1].toLowerCase(),accent:m[2].toLowerCase()}}
+  if(/^#[0-9a-fA-F]{6}$/.test(v))return{id:"legacy",name:"Màu cũ",side:THEMES[0].side,accent:v.toLowerCase()};
+  return THEMES[0];
+}
+function themeCss(t){
+  const acc=t.accent,side=t.side,lightSide=!!t.light||lumHex(side)>.6;
+  const ink=lumHex(acc)>.45?"#141a22":"#ffffff";
+  const sideInk=lightSide?"#3b4a5e":mixHex(side,"#ffffff",.78);
+  const sideAct=lightSide?mixHex(acc,"#ffffff",.82):mixHex(side,"#ffffff",.1);
+  const mark=lightSide?acc:mixHex(acc,"#ffffff",.35);
+  const top=lightSide?mixHex(acc,"#0c1f38",.55):mixHex(side,"#ffffff",.12),bot=lightSide?mixHex(acc,"#0c1f38",.8):side;
+  const dAcc=mixHex(acc,"#ffffff",.32),dSide=lightSide?"#0b1220":mixHex(side,"#000000",.42);
+  const[r,g,b]=hexRgb(acc);
+  return `:root{--accent:${acc};--accent-ink:${ink};--accent-soft:${mixHex(acc,"#ffffff",.88)};--side:${side};--side-ink:${sideInk};--side-active:${sideAct};--nav-mark:${mark};--g-navy:linear-gradient(135deg,${top} 0%,${bot} 100%);--glow:rgba(${r},${g},${b},.45)}`
+   +(lightSide?`.side .brand b,.side .brand small{color:#0f1b2d}.nav button[aria-current="page"]{color:${mixHex(acc,"#000000",.35)}}`:"")
+   +`@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:${dAcc};--accent-ink:${lumHex(dAcc)>.45?"#10161f":"#ffffff"};--accent-soft:${mixHex(acc,"#0b111b",.72)};--side:${dSide};--side-ink:#a9b8cc;--side-active:${mixHex(dSide,"#ffffff",.08)};--nav-mark:${dAcc}}`
+   +(lightSide?`.side .brand b,.side .brand small{color:inherit}.nav button[aria-current="page"]{color:#fff}`:"")+`}`;
+}
+function applyTheme(v){
+  const t=themeOf(v);let st=$("themeCss");
+  if(!st){st=document.createElement("style");st.id="themeCss";document.head.appendChild(st)}
+  st.textContent=themeCss(t);
+  try{window.top.postMessage({bh:"theme",color:t.light?"#ffffff":t.side},"*")}catch(e){}
+  return t;
+}
+function themeCard(t,on){
+  const side=t.side,acc=t.accent,light=!!t.light||lumHex(side)>.6;
+  return`<button type="button" class="thm" data-thm="${esc(t.id)}" aria-pressed="${on}" title="${esc(t.name)}">
+    <span class="thm-mock" style="background:${light?"#ffffff":"#f3f5f9"}">
+      <span class="thm-side" style="background:linear-gradient(160deg,${mixHex(side,light?acc:"#ffffff",light?.15:.12)},${side})"><i style="background:${light?mixHex(acc,"#ffffff",.6):mixHex(side,"#ffffff",.22)}"></i><i style="background:${light?acc:mixHex(acc,"#ffffff",.35)}"></i><i style="background:${light?mixHex(acc,"#ffffff",.6):mixHex(side,"#ffffff",.22)}"></i></span>
+      <span class="thm-main"><i style="background:${mixHex(acc,"#ffffff",.85)}"></i><i style="background:#e3e8ef"></i><b style="background:${acc}"></b></span>
+    </span>
+    <span class="thm-name">${esc(t.name)}</span></button>`;
+}
+function renderThemes(){
+  const cur=themeOf(cfgDraft.mauChuDao);const custom=cur.id==="custom"||cur.id==="legacy";
+  $("cfgColors").innerHTML=THEMES.map(t=>themeCard(t,!custom&&cur.id===t.id)).join("")
+   +`<div class="thm thm-custom" aria-pressed="${custom}"><span class="thm-name">Tuỳ chỉnh</span>
+      <label>Nền menu<input type="color" id="thmSide" value="${custom?(cur.pick||cur.side):"#0c1f38"}"></label>
+      <label>Màu nhấn<input type="color" id="thmAcc" value="${custom?cur.accent:"#0d8a8f"}"></label>
+      <small class="muted" style="font-size:11px;line-height:1.3">Nền menu sáng sẽ tự làm đậm để chữ dễ đọc</small></div>`;
+}
+
 function hexSoft(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function applyCfg(c){
   cfg=c||{};
@@ -1854,9 +2011,7 @@ function applyCfg(c){
   $("authFoot").innerHTML=[cfg.hotline&&`Hotline: <a class="phone" href="tel:${esc(cfg.hotline)}">${esc(cfg.hotline)}</a>`,cfg.email&&esc(cfg.email),web&&`<a class="phone" href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(new RegExp("^https?:"+SL+SL,"i"),""))}</a>`,cfg.maSoThue&&("MST: "+esc(cfg.maSoThue))].filter(Boolean).join("<span>·</span>");
   document.title=name;
   if($("forgotHint"))updForgotHint();
-  const root=document.documentElement.style;
-  if(/^#[0-9a-fA-F]{6}$/.test(cfg.mauChuDao||"")){root.setProperty("--accent",cfg.mauChuDao);root.setProperty("--accent-soft",hexSoft(cfg.mauChuDao,.14));root.setProperty("--accent-ink","#ffffff")}
-  else{root.removeProperty("--accent");root.removeProperty("--accent-soft");root.removeProperty("--accent-ink")}
+  applyTheme(view==="cfg"&&cfgDraft?cfgDraft.mauChuDao:cfg.mauChuDao);
 }
 async function loadPublicCfg(){
   try{const c=JSON.parse(localStorage.getItem(CFGK)||"null");if(c)applyCfg(c)}catch(e){}
@@ -1867,7 +2022,7 @@ function renderCfgPreview(){
   $("logoPrev").innerHTML=d.logo?`<img src="${esc(d.logo)}" alt="Logo">`:'<svg viewBox="0 0 24 24"><use href="#i-shield"/></svg>';
   $("logoDel").hidden=!d.logo;
   $("cfgPreview").innerHTML=`<div class="logo ${d.logo?"has-img":""}">${logoHtml(d.logo)}</div><div style="min-width:0"><b class="two-line" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25">${esc($("c_tenDonVi").value||"Tên đơn vị")}</b><small>${esc($("c_khauHieu").value||"Quản lý bảo hiểm")}</small></div>`;
-  $("cfgColors").innerHTML=`<button type="button" class="sw" data-col="" title="Mặc định" aria-pressed="${!d.mauChuDao}" style="background:linear-gradient(135deg,#0d8a8f 50%,#3fc3c7 50%)"></button>`+PALETTE.slice(0,8).map(c=>`<button type="button" class="sw" data-col="${c}" aria-pressed="${d.mauChuDao===c}" style="background:${c}" title="${c}"></button>`).join("")+`<span class="sw custom" title="Màu khác" aria-pressed="${!!d.mauChuDao&&!PALETTE.slice(0,8).includes(d.mauChuDao)}" style="${d.mauChuDao&&!PALETTE.slice(0,8).includes(d.mauChuDao)?"background:"+d.mauChuDao:""}"><input type="color" id="cfgCustom" value="${d.mauChuDao||"#0d8a8f"}"></span>`;
+  renderThemes();
 }
 function openCfg(){
   cfgDraft=Object.assign({},cfg);
@@ -1875,9 +2030,9 @@ function openCfg(){
   $("logoUrl").value=cfg.logo&&!String(cfg.logo).startsWith("data:")?cfg.logo:"";$("logoUrlHelp").style.color="";
   renderCfgPreview();renderSvc();
 }
-$("cfgForm").addEventListener("input",e=>{if(e.target.id==="cfgCustom"){cfgDraft.mauChuDao=e.target.value;return}if(e.target.id&&e.target.id.startsWith("c_"))renderCfgPreview()});
-$("cfgForm").addEventListener("change",e=>{if(e.target.id==="cfgCustom"){cfgDraft.mauChuDao=e.target.value;renderCfgPreview()}});
-$("cfgColors").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(!b)return;cfgDraft.mauChuDao=b.dataset.col;renderCfgPreview()});
+function customTheme(){cfgDraft.mauChuDao="c:"+$("thmSide").value+","+$("thmAcc").value;applyTheme(cfgDraft.mauChuDao);document.querySelectorAll("#cfgColors .thm").forEach(x=>x.setAttribute("aria-pressed",String(x.classList.contains("thm-custom"))))}
+$("cfgForm").addEventListener("input",e=>{if(e.target.id==="thmSide"||e.target.id==="thmAcc"){customTheme();return}if(e.target.id&&e.target.id.startsWith("c_"))renderCfgPreview()});
+$("cfgColors").addEventListener("click",e=>{const b=e.target.closest("[data-thm]");if(!b)return;cfgDraft.mauChuDao=b.dataset.thm==="pti"?"":"t:"+b.dataset.thm;applyTheme(cfgDraft.mauChuDao);renderThemes()});
 function readImage(file){
   return new Promise((res,rej)=>{
     if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))return rej(new Error("Chỉ nhận ảnh PNG, JPG, WEBP hoặc SVG"));
@@ -2520,6 +2675,109 @@ $("impForm").addEventListener("submit",async e=>{
 });
 document.addEventListener("click",e=>{if(e.target.closest("[data-import]"))openImport()});
 
+/* ---------- Cảnh báo phiên bản mới (Quản trị) ---------- */
+const SL2="/";
+const APP_HOME="https:"+SL2+SL2+"nhatgiang2004.github.io"+SL2+"QACODE"+SL2+"baohiem"+SL2;
+const SRC_PAGE="https:"+SL2+SL2+"github.com"+SL2+"nhatgiang2004"+SL2+"QACODE"+SL2+"tree"+SL2+"main"+SL2+"baohiem"+SL2+"src";
+const VER_SKIP="bh_ver_skip";
+let VERINFO=null,SRC={};
+function verNewer(a,b){return String(a||"")>String(b||"")}
+async function checkVersion(force){
+  if(!me||!me.isAdmin)return;
+  try{VERINFO=await rawCall("kiemTraPhienBan",[token,!!force],25000)}catch(e){VERINFO={error:cleanMsg(e)}}
+  renderUpdBar();
+  return VERINFO;
+}
+function renderUpdBar(){
+  const bar=$("updBar"),v=VERINFO;if(!bar)return;
+  bar.hidden=true;bar.className="upd-bar";
+  if(!v||!me||!me.isAdmin)return;
+  if(v.server&&v.server!==APP_VER){
+    bar.hidden=false;bar.classList.add("warn");
+    bar.innerHTML=`<svg class="i"><use href="#i-alert"/></svg><div class="t"><b>Code.gs và Index chưa cùng phiên bản</b>Code.gs: ${esc(v.server)} · Index: ${esc(APP_VER)}. Dán lại cả hai file rồi triển khai phiên bản mới.</div><div class="r"><button class="btn sm primary" type="button" data-upd-open>Hướng dẫn cập nhật</button></div>`;
+    return;
+  }
+  const L=v.latest;
+  if(L&&verNewer(L.version,APP_VER)){
+    let skip="";try{skip=localStorage.getItem(VER_SKIP)||""}catch(e){}
+    if(skip===L.version)return;
+    bar.hidden=false;
+    bar.innerHTML=`<svg class="i"><use href="#i-bell"/></svg><div class="t"><b>Có phiên bản mới ${esc(L.version)}${L.date?" · "+esc(L.date):""}</b>${esc((L.notes||[])[0]||"Bản cập nhật tính năng và sửa lỗi.")}${(L.notes||[]).length>1?` (+${L.notes.length-1} thay đổi khác)`:""}</div><div class="r"><button class="btn sm primary" type="button" data-upd-open>Xem &amp; cập nhật</button><button class="btn sm" type="button" data-upd-skip>Để sau</button></div>`;
+  }
+}
+function openUpd(){
+  const v=VERINFO||{},L=v.latest,d=$("dlgUpd");
+  const edit=v.scriptId?"https:"+SL2+SL2+"script.google.com"+SL2+"home"+SL2+"projects"+SL2+v.scriptId+SL2+"edit":"";
+  $("updHead").innerHTML=`<span class="ver-chip">Đang chạy: ${esc(APP_VER)}</span>${L?`<span class="ver-chip" style="border-color:var(--accent);color:var(--accent)">Mới nhất: ${esc(L.version)}</span>`:""}${v.server&&v.server!==APP_VER?`<span class="ver-chip" style="color:var(--warn)">Code.gs: ${esc(v.server)}</span>`:""}`;
+  $("updNotes").innerHTML=L&&L.notes&&L.notes.length?`<h3 style="margin:0 0 8px;font-size:14px">Có gì mới</h3><ul class="upd-notes">${L.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:(v.error?`<div class="alert err">${esc(v.error)}</div>`:"");
+  $("updEdit").hidden=!edit;if(edit)$("updEdit").href=edit;
+  $("updSrc").href=SRC_PAGE;
+  ["Code.gs","Index.html"].forEach(f=>updBtn(f));
+  d.showModal();
+}
+function updBtn(f){
+  const b=document.querySelector(`[data-src="${f}"]`);if(!b)return;
+  const s=SRC[f];b.disabled=false;
+  b.innerHTML=s?`<svg class="i"><use href="#i-copy"/></svg>Sao chép ${f==="Index.html"?"Index":f}${s.version?" ("+esc(s.version)+")":""}`:`<svg class="i"><use href="#i-download"/></svg>Tải ${f==="Index.html"?"Index":f}`;
+}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("[data-upd-open]")){openUpd();return}
+  if(e.target.closest("[data-upd-skip]")){try{localStorage.setItem(VER_SKIP,VERINFO&&VERINFO.latest?VERINFO.latest.version:"")}catch(x){}$("updBar").hidden=true;return}
+  const b=e.target.closest("[data-src]");if(!b)return;
+  const f=b.dataset.src;
+  if(SRC[f]){const ok=await copyText(SRC[f].text);toast(ok?`Đã sao chép ${f} (${Math.round(SRC[f].size/1024)} KB). Dán đè vào file ${f==="Index.html"?"Index":f} trong Apps Script`:"Không sao chép được, hãy mở trang mã nguồn");return}
+  b.disabled=true;b.textContent="Đang tải…";
+  try{SRC[f]=await rawCall("layMaNguon",[token,f],60000);updBtn(f);toast(`Đã tải ${f}. Bấm lần nữa để sao chép`)}
+  catch(err){b.disabled=false;updBtn(f);toast(cleanMsg(err),true)}
+});
+$("updRecheck").addEventListener("click",async()=>{const b=$("updRecheck");b.disabled=true;await checkVersion(true);b.disabled=false;$("dlgUpd").close();openUpd();toast(VERINFO&&VERINFO.latest&&!verNewer(VERINFO.latest.version,APP_VER)?"Đang dùng bản mới nhất":"Đã kiểm tra lại")});
+
+/* ---------- Cài app lên điện thoại (qua trang mở app trên GitHub Pages) ---------- */
+let SHELL=null;   /* thông tin từ trang mở app: {standalone, canPrompt, ios, android} */
+const UA=navigator.userAgent||"";
+const IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(UA));
+const IN_APPBROWSER=/Zalo|FBAN|FBAV|Instagram|Line[\/]/i.test(UA);
+window.addEventListener("message",e=>{
+  const d=e.data;if(!d||typeof d!=="object"||!d.bh)return;
+  if(d.bh==="env"){SHELL=d;renderInstall()}
+  if(d.bh==="installed"){SHELL=Object.assign({},SHELL,{standalone:true});renderInstall();toast("Đã cài app lên màn hình chính")}
+  if(d.bh==="prompt-result"&&!d.ok&&d.reason==="noprompt")showInstallHelp();
+});
+function pingShell(){try{if(window.top!==window)window.top.postMessage({bh:"hello",ver:APP_VER},"*")}catch(e){}}
+function installState(){
+  if(SHELL&&SHELL.standalone)return"installed";
+  if(SHELL&&SHELL.canPrompt)return"prompt";
+  return"manual";
+}
+function renderInstall(){
+  const st=installState(),mob=document.documentElement.classList.contains("is-mobile")||matchMedia("(max-width:860px)").matches;
+  const card=$("instCard");
+  let hide=false;try{hide=localStorage.getItem("bh_inst_hide")==="1"}catch(e){}
+  if(card)card.hidden=!(mob&&st!=="installed"&&!hide&&me);
+  const mb=$("msInstall");if(mb)mb.hidden=st==="installed";
+}
+function startInstall(){
+  if(installState()==="prompt"){try{window.top.postMessage({bh:"install"},"*")}catch(e){showInstallHelp()}return}
+  showInstallHelp();
+}
+function showInstallHelp(){
+  const inShell=!!SHELL;
+  let steps;
+  if(IN_APPBROWSER)steps=[`Đang mở trong trình duyệt của Zalo/Facebook: bấm <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (${IS_IOS?"Safari":"Chrome"}).`,"Làm tiếp các bước cài bên dưới trong trình duyệt đó."];
+  else if(IS_IOS)steps=[`Mở bằng <b>Safari</b> tại link bên dưới.`,`Bấm nút <b>Chia sẻ</b> <svg class="i"><use href="#i-share"/></svg> ở thanh dưới.`,`Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.`,"Mở app bằng biểu tượng <b>Bảo hiểm</b> vừa tạo."];
+  else steps=[`Mở bằng <b>Chrome</b> tại link bên dưới.`,`Bấm <b>⋮</b> (góc trên phải) → <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào Màn hình chính</b>.`,`Bấm <b>Cài đặt</b>. Biểu tượng <b>Bảo hiểm</b> xuất hiện trên màn hình chính.`];
+  $("instSteps").innerHTML=steps.map(s=>`<li>${s}</li>`).join("");
+  $("instLink").textContent=APP_HOME;$("instLink").href=APP_HOME;
+  $("instNote").textContent=inShell?"":"Bạn đang mở app trực tiếp từ link Google. Hãy mở bằng link trên để cài được biểu tượng.";
+  $("dlgInst").showModal();
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-install]")){if(typeof closeSheet==="function")closeSheet();startInstall()}
+  if(e.target.closest("[data-inst-hide]")){try{localStorage.setItem("bh_inst_hide","1")}catch(x){}renderInstall()}
+});
+$("instCopy").addEventListener("click",async()=>{const ok=await copyText(APP_HOME);toast(ok?"Đã sao chép link":"Không sao chép được")});
+pingShell();
+
 /* ---------- data ---------- */
 async function saveDoc(id,data){
   try{
@@ -2557,7 +2815,7 @@ function forgotMsg(u){
     `Nhờ ${cfg.zaloTen||"quản trị viên"} đặt lại mật khẩu giúp em. Em cảm ơn!`].join("\n");
 }
 function openLink(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=$("fgMsg");ta.removeAttribute("readonly");ta.focus();ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.setAttribute("readonly","");return ok}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";(document.querySelector("dialog[open]")||document.body).appendChild(ta);ta.focus();ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();return ok}}
 function refreshForgot(){$("fgMsg").value=forgotMsg($("fgUser").value.trim())}
 /** Mở ỨNG DỤNG Zalo (không phải trang web):
  *  - Máy tính: giao thức zalo: → Zalo PC đang chạy mở khung chat với số này
