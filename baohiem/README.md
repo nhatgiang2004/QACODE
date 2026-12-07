@@ -12,7 +12,7 @@ App chạy trong Google Apps Script, đọc và ghi trực tiếp Google Sheet, 
 
 Sau khi dán: **Triển khai → Quản lý triển khai → sửa → Phiên bản mới → Triển khai**. Link giữ nguyên nên `index.html` không cần sửa. Nếu tạo triển khai mới (link mới), sửa `APP_URL` trong `index.html` (và `../baohiem.html`).
 
-Phiên bản hiện tại: **2026.12.07-b** (xem ở cuối màn đăng nhập).
+Phiên bản hiện tại: **2026.12.07-c** (xem ở cuối màn đăng nhập).
 
 ## Đăng phiên bản mới
 Sửa `version.json` (version, date, notes) cùng lúc với `src/`. App của Quản trị đọc file này để hiện cảnh báo "Có phiên bản mới" và tải mã nguồn từ `src/`.

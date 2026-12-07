@@ -388,6 +388,77 @@ function layMaNguon(token, file) {
   return { file: file, text: text, version: m ? m[1] : '', size: text.length };
 }
 
+/* ======================= Phân giao khách hàng (Quản trị) ======================= */
+/**
+ * Giao nhiều hợp đồng cho 1 tài khoản (hoặc bỏ giao khi username = '').
+ * items: [{ id: số dòng, ten: họ tên để đối chiếu }]
+ * opts:  { nho: [{maBuuCuc, diemBan}] ghi nhớ điểm bán vào TAIKHOAN để lần nhập sau tự gán,
+ *          diemBan: true → hợp đồng chưa có điểm bán nhận điểm bán của người được giao }
+ */
+function phanGiao(token, items, username, opts) {
+  const acc = auth_(token);
+  if (!isAdmin_(acc)) throw new Error('Chỉ quản trị viên được phân giao khách hàng.');
+  if (!Array.isArray(items) || !items.length) throw new Error('Chưa chọn hợp đồng nào.');
+  if (items.length > 5000) throw new Error('Mỗi lần giao tối đa 5000 hợp đồng.');
+  opts = opts || {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  const out = { done: 0, skipped: [], points: 0, savedMap: 0 };
+  try {
+    ACC_KEYS_ = null;
+    const accounts = readAccounts_();
+    const u = username ? ownerKey_(username) : '';
+    const target = u ? accounts.filter(a => a.username === u && a.trangThai !== STATUS_OFF)[0] : null;
+    if (u && !target) throw new Error('Tài khoản "' + username + '" không tồn tại hoặc đã khoá.');
+    const sh = sheet_();
+    let map = colMap_(sh);
+    if (!map.owner) { addHeader_(sh, OWNER_HEADER); map = colMap_(sh); }
+    const last = lastDataRow_(sh, map);
+    if (last < 2) throw new Error('Sheet chưa có hợp đồng.');
+    const n = last - 1;
+    const own = sh.getRange(2, map.owner, n, 1).getDisplayValues().map(x => x[0]);
+    const names = sh.getRange(2, map.ten, n, 1).getDisplayValues().map(x => x[0]);
+    let pts = null, cds = null, pt = null;
+    if (opts.diemBan && target) {
+      try { pt = pointOfOwner_(dmIndex_(accounts), target.username); } catch (e) {}
+      if (!pt || !pt.diemBan) {
+        const l = splitList_(target.diemBan), c = splitList_(target.maBuuCuc);
+        pt = l.length === 1 ? { diemBan: l[0], maBuuCuc: c.length === 1 ? c[0] : '' } : null;
+      }
+      if (pt && pt.diemBan) {
+        ['maBuuCuc', 'diemBan'].forEach(k => { if (!map[k]) { addHeader_(sh, EXTRA_HEADERS[k]); map = colMap_(sh); } });
+        pts = sh.getRange(2, map.diemBan, n, 1).getDisplayValues().map(x => x[0]);
+        cds = sh.getRange(2, map.maBuuCuc, n, 1).getDisplayValues().map(x => x[0]);
+      }
+    }
+    items.forEach(it => {
+      const r = Number(it && it.id), i = r - 2;
+      if (!(i >= 0 && i < n)) { out.skipped.push((it && it.ten || '?') + ': không còn trên Sheet'); return; }
+      if (it.ten && keyOf_(names[i]) !== keyOf_(it.ten)) { out.skipped.push(it.ten + ': dòng ' + r + ' đã đổi, tải lại rồi giao lại'); return; }
+      own[i] = u; out.done++;
+      if (pts && !pts[i]) { pts[i] = pt.diemBan; if (!cds[i] && pt.maBuuCuc) cds[i] = pt.maBuuCuc; out.points++; }
+    });
+    if (out.done) {
+      const tz = tz_();
+      bulkColumn_(sh, map.owner, 2, own, 'text', tz);
+      if (out.points) { bulkColumn_(sh, map.diemBan, 2, pts, 'plain', tz); bulkColumn_(sh, map.maBuuCuc, 2, cds, 'text', tz); }
+    }
+    if (target && Array.isArray(opts.nho) && opts.nho.length) {
+      const codes = splitList_(target.maBuuCuc), pl = splitList_(target.diemBan);
+      let ch = false;
+      opts.nho.forEach(x => {
+        const c = codeStr_(x && x.maBuuCuc), d = String(x && x.diemBan || '').trim();
+        if (c && codes.indexOf(c) < 0) { codes.push(c); ch = true; }
+        if (d && pl.map(pointCore_).indexOf(pointCore_(d)) < 0) { pl.push(d); ch = true; }
+      });
+      if (ch) { target.maBuuCuc = codes.join(', '); target.diemBan = pl.join(', '); writeAccount_(target); out.savedMap = 1; }
+    }
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  out.rows = getData(token);
+  return out;
+}
+
 /* ======================= DANHMUC điểm bán: tự gán điểm bán ↔ người phụ trách ======================= */
 /*
  * Tab DANHMUC (quản trị tự lập): Mã bưu cục | Điểm bán | Tên nhân viên  (tuỳ chọn thêm cột "Tài khoản" = tên đăng nhập)
@@ -1201,7 +1272,7 @@ function clearResetRequest(token, username) {
 /* ======================= Cấu hình đơn vị ======================= */
 
 // Phiên bản mã nguồn: phải trùng APP_VER trong Index (cảnh báo khi chỉ dán 1 trong 2 file)
-const SERVER_VER = '2026.12.07-b';
+const SERVER_VER = '2026.12.07-c';
 // Nơi đăng phiên bản mới (GitHub Pages) và mã nguồn để cập nhật
 const UPDATE_URL = 'https://nhatgiang2004.github.io/QACODE/baohiem/version.json';
 const SOURCE_URL = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/baohiem/src/';

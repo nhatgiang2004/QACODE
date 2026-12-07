@@ -98,6 +98,14 @@ Biểu tượng tên **Tái tục Bảo hiểm** (khiên trắng trên nền xan
 
 **Cấu hình → Bố cục màu của app:** chọn 1 trong 9 bộ màu (Ngọc lam PTI, Xanh biển, Bưu điện, Lục bảo, Tím hoàng gia, Hồng san hô, Đỏ đô, Cam hoàng hôn, Than chì) hoặc **Tuỳ chỉnh** (màu nền menu + màu nhấn). Bấm là xem thử ngay; **Lưu cấu hình** để áp dụng cho mọi người (menu, màn đăng nhập, nút bấm, thanh trạng thái điện thoại). Có tự đổi theo chế độ tối của máy.
 
+## Phân giao khách hàng chưa có người theo dõi (Quản trị)
+
+Sau khi nhập DS tái tục, hợp đồng nào chưa tự gán được người phụ trách sẽ vào mục **Phân giao** (menu trái; trên điện thoại nằm trong **Thêm**, có số đỏ). Tổng quan cũng hiện thanh nhắc "N hợp đồng chưa giao". Màn kết quả nhập có nút **Phân giao N hợp đồng chưa giao**.
+- Hợp đồng được **gom theo điểm bán**. Mỗi nhóm có ô **Giao cả nhóm cho…** (gợi ý sẵn người khai điểm bán đó trong TAIKHOAN/DANHMUC) → **Giao N**. Khi giao cả nhóm, điểm bán được **ghi nhớ vào TAIKHOAN** của người nhận, nên lần nhập sau tự gán.
+- Chọn lẻ: bấm vào từng dòng (hoặc ô chọn cả nhóm) → thanh **Đã chọn** → chọn người → **Giao**. Có thể chọn **Bỏ giao** để trả về "chưa giao".
+- **Gán luôn điểm bán của người nhận**: hợp đồng chưa có điểm bán sẽ nhận điểm bán của người được giao.
+- Chuyển sang **Tất cả hợp đồng** để giao lại hợp đồng đã có người phụ trách (VD nhân viên nghỉ việc). Lọc theo điểm bán, nguồn nhập, ô tìm kiếm.
+
 ## Tab DANHMUC: tự gán điểm bán
 
 Tạo tab **DANHMUC** với các cột **Mã bưu cục | Điểm bán | Tên nhân viên** (tuỳ chọn thêm cột **Tài khoản** = tên đăng nhập để chỉ định chính xác). Mỗi điểm bán một dòng.

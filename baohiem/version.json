@@ -1,11 +1,10 @@
 {
-  "version": "2026.12.07-b",
+  "version": "2026.12.07-c",
   "date": "07/12/2026",
   "notes": [
-    "Đổi tên app thành Tái tục Bảo hiểm",
-    "Đối chiếu tab DANHMUC điểm bán với TAIKHOAN (Tài khoản → Đối chiếu DANHMUC điểm bán)",
-    "Nhập DS tái tục tự gán người phụ trách theo DANHMUC (kể cả dòng nhân viên “Cas”)",
-    "Hợp đồng mới tự nhận điểm bán của người phụ trách; gán điểm bán cho hợp đồng cũ",
-    "Cảnh báo phiên bản mới, cài app lên điện thoại, bố cục màu (bản 2026.12.07-a)"
+    "Mục Phân giao: giao hàng loạt hợp đồng chưa có người theo dõi, gom theo điểm bán, có gợi ý người nhận",
+    "Giao cả nhóm điểm bán tự ghi nhớ vào TAIKHOAN để lần nhập sau tự gán",
+    "Nhắc trên Tổng quan và nút Phân giao ngay sau khi nhập DS tái tục",
+    "Tự gán điểm bán theo tab DANHMUC, đổi tên app thành Tái tục Bảo hiểm (2026.12.07-b)"
   ]
 }
