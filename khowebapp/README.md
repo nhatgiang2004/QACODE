@@ -2,7 +2,12 @@
 
 Trang quản lý các web app nội bộ, chạy trên **Google Apps Script** và lưu dữ liệu trong **Google Sheet**.
 
-**Trang chạy chính:** [`mail.html`](../mail.html) ở thư mục gốc QACODE, mở qua GitHub Pages: `https://nhatgiang2004.github.io/QACODE/mail.html`. Trang này mở Kho Web App (link `/exec` của Apps Script) toàn màn hình, giống các app khác trong QACODE.
+**Trang chạy chính:** [`mail.html`](../mail.html) ở thư mục gốc QACODE, mở qua GitHub Pages:
+
+- <https://nhatgiang2004.github.io/QACODE/mail.html>
+- <https://nhatgiang2004.github.io/QACODE/khowebapp/> (tự chuyển sang `mail.html`)
+
+Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này mở Kho Web App (link `/exec` của Apps Script) toàn màn hình, giống các app khác trong QACODE.
 
 - Danh sách app dạng bảng (tiêu đề cố định khi cuộn) hoặc dạng thẻ, có tìm kiếm không dấu.
 - Thống kê theo trạng thái: Đang chạy, Đang phát triển, Tạm dừng, Lưu trữ.
