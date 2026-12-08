@@ -1,0 +1,376 @@
+/**
+ * Kho Web App — chạy trên Google Sheet
+ *
+ * Trang tính dùng:
+ *  - "Apps"      : danh sách web app (mỗi dòng một app)
+ *  - "NHAN_VIEN" : tài khoản đăng nhập do quản trị cấp
+ *
+ * Quyền:
+ *  - Chưa đăng nhập : xem danh sách và thống kê, KHÔNG thấy link Datas và ghi chú
+ *  - nhan_vien      : thấy thêm nút Datas
+ *  - admin          : thấy Datas, được thêm / sửa / xoá app
+ */
+
+const SHEET_NAME = 'Apps';
+const HEADERS = [
+  'id', 'name', 'url', 'repo', 'status', 'host', 'stack', 'desc',
+  'domainExpiry', 'version', 'notes', 'pinned', 'createdAt', 'updatedAt', 'logo'
+];
+// Tên cột hiển thị trong Google Sheet (thứ tự giống HEADERS)
+const HEADER_LABELS = HEADERS.map(h => (h === 'repo' ? 'datas' : h));
+const MAX_LOGO_CHARS = 48000; // 1 ô Google Sheet chứa tối đa 50.000 ký tự
+const STATUSES = ['live', 'dev', 'pause', 'arch'];
+
+const STAFF_SHEET = 'NHAN_VIEN';
+const STAFF_HEADERS = ['tai_khoan', 'mat_khau', 'ho_ten', 'vai_tro', 'trang_thai'];
+const ROLES = ['admin', 'nhan_vien'];
+const SESSION_SECONDS = 6 * 60 * 60; // phiên đăng nhập 6 giờ
+const MAX_FAILS = 5;                 // khoá tạm sau 5 lần sai
+const FAIL_WINDOW_SECONDS = 10 * 60; // trong 10 phút
+
+const CONFIG_SHEET = 'CAU_HINH';
+const THEME_IDS = ['vang_cam_lpb', 'xanh_muc', 'xanh_la', 'do_man'];
+const DEFAULT_CONFIG = { theme: 'vang_cam_lpb', mode: 'auto' };
+const MODES = ['auto', 'light', 'dark'];
+
+/* ============================ Trang web ============================ */
+
+function doGet() {
+  let boot;
+  try {
+    boot = payload_(null);
+  } catch (err) {
+    boot = { error: String((err && err.message) || err) };
+  }
+  const t = HtmlService.createTemplateFromFile('Index');
+  // Nhúng sẵn dữ liệu (bản công khai, không có Datas) để trang hiện ngay
+  t.bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');
+  return t.evaluate()
+    .setTitle('Kho Web App')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    // Cho phép mở trong khung của trang GitHub Pages (mail.html)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ============================ Trang tính ============================ */
+
+function ss_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error('Script này không gắn với Google Sheet nào. Hãy mở Google Sheet, vào Tiện ích mở rộng → Apps Script rồi dán code vào đó.');
+  }
+  return ss;
+}
+
+/** Lấy (hoặc tạo mới) trang tính Apps */
+function getSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADER_LABELS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), HEADERS.length).setNumberFormat('@');
+  } else if (sh.getLastColumn() < HEADERS.length || sh.getRange(1, 4).getDisplayValue() === 'repo') {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADER_LABELS]).setFontWeight('bold');
+    sh.getRange(1, 1, sh.getMaxRows(), HEADERS.length).setNumberFormat('@');
+  }
+  return sh;
+}
+
+/** Lấy (hoặc tạo mới) trang tính NHAN_VIEN, kèm 1 tài khoản admin mật khẩu ngẫu nhiên */
+function getStaffSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(STAFF_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(STAFF_SHEET);
+    sh.getRange(1, 1, sh.getMaxRows(), STAFF_HEADERS.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, STAFF_HEADERS.length).setValues([STAFF_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    const pass = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+    sh.appendRow(['admin', pass, 'Quản trị viên', 'admin', 'hoat_dong']);
+    sh.getRange(1, 7).setValue('Ghi chú: vai_tro = admin hoặc nhan_vien · trang_thai = hoat_dong hoặc khoa. Hãy đổi mật khẩu admin ngay.');
+    sh.autoResizeColumns(1, STAFF_HEADERS.length);
+  }
+  return sh;
+}
+
+function readStaff_() {
+  const sh = getStaffSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, STAFF_HEADERS.length).getDisplayValues()
+    .filter(r => String(r[0]).trim())
+    .map(r => ({
+      username: String(r[0]).trim(),
+      password: String(r[1]),
+      name: String(r[2]).trim() || String(r[0]).trim(),
+      role: ROLES.indexOf(String(r[3]).trim().toLowerCase()) >= 0 ? String(r[3]).trim().toLowerCase() : 'nhan_vien',
+      active: String(r[4]).trim().toLowerCase() !== 'khoa'
+    }));
+}
+
+function findStaff_(username) {
+  const key = String(username || '').trim().toLowerCase();
+  if (!key) return null;
+  return readStaff_().filter(s => s.username.toLowerCase() === key)[0] || null;
+}
+
+/** Lấy (hoặc tạo mới) trang tính CAU_HINH: mỗi dòng một cặp khoa / gia_tri */
+function getConfigSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(CONFIG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG_SHEET);
+    sh.getRange(1, 1, sh.getMaxRows(), 3).setNumberFormat('@');
+    sh.getRange(1, 1, 1, 3).setValues([['khoa', 'gia_tri', 'mo_ta']]).setFontWeight('bold');
+    sh.appendRow(['bo_mau', DEFAULT_CONFIG.theme, 'Bố cục màu: ' + THEME_IDS.join(', ')]);
+    sh.appendRow(['che_do_mau', DEFAULT_CONFIG.mode, 'auto = theo hệ thống, light = sáng, dark = tối']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+
+/** Cấu hình giao diện chung cho mọi người */
+function readConfig_() {
+  const sh = getConfigSheet_();
+  const last = sh.getLastRow();
+  const map = {};
+  if (last >= 2) sh.getRange(2, 1, last - 1, 2).getDisplayValues().forEach(r => (map[String(r[0]).trim()] = String(r[1]).trim()));
+  const mode = String(map.che_do_mau || '').toLowerCase();
+  const theme = String(map.bo_mau || '').trim().toLowerCase();
+  return {
+    theme: THEME_IDS.indexOf(theme) >= 0 ? theme : DEFAULT_CONFIG.theme,
+    mode: MODES.indexOf(mode) >= 0 ? mode : DEFAULT_CONFIG.mode
+  };
+}
+
+function writeConfigValue_(sh, key, value) {
+  const last = sh.getLastRow();
+  if (last >= 2) {
+    const keys = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]).trim() === key) { sh.getRange(i + 2, 2).setValue(value); return; }
+    }
+  }
+  sh.appendRow([key, value, '']);
+}
+
+/** Đọc toàn bộ app dưới dạng mảng object */
+function readAll_() {
+  const sh = getSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const rows = sh.getRange(2, 1, last - 1, HEADERS.length).getDisplayValues();
+  return rows
+    .filter(r => r[0])
+    .map(r => {
+      const o = {};
+      HEADERS.forEach((h, i) => (o[h] = r[i]));
+      o.stack = o.stack ? o.stack.split(',').map(s => s.trim()).filter(Boolean) : [];
+      o.pinned = String(o.pinned).toUpperCase() === 'TRUE';
+      o.createdAt = Number(o.createdAt) || 0;
+      o.updatedAt = Number(o.updatedAt) || 0;
+      if (STATUSES.indexOf(o.status) < 0) o.status = 'dev';
+      return o;
+    });
+}
+
+/* ============================ Phân quyền ============================ */
+
+/** Dữ liệu gửi xuống trình duyệt. Chưa đăng nhập thì bỏ link Datas và ghi chú. */
+function payload_(user) {
+  const apps = readAll_().map(a => {
+    const o = Object.assign({}, a);
+    o.hasDatas = !!a.repo;
+    if (!user) {
+      o.repo = '';
+      o.notes = '';
+    }
+    return o;
+  });
+  return {
+    apps: apps,
+    user: user ? { username: user.username, name: user.name, role: user.role } : null,
+    config: readConfig_(),
+    sheetUrl: user && user.role === 'admin' ? ss_().getUrl() : ''
+  };
+}
+
+/** Kiểm tra mã phiên; trả thông tin nhân viên hiện tại hoặc null */
+function userFromToken_(token) {
+  token = String(token || '');
+  if (!token) return null;
+  const cached = CacheService.getScriptCache().get('tok_' + token);
+  if (!cached) return null;
+  const s = findStaff_(JSON.parse(cached).username);
+  if (!s || !s.active) return null; // bị xoá hoặc khoá thì mất quyền ngay
+  return s;
+}
+
+function requireAdmin_(token) {
+  const user = userFromToken_(token);
+  if (!user) throw new Error('SESSION_EXPIRED');
+  if (user.role !== 'admin') throw new Error('Tài khoản của bạn không có quyền thêm, sửa hoặc xoá app.');
+  return user;
+}
+
+/* ============================ Gọi từ giao diện ============================ */
+
+function getApps(token) {
+  return payload_(userFromToken_(token));
+}
+
+function login(username, password) {
+  const cache = CacheService.getScriptCache();
+  const key = 'fail_' + String(username || '').trim().toLowerCase();
+  const fails = Number(cache.get(key)) || 0;
+  if (fails >= MAX_FAILS) {
+    throw new Error('Đăng nhập sai quá ' + MAX_FAILS + ' lần. Hãy thử lại sau 10 phút.');
+  }
+  const s = findStaff_(username);
+  if (!s || s.password !== String(password || '')) {
+    cache.put(key, String(fails + 1), FAIL_WINDOW_SECONDS);
+    throw new Error('Sai tài khoản hoặc mật khẩu.');
+  }
+  if (!s.active) throw new Error('Tài khoản này đang bị khoá. Hãy liên hệ quản trị viên.');
+  cache.remove(key);
+  const token = Utilities.getUuid() + Utilities.getUuid();
+  cache.put('tok_' + token, JSON.stringify({ username: s.username }), SESSION_SECONDS);
+  const p = payload_(s);
+  p.token = token;
+  return p;
+}
+
+function logout(token) {
+  if (token) CacheService.getScriptCache().remove('tok_' + String(token));
+  return payload_(null);
+}
+
+/** Quản trị viên lưu bộ màu / chế độ màu cho mọi người */
+function saveConfig(token, cfg) {
+  const user = requireAdmin_(token);
+  const theme = String(cfg && cfg.theme || '');
+  if (THEME_IDS.indexOf(theme) < 0) throw new Error('Bố cục màu không hợp lệ.');
+  const mode = MODES.indexOf(String(cfg && cfg.mode)) >= 0 ? String(cfg.mode) : 'auto';
+  const sh = getConfigSheet_();
+  writeConfigValue_(sh, 'bo_mau', theme);
+  writeConfigValue_(sh, 'che_do_mau', mode);
+  return payload_(user);
+}
+
+function saveApp(token, input) {
+  const user = requireAdmin_(token);
+  saveRecord_(input);
+  return payload_(user);
+}
+
+function deleteApp(token, id) {
+  const user = requireAdmin_(token);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getSheet_();
+    const rowIndex = findRow_(sh, id);
+    if (rowIndex > 0) sh.deleteRow(rowIndex);
+  } finally {
+    lock.releaseLock();
+  }
+  return payload_(user);
+}
+
+/* ============================ Ghi dữ liệu ============================ */
+
+function saveRecord_(input) {
+  if (!input || !String(input.name || '').trim()) throw new Error('Cần nhập tên app.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getSheet_();
+    const now = Date.now();
+    const clean = s => String(s == null ? '' : s).trim();
+    const record = {
+      id: clean(input.id) || Utilities.getUuid(),
+      name: clean(input.name).slice(0, 80),
+      url: clean(input.url),
+      repo: clean(input.repo),
+      status: STATUSES.indexOf(input.status) >= 0 ? input.status : 'dev',
+      host: clean(input.host),
+      stack: (input.stack || []).map(clean).filter(Boolean).slice(0, 12).join(', '),
+      desc: clean(input.desc).slice(0, 400),
+      domainExpiry: clean(input.domainExpiry),
+      version: clean(input.version),
+      notes: clean(input.notes),
+      pinned: input.pinned ? 'TRUE' : 'FALSE',
+      createdAt: '',
+      updatedAt: String(now),
+      logo: normalizeLogo_(input.logo)
+    };
+    const rowIndex = findRow_(sh, record.id);
+    if (rowIndex > 0) {
+      record.createdAt = sh.getRange(rowIndex, HEADERS.indexOf('createdAt') + 1).getDisplayValue() || String(now);
+      sh.getRange(rowIndex, 1, 1, HEADERS.length).setValues([HEADERS.map(h => record[h])]);
+    } else {
+      record.createdAt = String(now);
+      sh.appendRow(HEADERS.map(h => record[h]));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Chuẩn hoá giá trị logo:
+ * - ảnh tải lên (data:image/...) giữ nguyên nếu đủ nhỏ
+ * - link chia sẻ Google Drive đổi sang link ảnh thu nhỏ hiển thị được
+ * - link http(s) khác giữ nguyên
+ */
+function normalizeLogo_(v) {
+  v = String(v == null ? '' : v).trim();
+  if (!v) return '';
+  if (v.indexOf('data:image/') === 0) {
+    if (v.length > MAX_LOGO_CHARS) throw new Error('Ảnh logo quá lớn, hãy chọn ảnh khác.');
+    return v;
+  }
+  if (!/^https?:\/\//i.test(v)) return '';
+  const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
+  if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w256';
+  return v;
+}
+
+/** Tìm số dòng (1-based) theo id, trả 0 nếu không có */
+function findRow_(sh, id) {
+  if (!id) return 0;
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  const ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+  for (let i = 0; i < ids.length; i++) if (ids[i][0] === id) return i + 2;
+  return 0;
+}
+
+/* ============================ Chạy tay trong trình soạn thảo ============================ */
+
+/** Kiểm tra: tạo các trang tính còn thiếu và in kết quả ra Nhật ký thực thi */
+function kiemTra() {
+  const apps = readAll_();
+  const staff = readStaff_();
+  Logger.log('Sheet: ' + ss_().getUrl());
+  Logger.log('Số app: ' + apps.length);
+  Logger.log('Cấu hình giao diện: ' + JSON.stringify(readConfig_()));
+  Logger.log('Số tài khoản NHAN_VIEN: ' + staff.length + ' (admin: ' + staff.filter(s => s.role === 'admin').length + ')');
+}
+
+/** Tạo 3 app ví dụ (chỉ khi trang tính Apps đang trống) */
+function taoDuLieuMau() {
+  if (readAll_().length) return;
+  [
+    { name: 'Sổ chi tiêu gia đình (ví dụ)', url: 'https://example.com', repo: 'https://docs.google.com/spreadsheets/', status: 'live',
+      host: 'Vercel', stack: ['Next.js', 'Supabase'], desc: 'Ghi thu chi hằng ngày, báo cáo theo tháng.',
+      domainExpiry: '2027-03-01', version: 'v1.2.0', pinned: true },
+    { name: 'Lịch đặt sân cầu lông (ví dụ)', status: 'dev', host: 'Cloudflare Pages',
+      stack: ['Vue', 'Firebase'], desc: 'Đặt giờ sân, nhắc lịch. Đang làm phần thanh toán.', version: 'v0.4' },
+    { name: 'Portfolio cũ (ví dụ)', url: 'https://example.org', status: 'arch', host: 'GitHub Pages',
+      stack: ['HTML', 'CSS'], desc: 'Trang giới thiệu bản 2023.' }
+  ].forEach(saveRecord_);
+}

@@ -1,0 +1,37 @@
+# Kho Web App — ghi chú cho Claude
+
+Web app quản lý web app nội bộ: Google Apps Script (`khowebapp/src/Code.gs`) + giao diện (`khowebapp/src/Index.html`), dữ liệu trong Google Sheet. Người dùng trao đổi bằng tiếng Việt.
+
+Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc — không sửa chúng). Trang chạy chính là **`mail.html`** ở thư mục gốc QACODE (GitHub Pages), mở link `/exec` trong khung toàn màn hình; vì vậy `Code.gs` phải giữ `XFrameOptionsMode.ALLOWALL`.
+
+## Quy trình bắt buộc mỗi khi sửa code
+
+1. Sửa file trong `khowebapp/src/`.
+2. Tăng nhãn phiên bản trong `khowebapp/src/Index.html` (dòng `<span>Phiên bản N</span>` ở chân thanh bên).
+3. Chạy kiểm thử (từ thư mục gốc QACODE): `node khowebapp/tests/e2e.js khowebapp/src/Code.gs khowebapp/src/Index.html` và `node khowebapp/tests/sticky.js khowebapp/src/Index.html` — phải có `page errors: []`.
+4. **Commit và push thẳng lên nhánh `main`** (người dùng yêu cầu tự động đẩy code). GitHub Actions (`.github/workflows/khowebapp-apps-script.yml`, secrets `KWA_SCRIPT_ID`, `KWA_DEPLOYMENT_ID`, `CLASPRC_JSON`) sẽ tự `clasp push` + `clasp deploy` lên bản triển khai hiện có.
+5. Báo người dùng: đã đẩy commit nào, và kiểm tra tab Actions nếu cần.
+
+## Ràng buộc kỹ thuật của Apps Script HtmlService (đã gây lỗi thật)
+
+Trong mọi thẻ `<script>` của `khowebapp/src/Index.html`:
+- **Không dùng `//`** ở bất kỳ đâu (kể cả trong chuỗi như `"https://"`): HtmlService hiểu nhầm là chú thích và cắt phần còn lại của dòng. Dùng hằng `SL` (`String.fromCharCode(47,47)`) để ghép URL; chú thích dùng `/* */`.
+- **Không dùng biểu thức chính quy dạng `/.../`** (đặc biệt có `<`): gây lỗi "Invalid regular expression: missing /". Dùng `split/join`, `indexOf`.
+- Chỉ có **một** scriptlet: `window.BOOT=<?!= bootJson ?>;`. Không để chuỗi `<?` hoặc `?>` nào khác.
+- Thiếu reset CSS mặc định: luôn giữ `[hidden]{display:none!important}`.
+
+Kiểm tra nhanh:
+```bash
+python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.count('<?'),'?>',s.count('?>'));[print('//:',js.count('//')) for js in re.findall(r'<script>(.*?)</script>',s,re.S)]"
+```
+(kết quả mong đợi: `<? 1 ?> 1` và mọi `//: 0`)
+
+## Phân quyền & bảo mật
+
+- Chưa đăng nhập: `payload_(null)` bỏ `repo` (Datas) và `notes`, chỉ gửi cờ `hasDatas`.
+- `nhan_vien`: thấy Datas. `admin`: thêm/sửa/xoá app, lưu cấu hình chung (`saveConfig`).
+- Mọi hàm ghi phía máy chủ phải gọi `requireAdmin_(token)`.
+
+## Trang tính
+
+`Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai`), `CAU_HINH` (`bo_mau`, `che_do_mau`).

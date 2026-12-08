@@ -1,0 +1,20 @@
+{
+  "name": "Kho Web App",
+  "short_name": "Kho Web App",
+  "description": "Quản lý các web app nội bộ",
+
+  "start_url": "./mail.html",
+  "scope": "./",
+
+  "display": "standalone",
+  "orientation": "any",
+
+  "background_color": "#5c3100",
+  "theme_color": "#9A5200",
+
+  "icons": [
+    { "src": "./icon/khowebapp-192.png?v=1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon/khowebapp-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon/khowebapp-512-maskable.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

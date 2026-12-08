@@ -1,0 +1,76 @@
+name: Kho Web App - đẩy lên Google Apps Script
+
+# Mỗi lần code trong thư mục src/ được đẩy lên nhánh main:
+#   1. clasp push   → chép Code.gs, Index.html, appsscript.json vào dự án Apps Script
+#   2. clasp deploy → cập nhật bản triển khai hiện có, link /exec giữ nguyên
+on:
+  push:
+    branches: [main]
+    paths:
+      - "khowebapp/src/**"
+      - ".github/workflows/khowebapp-apps-script.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: khowebapp-apps-script
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ secrets.KWA_SCRIPT_ID }}
+      DEPLOYMENT_ID: ${{ secrets.KWA_DEPLOYMENT_ID }}
+    steps:
+      - name: Kiểm tra secrets
+        id: check
+        run: |
+          missing=""
+          [ -z "$CLASPRC_JSON" ] && missing="$missing CLASPRC_JSON"
+          [ -z "$SCRIPT_ID" ] && missing="$missing KWA_SCRIPT_ID"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Chưa cấu hình::Thiếu secret:$missing. Làm theo khowebapp/README.md (mục Cài đặt tự động triển khai) rồi chạy lại."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 20
+
+      - name: Cài clasp
+        if: steps.check.outputs.ready == 'true'
+        run: npm install -g @google/clasp@2.4.2
+
+      - name: Ghi thông tin đăng nhập và mã dự án
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          printf '{"scriptId":"%s","rootDir":"khowebapp/src"}' "$SCRIPT_ID" > .clasp.json
+
+      - name: Đẩy code lên Apps Script
+        if: steps.check.outputs.ready == 'true'
+        run: clasp push --force
+
+      - name: Cập nhật bản triển khai (link /exec)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          desc="GitHub $(git log -1 --pretty=%h) - $(git log -1 --pretty=%s | cut -c1-80)"
+          if [ -n "$DEPLOYMENT_ID" ]; then
+            clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "$desc"
+            echo "### Đã cập nhật bản triển khai" >> "$GITHUB_STEP_SUMMARY"
+            echo "Link /exec giữ nguyên, đang chạy code: \`$desc\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=Chưa có DEPLOYMENT_ID::Code đã lên Apps Script (link /dev chạy code mới), nhưng link /exec chưa được cập nhật. Thêm secret KWA_DEPLOYMENT_ID để tự cập nhật."
+          fi
+
+      - name: Xoá thông tin đăng nhập
+        if: always()
+        run: rm -f "$HOME/.clasprc.json" .clasp.json
