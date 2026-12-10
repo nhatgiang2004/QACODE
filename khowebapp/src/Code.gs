@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '25';
+const APP_VERSION = '26';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -249,6 +249,7 @@ function payload_(user) {
     apps: apps,
     requireLogin: !user,
     version: APP_VERSION,
+    seenVersion: user ? (PropertiesService.getScriptProperties().getProperty('seen_' + userKey_(user.username)) || '') : '',
     user: user ? { username: user.username, name: user.name, role: user.role } : null,
     config: readConfig_(),
     sheetUrl: user && user.role === 'admin' ? ss_().getUrl() : ''
@@ -329,6 +330,14 @@ function login(username, password, remember) {
   const p = payload_(s);
   p.token = token;
   return p;
+}
+
+/** Ghi nhận người dùng đã xem thông báo phiên bản hiện tại (lưu trên máy chủ để mọi trình duyệt, mọi máy đều biết) */
+function markSeen(token) {
+  const user = userFromToken_(token);
+  if (!user) return false;
+  PropertiesService.getScriptProperties().setProperty('seen_' + userKey_(user.username), APP_VERSION);
+  return true;
 }
 
 function logout(token) {

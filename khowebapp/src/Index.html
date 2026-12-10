@@ -613,7 +613,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 25 · Cập nhật 10/12/2026</span>
+    <span id="verLine">Phiên bản 26 · Cập nhật 10/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -775,7 +775,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 25 · Cập nhật ngày 10/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 26 · Cập nhật ngày 10/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -977,9 +977,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="25", APP_DATE="10/12/2026";
+const APP_VERSION="26", APP_DATE="10/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Mỗi app một màu riêng; điện thoại hiện 2 app/dòng (dựng đứng), 4 app/dòng (xoay ngang).";
+const WHATS_NEW="Thông báo phiên bản mới hiện cả trên Cốc Cốc, Safari, máy khác; mỗi app một màu riêng; điện thoại 2 app/dòng (dựng đứng), 4 app/dòng (xoay ngang).";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1079,7 +1079,8 @@ function apply(p){
   if(!user){enterGate();return}
   exitGate();
   checkVersion(p.version);
-  if(!apply._announced){apply._announced=true;announceUpdated()}
+  if(!apply._announced){apply._announced=true;announceUpdated(p.seenVersion)}
+  tellLauncher();
   if(detailId){if(byId(detailId))openDetail(detailId);else closeDetail()}
 }
 function counts(){
@@ -1964,7 +1965,7 @@ function showVbar(kind,title,sub){
     :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
   $("vTitle").textContent=title; $("vSub").textContent=sub||""; $("vSub").hidden=!sub;
   $("vReload").hidden=kind==="ok"; $("vbar").hidden=false;
-  clearTimeout(vTimer); if(kind==="ok")vTimer=setTimeout(()=>{$("vbar").hidden=true},9000);
+  clearTimeout(vTimer); if(kind==="ok")vTimer=setTimeout(()=>{$("vbar").hidden=true},30000);
 }
 function checkVersion(v){
   if(!v||newerShown)return;
@@ -1981,10 +1982,18 @@ $("vReload").onclick=()=>{
   try{window.top.location.reload();return}catch(e){}
   $("vTitle").textContent="Bấm F5 (máy tính) hoặc kéo trang xuống (điện thoại) để tải lại";$("vReload").hidden=true;
 };
-function announceUpdated(){
-  let seen="";try{seen=localStorage.getItem(SEEN_KEY)||""}catch(e){}
+/* Báo "Đã cập nhật" một lần cho mỗi người: nhớ cả trên trình duyệt lẫn trên máy chủ
+   (Cốc Cốc, Safari, chế độ ẩn danh thường không giữ bộ nhớ trình duyệt của Google) */
+function announceUpdated(serverSeen){
+  let local="";try{local=localStorage.getItem(SEEN_KEY)||""}catch(e){}
   try{localStorage.setItem(SEEN_KEY,APP_VERSION)}catch(e){}
-  if(seen&&seen!==APP_VERSION&&Number(APP_VERSION)>Number(seen))showVbar("ok","Đã cập nhật lên Phiên bản "+APP_VERSION,WHATS_NEW);
+  const seen=Math.max(Number(local)||0,Number(serverSeen)||0);
+  if(seen<Number(APP_VERSION))showVbar("ok","Đã cập nhật lên Phiên bản "+APP_VERSION,WHATS_NEW);
+  if(String(serverSeen||"")!==APP_VERSION)server("markSeen",getToken()).catch(()=>{});
+}
+/* Báo phiên bản đang chạy cho trang mở app (main.html) để trang đó nhắc khi GitHub có bản mới hơn */
+function tellLauncher(){
+  try{window.top.postMessage({kwa:"version",version:APP_VERSION,admin:!!(user&&user.role==="admin")},"*")}catch(e){}
 }
 
 /* ---------- Khởi động ---------- */

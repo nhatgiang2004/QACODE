@@ -41,6 +41,12 @@
            box-shadow: 0 10px 30px rgba(0,0,0,.25); display: none; align-items: center; gap: 8px; white-space: nowrap; }
     #upd.show { display: flex; }
     #upd i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    #gsw { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; width: min(560px, calc(100% - 24px));
+           background: #fff7e6; color: #5c3100; border: 1px solid #f2c46b; font: 500 13.5px/1.45 Arial, Helvetica, sans-serif; padding: 12px 40px 12px 14px;
+           border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.2); display: none; }
+    #gsw.show { display: block; }
+    #gsw b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+    #gsw button { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; font-size: 18px; color: inherit; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -54,6 +60,7 @@
     <a id="direct" href="#">Mở trực tiếp</a>
   </div>
   <div id="upd" role="status"><i></i><span id="updText">Đã có phiên bản mới, đang cập nhật…</span></div>
+  <div id="gsw" role="status"><button type="button" aria-label="Đóng" onclick="this.parentNode.classList.remove('show')">✕</button><b id="gswT"></b><span id="gswS"></span></div>
   <iframe id="app" title="Kho Web App" allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
 
   <script>
@@ -135,6 +142,29 @@
           setTimeout(function () { notice("Đã cập nhật lên phiên bản mới", 4000); }, 1500);
         }
       });
+      /*
+        App báo phiên bản đang chạy (postMessage). So với bản mới nhất trên GitHub (khowebapp/src/Code.gs).
+        Nếu GitHub mới hơn mà Apps Script chưa cập nhật → nhắc quản trị viên triển khai.
+      */
+      const githubVersion = fetch("./khowebapp/src/Code.gs?_t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (t) { const m = t.match(/APP_VERSION\s*=\s*'(\d+)'/); return m ? Number(m[1]) : 0; })
+        .catch(function () { return 0; });
+      let warned = false;
+      window.addEventListener("message", function (e) {
+        const d = e.data;
+        if (warned || !d || d.kwa !== "version" || !d.admin) return;
+        githubVersion.then(function (gh) {
+          const running = Number(d.version) || 0;
+          if (gh && running && gh > running && !warned) {
+            warned = true;
+            document.getElementById("gswT").textContent = "Có Phiên bản " + gh + " trên GitHub, app đang chạy Phiên bản " + running;
+            document.getElementById("gswS").textContent = "Apps Script chưa được cập nhật: dán Code.gs và Index.html mới vào Apps Script → Triển khai → Quản lý bản triển khai → Chỉnh sửa → Phiên bản mới.";
+            document.getElementById("gsw").classList.add("show");
+          }
+        });
+      });
+
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */
       setTimeout(function () {
         if (!splash.classList.contains("hide")) { splash.classList.add("slow"); msg.textContent = "Mạng chậm? Bấm để mở trực tiếp."; }

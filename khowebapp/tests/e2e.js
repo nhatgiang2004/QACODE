@@ -41,7 +41,7 @@ global.Utilities = { getUuid: () => crypto.randomUUID() };
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_, getVersion};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_, getVersion, markSeen};')();
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -247,6 +247,16 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
 
   // ---------- thông báo phiên bản ----------
   ok('máy chủ báo phiên bản', G.getVersion() === (await p.evaluate(() => document.getElementById('verLine').textContent.split(' ')[2])));
+  const seenKey = 'seen_987654321';
+  ok('máy chủ ghi nhận đã xem phiên bản', !!seenKey && props.get(seenKey) === G.getVersion());
+  // trình duyệt không giữ bộ nhớ (Cốc Cốc/ẩn danh) nhưng máy chủ nhớ bản cũ -> vẫn báo
+  props.set(seenKey, String(Number(G.getVersion()) - 1));
+  await p.evaluate(() => localStorage.removeItem('kwa_seen_version'));
+  await p.reload(); await p.waitForTimeout(700);
+  ok('không có bộ nhớ trình duyệt: vẫn báo "Đã cập nhật" nhờ máy chủ', await p.isVisible('#vbar') && (await p.textContent('#vTitle')).startsWith('Đã cập nhật lên Phiên bản'));
+  ok('báo xong máy chủ ghi đã xem', props.get(seenKey) === G.getVersion());
+  await p.click('#vClose');
+  props.set(seenKey, '23');
   await p.evaluate(() => localStorage.setItem('kwa_seen_version', '23'));
   await p.reload(); await p.waitForTimeout(700);
   ok('mở bản mới lần đầu: "Đã cập nhật lên Phiên bản N"', await p.isVisible('#vbar') && (await p.textContent('#vTitle')).startsWith('Đã cập nhật lên Phiên bản'));
