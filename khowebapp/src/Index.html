@@ -68,22 +68,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);color:var(--side-fg);border-right:1px solid var(--side-line);padding:18px 14px;display:flex;flex-direction:column;gap:22px;z-index:35}
 .main{min-width:0;display:flex;flex-direction:column}
 
-.brand{display:flex;align-items:center;gap:11px;padding:2px 6px}
-.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--hl);color:var(--hl-ink);display:grid;place-items:center;flex:none}
-.brand-name{font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.2}
-.brand-sub{font-size:12px;color:var(--side-faint)}
+.brand{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px}
+.brand-mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--brand,var(--btn)),var(--brand-deep,var(--btn)));color:#ffffff;display:grid;place-items:center;flex:none;box-shadow:0 4px 10px -4px var(--brand,var(--btn))}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;line-height:1.2;color:var(--accent)}
+.brand-sub{font-size:12px;color:var(--muted)}
 
 .nav-group{display:flex;flex-direction:column;gap:2px}
 .nav-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--side-faint);padding:0 10px 6px}
 .nav{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--side-muted);font-weight:500;cursor:pointer;text-align:left}
 .nav:hover{background:var(--side-hover);color:var(--side-fg)}
-.nav[aria-current="true"]{background:var(--side-active);color:var(--side-active-fg);border-color:var(--side-active-line);box-shadow:inset 3px 0 0 var(--hl)}
+.nav[aria-current="true"]{background:var(--side-active);color:var(--side-active-fg);border-color:var(--side-active-line);font-weight:600}
 .nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav .cnt{font-family:var(--f-num);font-size:12px;color:var(--side-faint);min-width:20px;text-align:right}
 .nav .cnt.warn{color:var(--hl-ink);background:var(--hl);font-weight:700;border-radius:99px;padding:0 7px;min-width:auto}
 .side .dot{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 .nav svg{flex:none;color:var(--side-faint)}
-.nav[aria-current="true"] svg{color:var(--hl)}
+.nav[aria-current="true"] svg{color:var(--side-active-fg)}
+.nav[aria-current="true"] .cnt{color:var(--side-active-fg)}
 .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--side-line);display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--side-faint)}
 .side-foot a{color:var(--side-muted);text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:500}
 .side-foot a:hover{color:var(--accent)}
@@ -137,16 +138,21 @@ mark{background:var(--hl-soft,var(--accent-soft));color:var(--fg);border-radius:
 .page-head p{margin:4px 0 0;color:var(--muted)}
 
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
-.kpi:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md)}
-.kpi[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.kpi{--k1:var(--brand,var(--btn));--k2:var(--brand-deep,var(--btn));background:linear-gradient(135deg,var(--k1),var(--k2));color:#ffffff;border:none;border-radius:14px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 20px -12px var(--k2);transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 24px -12px var(--k2)}
+.kpi[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--k2)}
+.kpi.k-live{--k1:#22B573;--k2:#0F8F58}
+.kpi.k-dev{--k1:#F7A234;--k2:#E5710F}
+.kpi.k-pause{--k1:#8C6DF1;--k2:#6545DD}
+.kpi.k-arch{--k1:#7D8CA3;--k2:#55657E}
 .kpi-top{display:flex;align-items:center;gap:10px}
-.kpi-ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none}
-.kpi-label{font-size:13px;color:var(--muted);font-weight:500;line-height:1.3}
+.kpi-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.2);color:#ffffff}
+.kpi-label{font-size:13px;color:rgba(255,255,255,.95);font-weight:600;line-height:1.3}
 .kpi-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.kpi-num{font-family:var(--f-num);font-size:28px;font-weight:600;line-height:1;letter-spacing:-.02em}
-.kpi-pct{font-family:var(--f-num);font-size:12px;color:var(--faint)}
+.kpi-num{font-family:var(--f-num);font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em;color:#ffffff}
+.kpi-pct{font-family:var(--f-num);font-size:12px;color:rgba(255,255,255,.85)}
 .meter{height:5px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.kpi .meter{background:rgba(255,255,255,.28)}
 .meter i{display:block;height:100%;border-radius:99px}
 
 .panels{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:12px}
@@ -311,8 +317,8 @@ tr.item.flash td{animation:flashrow 1.8s ease}
 .side-bg{display:none}
 /* Màn hình đăng nhập bắt buộc */
 body.gated .app{display:none}
-.overlay.gate-bg{background:linear-gradient(150deg,var(--side) 0%,var(--side) 45%,var(--btn) 100%)}
-@media (min-width:769px){.overlay.gate-bg.has-img{background:var(--login-img) center/cover no-repeat,var(--side)}}
+.overlay.gate-bg{background:linear-gradient(150deg,var(--brand-dark,var(--side)) 0%,var(--brand-dark,var(--side)) 45%,var(--btn) 100%)}
+@media (min-width:769px){.overlay.gate-bg.has-img{background:var(--login-img) center/cover no-repeat,var(--brand-dark,var(--side))}}
 .gate-wait{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:22px 0 8px}
 /* Khung đăng nhập */
 .dialog.login{width:min(460px,calc(100% - 32px));padding:44px 40px 24px;border-radius:24px;text-align:center;max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 28px 70px rgba(8,16,34,.32)}
@@ -461,7 +467,7 @@ body.gated .app{display:none}
     <div class="brand-mark" id="brandMark" aria-hidden="true">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
-    <div><div class="brand-name">Kho Web App</div><div class="brand-sub">Quản lý web app nội bộ</div></div>
+    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub">Trang quản lý</div></div>
   </div>
   <nav class="nav-group" id="navMain" aria-label="Danh sách"></nav>
   <nav class="nav-group" id="navStatus" aria-label="Trạng thái"></nav>
@@ -476,7 +482,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 20 · Cập nhật 10/12/2026</span>
+    <span id="verLine">Phiên bản 21 · Cập nhật 10/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -627,7 +633,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 20 · Cập nhật ngày 10/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 21 · Cập nhật ngày 10/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -823,7 +829,7 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="20", APP_DATE="10/12/2026";
+const APP_VERSION="21", APP_DATE="10/12/2026";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -972,13 +978,13 @@ function renderSide(){
 function renderStats(){
   const c=counts(), n=c.all;
   let html=`<button class="kpi" type="button" data-f="all" aria-pressed="${filter==="all"}">
-      <span class="kpi-top"><span class="kpi-ico" style="background:var(--accent-soft);color:var(--accent)">${I.total}</span><span class="kpi-label">Tổng số app</span></span>
+      <span class="kpi-top"><span class="kpi-ico">${I.total}</span><span class="kpi-label">Tổng số app</span></span>
       <span class="kpi-row"><span class="kpi-num">${n}</span><span class="kpi-pct">${c.pinned} đã ghim</span></span>
-      <span class="meter"><i style="width:${n?100:0}%;background:var(--accent)"></i></span></button>`;
-  html+=ORDER.map(k=>`<button class="kpi" type="button" data-f="${k}" aria-pressed="${filter===k}">
-      <span class="kpi-top"><span class="kpi-ico" style="background:var(--s-${k}-soft);color:var(--s-${k})">${KPI_ICON[k]}</span><span class="kpi-label">${STATUS[k]}</span></span>
+      <span class="meter"><i style="width:${n?100:0}%;background:#ffffff"></i></span></button>`;
+  html+=ORDER.map(k=>`<button class="kpi k-${k}" type="button" data-f="${k}" aria-pressed="${filter===k}">
+      <span class="kpi-top"><span class="kpi-ico">${KPI_ICON[k]}</span><span class="kpi-label">${STATUS[k]}</span></span>
       <span class="kpi-row"><span class="kpi-num">${c[k]}</span><span class="kpi-pct">${pct(c[k],n)}%</span></span>
-      <span class="meter"><i style="width:${pct(c[k],n)}%;background:var(--s-${k})"></i></span></button>`).join("");
+      <span class="meter"><i style="width:${pct(c[k],n)}%;background:#ffffff"></i></span></button>`).join("");
   $("kpis").innerHTML=html;
 
   $("distTotal").textContent=n?n+" app":"";
@@ -1527,7 +1533,7 @@ const THEMES=[
 const DEFAULT_THEME={theme:"xanh_duong",mode:"auto"};
 const MODES=["light","dark","auto"];
 const THEME_KEY="kwa_theme";
-const THEME_PROPS=["--accent","--accent-ink","--accent-soft","--accent-line","--btn","--btn-ink","--btn-deep","--hl","--hl-ink","--hl-soft","--bg","--side",
+const THEME_PROPS=["--brand-dark","--brand","--brand-deep","--accent","--accent-ink","--accent-soft","--accent-line","--btn","--btn-ink","--btn-deep","--hl","--hl-ink","--hl-soft","--bg","--side",
   "--side-fg","--side-muted","--side-faint","--side-line","--side-hover","--side-active","--side-active-fg","--side-active-line",
   "--top-bg","--top-fg","--top-muted","--top-line","--top-input","--top-input-line","--top-primary","--top-primary-ink"];
 let globalTheme=Object.assign({},DEFAULT_THEME), draft=null;
@@ -1557,7 +1563,10 @@ function applyTheme(t){
     "--accent-soft":dark?mix(acc,surface,0.8):th.soft,"--accent-line":mix(acc,surface,dark?0.6:0.7),
     "--btn":dark?th.hl:th.btn,"--btn-ink":dark?th.hlInk:"#ffffff","--btn-deep":dark?mix(th.hl,"#000000",0.25):th.btnDeep,
     "--hl":th.hl,"--hl-ink":th.hlInk,"--hl-soft":mix(th.hl,surface,dark?0.75:0.6)};
-  Object.assign(props,darkSide(th.side));
+  props["--brand-dark"]=th.side; props["--brand"]=th.btn; props["--brand-deep"]=th.btnDeep;
+  if(!dark)Object.assign(props,{"--side":"#ffffff","--side-fg":"#1f2937","--side-muted":"#475467","--side-faint":"#8b94a5","--side-line":"#e8ebf0",
+    "--side-hover":"#f2f4f7","--side-active":th.soft,"--side-active-fg":acc,"--side-active-line":"transparent"});
+  else Object.assign(props,{"--side-active":mix(acc,"#10151d",0.82),"--side-active-fg":acc,"--side-active-line":"transparent"});
   Object.keys(props).forEach(p=>root.style.setProperty(p,props[p]));
 }
 /* Màn hình đăng nhập luôn dùng màu của Cấu hình hệ thống; sau khi đăng nhập dùng màu riêng (nếu có) */
