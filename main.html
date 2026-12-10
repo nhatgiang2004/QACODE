@@ -72,6 +72,19 @@
     } else {
       const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
       direct.href = url;
+      /*
+        Cốc Cốc (và một số trình duyệt chặn cookie bên thứ ba) không cho Google chạy trong khung
+        → báo lỗi "Rất tiếc, không thể mở tệp". Với các trình duyệt này: mở thẳng app.
+        Muốn ép mở trong khung để thử: thêm ?khung=1 vào cuối link main.html
+      */
+      const ua = navigator.userAgent || "";
+      const forceFrame = location.search.indexOf("khung=1") >= 0;
+      const blocksFrame = /coc_coc_browser|CocCoc/i.test(ua);
+      if (blocksFrame && !forceFrame) {
+        msg.textContent = "Đang mở Kho Web App…";
+        location.replace(url);
+        throw new Error("open-direct");
+      }
       /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là main.html nên icon trên màn hình chính giữ nguyên */
       frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
       frame.src = url;
