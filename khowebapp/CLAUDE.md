@@ -36,6 +36,12 @@ python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.cou
 - Màn hình đăng nhập luôn dùng bộ màu chung (`globalTheme`); "Bộ màu giao diện" (nút 🎨) là màu riêng từng người, lưu localStorage, chỉ áp dụng sau khi đăng nhập.
 - Mọi hàm ghi/quản trị phía máy chủ phải gọi `requireAdmin_(token)`. Không bao giờ gửi `mat_khau` xuống trình duyệt.
 
+## Giao diện điện thoại (≤768px)
+
+- Không có thanh bên: dùng **dock dưới** (`#dock`, `renderDock`): Tổng quan · Ứng dụng · nút giữa (Thêm app với admin / Tìm kiếm với nhân viên) · Đã ghim · Menu.
+- **Menu** mở bảng trượt `#moreSheet` (`openMore`) chứa phần còn lại: lọc trạng thái, tên miền sắp hết hạn, Bộ màu giao diện, Cấu hình hệ thống, Quản lý nhân viên, Google Sheet, tải lại, đăng xuất. Chức năng mới cho điện thoại thêm vào đây, không thêm nút vào dock.
+- Chữ đậm hơn trên điện thoại (body 500, tiêu đề 800).
+
 ## Trang tính
 
 `Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai, app_duoc_giao`), `CAU_HINH` (`bo_mau` — 7 bộ màu: xanh_duong (mặc định), xanh_la, cam, tim, do_buu_dien, xanh_ngoc, than_chi; `che_do_mau`, `logo` — link hoặc data:image ≤48k ký tự, `anh_nen_dang_nhap` — chỉ link, chỉ hiện trên máy tính).
