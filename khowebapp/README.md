@@ -12,7 +12,7 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 - Danh sách app dạng bảng (tiêu đề cố định khi cuộn) hoặc dạng thẻ, có tìm kiếm không dấu.
 - Thống kê theo trạng thái: Đang chạy, Đang phát triển, Tạm dừng, Lưu trữ.
 - **Bắt buộc đăng nhập** bằng tài khoản trong sheet `NHAN_VIEN`; chưa đăng nhập thì không thấy dữ liệu gì.
-- **Phân quyền theo app:** nhân viên xem được danh sách nhưng chỉ mở **Datas** và ghi chú nội bộ của các app được giao (cột `app_duoc_giao`, `*` = tất cả app).
+- **Phân quyền theo app:** nhân viên chỉ thấy các app được giao (cột `app_duoc_giao`, `*` = tất cả app); app khác bị ẩn hoàn toàn.
 - `admin` thêm / sửa / xoá app và **Quản lý nhân viên** ngay trong app (menu tài khoản hoặc chân thanh bên): thêm, khoá, đặt lại mật khẩu, đổi vai trò, tick chọn app được giao.
 - 4 bố cục màu (Vàng cam LPB, Xanh mực, Xanh lá, Đỏ mận), chế độ Sáng / Tối.
 - **Cấu hình hệ thống** (admin): logo hiện trong app và trên khung đăng nhập; link ảnh nền toàn màn hình cho trang đăng nhập trên máy tính.

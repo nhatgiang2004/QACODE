@@ -477,7 +477,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 18 · Cập nhật 10/12/2026</span>
+    <span id="verLine">Phiên bản 19 · Cập nhật 10/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -628,7 +628,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 18 · Cập nhật ngày 10/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 19 · Cập nhật ngày 10/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -774,13 +774,13 @@ body.gated .app{display:none}
     </div>
     <div class="field"><span class="flbl">Vai trò</span>
       <div class="seg2" id="stRole" role="radiogroup" aria-label="Vai trò">
-        <button type="button" data-role="nhan_vien" role="radio">Nhân viên<small>Chỉ mở Datas của app được giao</small></button>
+        <button type="button" data-role="nhan_vien" role="radio">Nhân viên<small>Chỉ thấy các app được giao</small></button>
         <button type="button" data-role="admin" role="radio">Quản trị viên<small>Thấy tất cả, quản lý app và nhân viên</small></button>
       </div>
     </div>
     <label class="check"><input type="checkbox" id="st-active" checked> Cho phép đăng nhập (bỏ chọn để khoá tài khoản)</label>
     <div class="field" id="stAppsField">
-      <span class="flbl">App được giao</span>
+      <span class="flbl">App được giao <span style="font-weight:400;color:var(--faint)">· nhân viên chỉ thấy các app được tick</span></span>
       <div class="ap-box" id="apBox">
         <label class="ap-all"><input type="checkbox" id="st-all"> Tất cả app (kể cả app thêm sau)</label>
         <div class="ap-tools">
@@ -814,7 +814,7 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="18", APP_DATE="10/12/2026";
+const APP_VERSION="19", APP_DATE="10/12/2026";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -953,7 +953,7 @@ function navBtn(f,icon,label,cnt,warn){
 }
 function renderSide(){
   const c=counts();
-  const mine=user&&user.role==="nhan_vien"?navBtn("mine",I.check,"Được giao cho tôi",c.mine):"";
+  const mine="";
   $("navMain").innerHTML=`<div class="nav-title">Danh sách</div>`+mine+navBtn("all",I.apps,"Tất cả app",c.all)+navBtn("pinned",I.star,"Đã ghim",c.pinned);
   $("navStatus").innerHTML=`<div class="nav-title">Trạng thái</div>`+ORDER.map(k=>navBtn(k,`<span class="dot" style="background:var(--s-${k});margin:0 4px"></span>`,STATUS[k],c[k])).join("");
   $("navAttn").innerHTML=`<div class="nav-title">Cần chú ý</div>`+navBtn("expiring",I.alert,"Tên miền sắp hết hạn",c.expiring,true);
@@ -1021,7 +1021,7 @@ function renderList(){
   $("filterChip").hidden=filter==="all"; $("filterChipText").textContent=FILTER_LABEL[filter]||"";
   const list=visibleList();
   $("listCount").textContent=list.length===apps.length?String(apps.length):list.length+" / "+apps.length;
-  if(!apps.length){box.innerHTML=`<div class="empty"><h3>Chưa có app nào</h3><p>${isAdmin()?"Bấm “Thêm app” ở góc trên để ghi lại web app đầu tiên.":"Quản trị viên chưa thêm web app nào."}</p></div>`;return}
+  if(!apps.length){box.innerHTML=isAdmin()?`<div class="empty"><h3>Chưa có app nào</h3><p>Bấm “Thêm app” ở góc trên để ghi lại web app đầu tiên.</p></div>`:`<div class="empty"><h3>Bạn chưa được giao app nào</h3><p>Hãy liên hệ quản trị viên để được giao app.</p></div>`;return}
   if(!list.length){box.innerHTML=`<div class="empty"><h3>Không có app nào khớp</h3><p>Thử bỏ bộ lọc hoặc đổi từ khoá.</p><p><button class="btn" type="button" data-reset="1">Bỏ tất cả bộ lọc</button></p></div>`;return}
   if(view==="table"){
     box.innerHTML=`<div class="table-wrap"><table>

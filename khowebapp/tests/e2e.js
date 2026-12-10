@@ -67,7 +67,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   const lanTok = G.login('lan', 'nv1234').token;
   try { G.listStaff(lanTok); ok('nhân viên gọi listStaff bị từ chối', false); } catch (e) { ok('nhân viên gọi listStaff bị từ chối', /không có quyền/.test(e.message)); }
   const lanP = G.getApps(lanTok);
-  ok('nhân viên chưa được giao: không có link Datas', lanP.apps.every(a => !a.repo && !a.notes) && lanP.apps.filter(a => a.hasDatas).length === withDatas);
+  ok('máy chủ: nhân viên chưa được giao không nhận app nào', lanP.apps.length === 0, 'tổng app: ' + G.readAll_().length);
 
   ok('link Drive ảnh nền → ảnh lớn', G.normalizeImage_('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123/view?usp=sharing', 'w1920', false) === 'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz123&sz=w1920');
   try { G.normalizeImage_('data:image/png;base64,AAAA', 'w1920', false); ok('ảnh nền không nhận ảnh tải lên', false); } catch (e) { ok('ảnh nền không nhận ảnh tải lên', /đường link/.test(e.message)); }
@@ -116,13 +116,10 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   // ---------- nhân viên chưa được giao app ----------
   await login('lan', 'nv1234');
   ok('không ghi nhớ: mã phiên chỉ trong sessionStorage', await p.evaluate(() => !!sessionStorage.getItem('kwa_token') && !localStorage.getItem('kwa_token')));
-  ok('nhân viên đăng nhập: thấy danh sách', await p.isVisible('.app') && !(await p.isVisible('#loginDlg')), await p.textContent('#listCount'));
-  ok('không có link Datas, nút Datas bị khoá', (await p.locator('#list a.btn.datas').count()) === 0 && (await p.locator('#list .btn.locked').count()) === withDatas);
-  ok('mục "Được giao cho tôi" = 0', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '0');
+  ok('nhân viên chưa được giao: không thấy app nào', await p.isVisible('.app') && (await p.locator('.item').count()) === 0 && (await p.textContent('#list')).includes('chưa được giao app nào'));
+  ok('thống kê chỉ tính app được giao (0)', (await p.textContent('.kpi[data-f="all"] .kpi-num')) === '0');
+  ok('trang không chứa tên app khác', !(await p.content()).includes('Portfolio cũ') && !(await p.content()).includes('Cổng thông tin'));
   ok('không thấy Quản lý nhân viên / Thêm app', !(await p.isVisible('#sideStaff')) && !(await p.isVisible('#addBtn')));
-  await p.click(`[data-detail="${HR}"] >> nth=0`); await p.waitForTimeout(150);
-  ok('chi tiết HR: báo chưa được giao, không có ghi chú', (await p.textContent('#dBody')).includes('chưa được giao') && !(await p.textContent('#dBody')).includes('ghi chú mật'));
-  await p.keyboard.press('Escape');
   await p.screenshot({ path: OUT + '2-staff-none.png' });
   await logout();
   ok('đăng xuất: quay về màn hình đăng nhập, xoá dữ liệu', await p.isVisible('#loginDlg') && (await p.locator('.item').count()) === 0);
@@ -193,7 +190,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   // admin vẫn thêm app được
   await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO');
   await p.click('#saveBtn'); await p.waitForTimeout(300);
-  ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'));
+  ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'), (await p.isVisible('#sheet')) ? 'form vẫn mở: ' + (await p.textContent('#formErr')) : 'form đã đóng');
   // bố cục màu
   await p.click('#cfgBtn'); await p.click('.palopt[data-theme="xanh_muc"]'); await p.click('#cfgSave'); await p.waitForTimeout(300);
   ok('admin lưu bố cục màu chung', G.readConfig_().theme === 'xanh_muc');
@@ -209,16 +206,17 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('ghi nhớ: mã phiên trong localStorage', await p.evaluate(() => !!localStorage.getItem('kwa_token') && !sessionStorage.getItem('kwa_token')));
   cache.clear(); await p.reload(); await p.waitForTimeout(600);
   ok('ghi nhớ: máy chủ xoá cache, tải lại vẫn đăng nhập', await p.isVisible('.app'));
-  ok('Datas chỉ mở được ở app được giao', (await p.locator('#list a.btn.datas').count()) === 1 && (await p.locator('#list .btn.locked').count()) === withDatas, 'link ' + (await p.locator('#list a.btn.datas').count()) + ', khoá ' + (await p.locator('#list .btn.locked').count()) + ', view ' + (await p.locator('table').count() ? 'bảng' : 'thẻ'));
-  ok('"Được giao cho tôi" = 1', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '1');
-  await p.click('#navMain [data-f="mine"]'); await p.waitForTimeout(150);
-  ok('lọc "Được giao cho tôi"', (await p.locator('.item').count()) === 1);
+  ok('nhân viên chỉ thấy đúng app được giao', (await p.locator('#list .item').count()) === 1 && (await p.textContent('#list')).includes('Cổng thông tin') && !(await p.content()).includes('Portfolio cũ'), await p.textContent('#listCount'));
+  ok('app được giao có Datas, không có nút khoá', (await p.locator('#list a.btn.datas').count()) === 1 && (await p.locator('#list .btn.locked').count()) === 0);
+  ok('thống kê chỉ tính app được giao (1)', (await p.textContent('.kpi[data-f="all"] .kpi-num')) === '1');
   await p.click(`[data-detail="${HR}"] >> nth=0`); await p.waitForTimeout(150);
   ok('chi tiết HR: thấy ghi chú + Datas', (await p.textContent('#dBody')).includes('ghi chú mật') && (await p.locator('#dFoot a.btn.datas').count()) === 1);
   await p.keyboard.press('Escape');
   // tìm kiếm
-  await p.keyboard.press('/'); await p.keyboard.type('so chi tieu'); await p.waitForTimeout(150);
+  await p.keyboard.press('/'); await p.keyboard.type('nhan su'); await p.waitForTimeout(150);
   ok('tìm kiếm không dấu', (await p.locator('.sg-item').count()) === 1);
+  await p.fill('#gq', 'so chi tieu'); await p.waitForTimeout(150);
+  ok('tìm kiếm không ra app không được giao', (await p.locator('.sg-item').count()) === 0);
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
   // giữ đăng nhập khi tải lại
   await p.reload(); await p.waitForTimeout(600);

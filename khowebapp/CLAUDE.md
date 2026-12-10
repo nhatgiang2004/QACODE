@@ -29,7 +29,7 @@ python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.cou
 ## Phân quyền & bảo mật
 
 - Chưa đăng nhập: `payload_(null)` trả `apps: []`, `requireLogin: true` → giao diện chỉ hiện màn hình đăng nhập (`enterGate`).
-- `nhan_vien`: xem danh sách; `repo` (Datas) và `notes` chỉ có ở app được giao (`canAccess_`, cột `app_duoc_giao`, `*` = tất cả). Cờ `assigned` báo app được giao.
+- `nhan_vien`: **chỉ nhận các app được giao** (`payload_` lọc bằng `canAccess_`, cột `app_duoc_giao`, `*` = tất cả). App không được giao không bao giờ được gửi xuống trình duyệt (người dùng đã yêu cầu ẩn hoàn toàn, không chỉ khoá Datas).
 - `admin`: thấy hết; thêm/sửa/xoá app; lưu cấu hình chung (`saveConfig` màu, `saveSystem` logo + ảnh nền đăng nhập); quản lý nhân viên (`listStaff`, `saveStaff`, `deleteStaff` — luôn giữ ≥1 admin đang hoạt động, không xoá chính mình).
 - Phiên đăng nhập: thường 6 giờ (CacheService, token trong sessionStorage); "Ghi nhớ 30 ngày" lưu thêm vào Script Properties (`tok_…`, có `exp`), token trong localStorage.
 - Tài khoản có thể là số điện thoại (`0912345678`): so sánh qua `userKey_` (bỏ số 0 đầu khi toàn chữ số), mật khẩu qua `samePassword_`; cột NHAN_VIEN luôn ở định dạng văn bản `@`.

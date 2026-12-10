@@ -7,7 +7,7 @@
  *
  * Quyền:
  *  - Chưa đăng nhập : không nhận dữ liệu gì, phải đăng nhập
- *  - nhan_vien      : xem danh sách; chỉ mở Datas + ghi chú của app được giao (cột app_duoc_giao)
+ *  - nhan_vien      : chỉ thấy các app được giao (cột app_duoc_giao, * = tất cả); app khác bị ẩn hoàn toàn
  *  - admin          : thấy hết, thêm / sửa / xoá app, quản lý nhân viên
  */
 
@@ -231,19 +231,17 @@ function readAll_() {
 /**
  * Dữ liệu gửi xuống trình duyệt.
  * Chưa đăng nhập: không có app nào (trang hiện màn hình đăng nhập).
- * Nhân viên: link Datas và ghi chú chỉ có ở app được giao.
+ * Nhân viên: chỉ nhận các app được giao — app khác không được gửi xuống trình duyệt.
  */
 function payload_(user) {
-  const apps = !user ? [] : readAll_().map(a => {
-    const o = Object.assign({}, a);
-    o.hasDatas = !!a.repo;
-    o.assigned = canAccess_(user, a.id);
-    if (!o.assigned) {
-      o.repo = '';
-      o.notes = '';
-    }
-    return o;
-  });
+  const apps = !user ? [] : readAll_()
+    .filter(a => canAccess_(user, a.id))
+    .map(a => {
+      const o = Object.assign({}, a);
+      o.hasDatas = !!a.repo;
+      o.assigned = true;
+      return o;
+    });
   return {
     apps: apps,
     requireLogin: !user,
