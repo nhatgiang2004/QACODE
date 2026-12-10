@@ -39,28 +39,39 @@ global.Utilities = { getUuid: () => crypto.randomUUID() };
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff};')();
+const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
+  // ---------- dữ liệu mẫu ----------
   G.kiemTra();
   G.taoDuLieuMau();
-  // add a domain expiring soon + a logo
   const soon = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
-  G.saveRecord_({ name: 'Cổng thông tin nhân sự', url: 'https://hr.example.com', repo: 'https://docs.google.com/spreadsheets/d/HR', status: 'pause', host: 'Google Apps Script', stack: ['Apps Script'], desc: 'Tra cứu ngày phép, bảng lương.', domainExpiry: soon, notes: 'mật' });
+  G.saveRecord_({ name: 'Cổng thông tin nhân sự', url: 'https://hr.example.com', repo: 'https://docs.google.com/spreadsheets/d/HR', status: 'pause', host: 'Google Apps Script', stack: ['Apps Script'], desc: 'Tra cứu ngày phép, bảng lương.', domainExpiry: soon, notes: 'ghi chú mật HR' });
+  const HR = G.readAll_().find(a => a.name.startsWith('Cổng thông tin')).id;
+  const withDatas = G.readAll_().filter(a => a.repo).length;
   const adminPass = G.readStaff_()[0].password;
-  sheets.NHAN_VIEN.appendRow(['lan', 'nv123', 'Nguyễn Thị Lan', 'nhan_vien', 'hoat_dong']);
-  console.log('admin password generated:', adminPass.length, 'chars');
+  ok('NHAN_VIEN có cột app_duoc_giao', sheets.NHAN_VIEN.data[0][5] === 'app_duoc_giao');
+  ok('admin mặc định được giao tất cả', sheets.NHAN_VIEN.data[1][5] === '*');
+  sheets.NHAN_VIEN.appendRow(['lan', 'nv1234', 'Nguyễn Thị Lan', 'nhan_vien', 'hoat_dong', '']);
 
-  // Security check: public payload never carries Datas or notes
+  // ---------- máy chủ: chưa đăng nhập ----------
   const pub = G.payload_(null);
-  console.log('public payload leaks datas?', pub.apps.some(a => a.repo || a.notes), '| hasDatas flags:', pub.apps.filter(a => a.hasDatas).length, '| sheetUrl:', JSON.stringify(pub.sheetUrl));
-  try { G.saveApp('', { name: 'x' }); console.log('!! anonymous save allowed'); } catch (e) { console.log('anonymous save refused:', e.message); }
+  ok('chưa đăng nhập: không có app nào', pub.apps.length === 0 && pub.requireLogin === true);
+  for (const [fn, args] of [['saveApp', ['', { name: 'x' }]], ['listStaff', ['']], ['saveStaff', ['', {}]], ['deleteStaff', ['', 'lan']]]) {
+    try { G[fn](...args); ok(fn + ' khi chưa đăng nhập bị từ chối', false); } catch (e) { ok(fn + ' khi chưa đăng nhập bị từ chối', /SESSION_EXPIRED/.test(e.message)); }
+  }
+  // nhân viên không có quyền quản lý
+  const lanTok = G.login('lan', 'nv1234').token;
+  try { G.listStaff(lanTok); ok('nhân viên gọi listStaff bị từ chối', false); } catch (e) { ok('nhân viên gọi listStaff bị từ chối', /không có quyền/.test(e.message)); }
+  const lanP = G.getApps(lanTok);
+  ok('nhân viên chưa được giao: không có link Datas', lanP.apps.every(a => !a.repo && !a.notes) && lanP.apps.filter(a => a.hasDatas).length === withDatas);
 
   const html = fs.readFileSync(process.argv[3], 'utf8').replace('<?!= bootJson ?>', JSON.stringify(pub).replace(/</g, '\\u003c'));
-  fs.writeFileSync(OUT+'page.html', html);
+  fs.writeFileSync(OUT + 'page.html', html);
 
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/fonts|google\.com\/s2|example/, r => r.abort());
   await p.exposeFunction('__gas', (fn, args) => { try { return { ok: JSON.parse(JSON.stringify(G[fn](...args))) }; } catch (e) { return { err: e.message }; } });
@@ -68,116 +79,123 @@ const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getA
     const mk = (s, f) => new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? fn => mk(fn, f) : k === 'withFailureHandler' ? fn => mk(s, fn) : (...a) => { window.__gas(k, a).then(r => r.err ? f && f(new Error(r.err)) : s && s(r.ok)); } });
     window.google = { script: { run: mk(null, null) } };
   });
-  await p.goto('file://'+OUT+'page.html'); await p.waitForTimeout(400);
-  console.log('ANON  locked Datas buttons:', await p.locator('.btn.locked').count(), '| Datas links:', await p.locator('a.btn.datas').count(), '| add visible:', await p.isVisible('#addBtn'), '| edit buttons:', await p.locator('[data-edit]').count());
-  await p.screenshot({ path: OUT+'1-anon.png', fullPage: true });
+  const login = async (u, pw) => { await p.fill('#l-user', u); await p.fill('#l-pass', pw); await p.click('#loginSubmit'); await p.waitForTimeout(400); };
+  const logout = async () => { await p.click('#userBtn'); await p.click('#logoutBtn'); await p.waitForTimeout(300); };
 
-  // ---- search tests ----
-  await p.keyboard.press('/');
-  console.log('slash focuses search:', await p.evaluate(()=>document.activeElement.id));
-  await p.keyboard.type('so chi tieu'); await p.waitForTimeout(150);
-  console.log('suggest "so chi tieu":', await p.locator('.sg-item').count(), '| first:', (await p.locator('.sg-item .nm').first().innerHTML()));
-  await p.screenshot({ path: OUT+'5-search.png' });
-  await p.keyboard.press('Enter'); await p.waitForTimeout(900);
-  console.log('after Enter: flash card =', await p.evaluate(()=>{const c=document.querySelector('.card.flash');return c&&c.querySelector('.name-btn').textContent}), '| suggest hidden:', await p.locator('#suggest').isHidden());
-  await p.fill('#gq', 'apps script'); await p.waitForTimeout(150);
-  console.log('by stack "apps script":', await p.locator('.sg-item .nm').allTextContents());
-  await p.fill('#gq', 'ví dụ'); await p.waitForTimeout(150);
-  console.log('"ví dụ" count:', await p.locator('.sg-item').count(), '| all-btn:', (await p.textContent('.sg-all')).trim());
-  await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');
-  await p.keyboard.press('Enter'); await p.waitForTimeout(300);
-  console.log('filtered list via all-btn:', await p.textContent('#listCount'), '| list q:', await p.inputValue('#q'));
-  await p.fill('#gq', 'xyz'); await p.waitForTimeout(150);
-  console.log('no result msg:', await p.textContent('.sg-empty'));
+  // ---------- giao diện: màn hình đăng nhập bắt buộc ----------
+  await p.goto('file://' + OUT + 'page.html'); await p.waitForTimeout(400);
+  ok('mở trang: chỉ thấy màn hình đăng nhập', await p.isVisible('#loginDlg') && !(await p.isVisible('.app')) && !(await p.isVisible('#loginClose')));
+  ok('không có tên app nào trên trang', !(await p.content()).includes('Portfolio cũ') && (await p.locator('.item').count()) === 0);
+  await p.screenshot({ path: OUT + '1-gate.png' });
+  await login('lan', 'sai-mat-khau');
+  ok('sai mật khẩu báo lỗi', (await p.textContent('#loginErr')).includes('Sai tài khoản'));
+  await p.keyboard.press('Escape');
+  ok('Esc không đóng được màn hình đăng nhập', await p.isVisible('#loginDlg'));
+
+  // ---------- nhân viên chưa được giao app ----------
+  await login('lan', 'nv1234');
+  ok('nhân viên đăng nhập: thấy danh sách', await p.isVisible('.app') && !(await p.isVisible('#loginDlg')), await p.textContent('#listCount'));
+  ok('không có link Datas, nút Datas bị khoá', (await p.locator('#list a.btn.datas').count()) === 0 && (await p.locator('#list .btn.locked').count()) === withDatas);
+  ok('mục "Được giao cho tôi" = 0', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '0');
+  ok('không thấy Quản lý nhân viên / Thêm app', !(await p.isVisible('#sideStaff')) && !(await p.isVisible('#addBtn')));
+  await p.click(`[data-detail="${HR}"] >> nth=0`); await p.waitForTimeout(150);
+  ok('chi tiết HR: báo chưa được giao, không có ghi chú', (await p.textContent('#dBody')).includes('chưa được giao') && !(await p.textContent('#dBody')).includes('ghi chú mật'));
+  await p.keyboard.press('Escape');
+  await p.screenshot({ path: OUT + '2-staff-none.png' });
+  await logout();
+  ok('đăng xuất: quay về màn hình đăng nhập, xoá dữ liệu', await p.isVisible('#loginDlg') && (await p.locator('.item').count()) === 0);
+
+  // ---------- admin: quản lý nhân viên ----------
+  await login('admin', adminPass);
+  ok('admin thấy Thêm app + Quản lý nhân viên', await p.isVisible('#addBtn') && await p.isVisible('#sideStaff'));
+  await p.click('#sideStaff'); await p.waitForTimeout(300);
+  ok('danh sách nhân viên có 2 tài khoản', (await p.locator('.st-row').count()) === 2, await p.textContent('#stCount'));
+  await p.click('[data-staff="lan"]'); await p.waitForTimeout(100);
+  ok('form sửa: tài khoản chỉ đọc, có nút xoá', await p.evaluate(() => document.getElementById('st-user').readOnly) && await p.isVisible('#stDel'));
+  await p.fill('#apQ', 'nhan su'); await p.waitForTimeout(80);
+  ok('lọc app không dấu', (await p.locator('#apList .ap-item').count()) === 1);
+  await p.click(`#apList [data-app="${HR}"]`);
+  ok('đếm app đã chọn', (await p.textContent('#apCount')).includes('Đã chọn 1'));
+  await p.screenshot({ path: OUT + '3-staff-form.png' });
+  await p.click('#stSave'); await p.waitForTimeout(300);
+  ok('lưu giao app vào sheet', sheets.NHAN_VIEN.data[2][5] === HR, sheets.NHAN_VIEN.data[2][5]);
+  ok('danh sách hiện "1 app"', (await p.textContent('[data-staff="lan"]')).includes('1 app'));
+
+  // thêm nhân viên mới
+  await p.click('#stAdd'); await p.fill('#st-name', 'Trần Minh'); await p.fill('#st-user', 'minh có dấu');
+  await p.click('#stSave'); await p.waitForTimeout(150);
+  ok('tài khoản có dấu/khoảng trắng bị chặn', (await p.textContent('#stErr')).includes('chữ không dấu'));
+  await p.fill('#st-user', 'minh.tran'); await p.click('#stSave'); await p.waitForTimeout(150);
+  ok('tài khoản mới bắt buộc mật khẩu', (await p.textContent('#stErr')).includes('mật khẩu'));
+  await p.click('#stGen'); const genPw = await p.inputValue('#st-pass');
+  ok('Tạo mật khẩu: 10 ký tự, hiện rõ', genPw.length === 10 && (await p.getAttribute('#st-pass', 'type')) === 'text');
+  await p.check('#st-all'); await p.click('#stSave'); await p.waitForTimeout(300);
+  const minhRow = sheets.NHAN_VIEN.data.find(r => r[0] === 'minh.tran');
+  ok('thêm minh.tran: tất cả app, mật khẩu đúng', minhRow && minhRow[5] === '*' && minhRow[1] === genPw && minhRow[3] === 'nhan_vien');
+  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng'); await p.fill('#st-user', 'LAN'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await p.waitForTimeout(200);
+  ok('không cho trùng tài khoản', (await p.textContent('#stErr')).includes('đã tồn tại'));
+  await p.click('#stCancel');
+  // không tự khoá admin cuối cùng
+  await p.click('[data-staff="admin"]'); await p.waitForTimeout(80);
+  ok('không có nút xoá chính mình', !(await p.isVisible('#stDel')));
+  await p.uncheck('#st-active'); await p.click('#stSave'); await p.waitForTimeout(200);
+  ok('không khoá được quản trị viên cuối cùng', (await p.textContent('#stErr')).includes('ít nhất 1 quản trị viên'));
+  await p.click('#stCancel');
+  // xoá minh
+  await p.click('[data-staff="minh.tran"]'); await p.click('#stDel'); await p.click('#stDel'); await p.waitForTimeout(250);
+  ok('xoá tài khoản (bấm 2 lần)', !sheets.NHAN_VIEN.data.some(r => r[0] === 'minh.tran') && (await p.locator('.st-row').count()) === 2);
+  await p.click('#stClose');
+
+  // admin vẫn thêm app được
+  await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO');
+  await p.click('#saveBtn'); await p.waitForTimeout(300);
+  ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'));
+  // bố cục màu
+  await p.click('#cfgBtn'); await p.click('.palopt[data-theme="xanh_muc"]'); await p.click('#cfgSave'); await p.waitForTimeout(300);
+  ok('admin lưu bố cục màu chung', G.readConfig_().theme === 'xanh_muc');
+  await p.screenshot({ path: OUT + '4-admin.png', fullPage: false });
+  await logout();
+
+  // ---------- nhân viên sau khi được giao ----------
+  await login('lan', 'nv1234');
+  ok('Datas chỉ mở được ở app được giao', (await p.locator('#list a.btn.datas').count()) === 1 && (await p.locator('#list .btn.locked').count()) === withDatas, 'link ' + (await p.locator('#list a.btn.datas').count()) + ', khoá ' + (await p.locator('#list .btn.locked').count()) + ', view ' + (await p.locator('table').count() ? 'bảng' : 'thẻ'));
+  ok('"Được giao cho tôi" = 1', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '1');
+  await p.click('#navMain [data-f="mine"]'); await p.waitForTimeout(150);
+  ok('lọc "Được giao cho tôi"', (await p.locator('.item').count()) === 1);
+  await p.click(`[data-detail="${HR}"] >> nth=0`); await p.waitForTimeout(150);
+  ok('chi tiết HR: thấy ghi chú + Datas', (await p.textContent('#dBody')).includes('ghi chú mật') && (await p.locator('#dFoot a.btn.datas').count()) === 1);
+  await p.keyboard.press('Escape');
+  // tìm kiếm
+  await p.keyboard.press('/'); await p.keyboard.type('so chi tieu'); await p.waitForTimeout(150);
+  ok('tìm kiếm không dấu', (await p.locator('.sg-item').count()) === 1);
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
-  await p.fill('#q',''); await p.dispatchEvent('#q','input');
-  // ---- redesign checks ----
-  await p.click('#navStatus [data-f="live"]'); await p.waitForTimeout(200);
-  console.log('side filter live -> count:', await p.textContent('#listCount'), '| chip:', await p.textContent('#filterChipText'));
-  await p.click('#filterClear'); await p.waitForTimeout(100);
-  await p.click('#navAttn [data-f="expiring"]'); await p.waitForTimeout(100);
-  console.log('expiring filter:', await p.locator('.item .name-btn').allTextContents());
-  await p.click('#filterClear');
-  await p.click('[data-view="table"]'); await p.waitForTimeout(150);
-  console.log('table rows:', await p.locator('tbody tr').count(), '| locked datas in table:', await p.locator('tbody .btn.locked').count());
-  await p.evaluate(()=>scrollTo(0,0));
-  await p.screenshot({ path: OUT+'7-table.png', fullPage: true });
-  await p.click('tbody tr >> nth=1 >> .name-btn'); await p.waitForTimeout(150);
-  console.log('detail open:', await p.isVisible('#detail'), '| title:', (await p.textContent('#dTitle')).trim().slice(0,30), '| notes shown to anon:', await p.locator('#dBody .note').count());
-  await p.screenshot({ path: OUT+'8-detail.png' });
-  await p.keyboard.press('Escape');
-  await p.click('[data-view="grid"]');
-  // ---- theme: viewer picks own color ----
-  const acc=()=>p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
-  console.log('default accent:', await acc());
-  await p.click('#cfgBtn'); await p.waitForTimeout(100);
-  console.log('anon sees apply-to-all?', await p.isVisible('#cfgAllWrap'), '| palettes:', await p.locator('.palopt').count());
-  await p.click('.palopt[data-theme="xanh_muc"]'); await p.waitForTimeout(100);
-  console.log('Xanh mực: accent', await acc(), '| sidebar bg', await p.evaluate(()=>getComputedStyle(document.getElementById('side')).backgroundColor), '| nav text', await p.evaluate(()=>getComputedStyle(document.querySelector('.nav')).color));
-  await p.screenshot({ path: OUT+'12-cfg-light.png' });
-  await p.click('#cfgModes [data-mode="dark"]'); await p.waitForTimeout(100);
-  console.log('dark preview data-mode:', await p.evaluate(()=>document.documentElement.getAttribute('data-mode')), '| accent in dark:', await acc(), '| bg:', await p.evaluate(()=>getComputedStyle(document.body).backgroundColor));
-  await p.screenshot({ path: OUT+'10-cfg-dark.png' });
-  await p.click('#cfgCancel'); await p.waitForTimeout(100);
-  console.log('after cancel accent:', await acc(), '| mode attr:', await p.evaluate(()=>document.documentElement.getAttribute('data-mode')));
-  await p.click('#cfgBtn'); await p.click('.palopt[data-theme="do_man"]'); await p.click('#cfgSave'); await p.waitForTimeout(100);
-  await p.reload(); await p.waitForTimeout(400);
-  console.log('personal Đỏ mận after reload:', await acc(), '| side', await p.evaluate(()=>getComputedStyle(document.getElementById('side')).backgroundColor));
-  await p.click('#cfgBtn'); await p.click('#cfgReset'); await p.click('#cfgSave'); await p.waitForTimeout(100);
-  console.log('after reset accent:', await acc());
-  // wrong password
-  await p.click('.btn.locked >> nth=0'); await p.fill('#l-user', 'lan'); await p.fill('#l-pass', 'sai'); await p.click('#loginSubmit'); await p.waitForTimeout(300);
-  console.log('wrong pw message:', await p.textContent('#loginErr'));
-  await p.screenshot({ path: OUT+'2-login.png' });
-  // staff login
-  await p.fill('#l-pass', 'nv123'); await p.click('#loginSubmit'); await p.waitForTimeout(400);
-  console.log('STAFF Datas links:', await p.locator('a.btn.datas').count(), '| locked:', await p.locator('.btn.locked').count(), '| add visible:', await p.isVisible('#addBtn'), '| edit buttons:', await p.locator('[data-edit]').count(), '| chip:', (await p.textContent('#userBtn')).trim().replace(/\s+/g, ' '));
-  await p.click('.item .name-btn >> text=Cổng thông tin'); await p.waitForTimeout(150);
-  console.log('STAFF detail notes:', await p.locator('#dBody .note').allTextContents(), '| datas link in detail:', await p.locator('#dFoot a.btn.datas').count());
-  await p.keyboard.press('Escape');
-  // reload page: token persists
-  await p.reload(); await p.waitForTimeout(500);
-  console.log('after reload still logged in:', await p.isVisible('#userChip'), '| Datas links:', await p.locator('a.btn.datas').count());
-  // logout
-  await p.click('#userBtn'); await p.click('#logoutBtn'); await p.waitForTimeout(300);
-  console.log('after logout Datas links:', await p.locator('a.btn.datas').count(), '| login btn:', await p.isVisible('#loginBtn'));
-  // admin login + add app
-  await p.click('#loginBtn'); await p.fill('#l-user', 'ADMIN'); await p.fill('#l-pass', adminPass); await p.click('#loginSubmit'); await p.waitForTimeout(400);
-  console.log('ADMIN add visible:', await p.isVisible('#addBtn'), '| edit buttons:', await p.locator('[data-edit]').count());
-  await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO'); await p.selectOption('#f-status', 'live');
-  await p.click('#saveBtn'); await p.waitForTimeout(400);
-  console.log('after add: cards', await p.locator('.card').count(), '| sheet rows', sheets.Apps.getLastRow() - 1, '| saved datas', sheets.Apps.data.find(r => r[1] === 'Quản lý kho')[3]);
-  await p.click('#userBtn'); await p.waitForTimeout(100);
-  await p.screenshot({ path: OUT+'3-admin.png', fullPage: true });
-  await p.keyboard.press('Escape');
-  // ---- admin saves color for everyone ----
-  await p.click('#cfgBtn'); await p.waitForTimeout(100);
-  console.log('admin sees apply-to-all?', await p.isVisible('#cfgAllWrap'));
-  await p.click('.palopt[data-theme="xanh_la"]'); await p.click('#cfgModes [data-mode="light"]'); await p.click('#cfgSave'); await p.waitForTimeout(400);
-  console.log('CAU_HINH sheet:', JSON.stringify(G.readConfig_()), '| page accent:', await acc(), '| side:', await p.evaluate(()=>getComputedStyle(document.getElementById('side')).backgroundColor), '| btn:', await p.evaluate(()=>getComputedStyle(document.querySelector('#addBtn')).backgroundColor));
-  try { G.saveConfig('', {theme:'xanh_muc',mode:'dark'}); console.log('!! anon saveConfig allowed'); } catch(e) { console.log('anon saveConfig refused:', e.message); }
-  try { G.saveConfig(await p.evaluate(()=>localStorage.getItem('kwa_token')), {theme:'khong_co',mode:'dark'}); } catch(e) { console.log('bad theme refused:', e.message); }
-  await p.screenshot({ path: OUT+'11-admin-purple.png' });
-  // lock staff mid-session → token stops working
-  sheets.NHAN_VIEN.data[1][4] = 'khoa';
-  console.log('locked user getApps user:', G.getApps('nope').user);
-  // mobile + dark
+  // giữ đăng nhập khi tải lại
+  await p.reload(); await p.waitForTimeout(600);
+  ok('tải lại trang vẫn đăng nhập', await p.isVisible('.app') && (await p.textContent('#userName')) === 'Nguyễn Thị Lan');
+  // admin khoá lan → mất quyền ngay
+  sheets.NHAN_VIEN.data[2][4] = 'khoa';
+  await p.reload(); await p.waitForTimeout(600);
+  ok('bị khoá: quay về màn hình đăng nhập', await p.isVisible('#loginDlg') && !(await p.isVisible('.app')));
+  await login('lan', 'nv1234');
+  ok('bị khoá: không đăng nhập được', (await p.textContent('#loginErr')).includes('khoá'));
+
+  // ---------- điện thoại, chế độ tối ----------
+  sheets.NHAN_VIEN.data[2][4] = 'hoat_dong';
   const m = await b.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  m.on('pageerror', e => errs.push('mobile: ' + e.message));
   await m.route(/fonts|google\.com\/s2|example/, r => r.abort());
-  await m.goto('file://'+OUT+'page.html'); await m.waitForTimeout(300);
-  await m.fill('#gq','lich'); await m.waitForTimeout(150);
-  console.log('mobile suggest items:', await m.locator('.sg-item').count(), '| suggest box:', JSON.stringify(await m.locator('#suggest').boundingBox()));
-  await m.screenshot({ path: OUT+'6-mobile-search.png' });
-  await m.keyboard.press('Escape');
-  await m.click('#menuBtn'); await m.waitForTimeout(300);
-  console.log('mobile sidebar open:', await m.evaluate(()=>document.getElementById('side').getBoundingClientRect().left));
-  await m.screenshot({ path: OUT+'9-mobile-side.png' });
-  await m.click('#navStatus [data-f="dev"]'); await m.waitForTimeout(400);
-  console.log('mobile after pick: sidebar left', await m.evaluate(()=>Math.round(document.getElementById('side').getBoundingClientRect().left)), '| count', await m.textContent('#listCount'));
-  await m.evaluate(()=>scrollTo(0,0));
-  const ov = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  console.log('mobile horizontal overflow px:', ov);
-  await m.screenshot({ path: OUT+'4-mobile-dark.png', fullPage: true });
-  console.log('page errors:', errs);
+  await m.exposeFunction('__gas', (fn, args) => { try { return { ok: JSON.parse(JSON.stringify(G[fn](...args))) }; } catch (e) { return { err: e.message }; } });
+  await m.addInitScript(() => {
+    const mk = (s, f) => new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? fn => mk(fn, f) : k === 'withFailureHandler' ? fn => mk(s, fn) : (...a) => { window.__gas(k, a).then(r => r.err ? f && f(new Error(r.err)) : s && s(r.ok)); } });
+    window.google = { script: { run: mk(null, null) } };
+  });
+  await m.goto('file://' + OUT + 'page.html'); await m.waitForTimeout(300);
+  await m.screenshot({ path: OUT + '5-mobile-gate.png' });
+  await m.fill('#l-user', 'admin'); await m.fill('#l-pass', adminPass); await m.click('#loginSubmit'); await m.waitForTimeout(400);
+  await m.click('#userBtn'); await m.click('#menuStaff'); await m.waitForTimeout(300);
+  await m.click('[data-staff="lan"]'); await m.waitForTimeout(100);
+  await m.screenshot({ path: OUT + '6-mobile-staff.png' });
+  ok('điện thoại: không tràn ngang', (await m.evaluate(() => document.documentElement.scrollWidth - innerWidth)) === 0);
+  console.log('page errors:', JSON.stringify(errs));
   await b.close();
 })();

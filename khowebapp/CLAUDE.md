@@ -28,10 +28,11 @@ python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.cou
 
 ## Phân quyền & bảo mật
 
-- Chưa đăng nhập: `payload_(null)` bỏ `repo` (Datas) và `notes`, chỉ gửi cờ `hasDatas`.
-- `nhan_vien`: thấy Datas. `admin`: thêm/sửa/xoá app, lưu cấu hình chung (`saveConfig`).
-- Mọi hàm ghi phía máy chủ phải gọi `requireAdmin_(token)`.
+- Chưa đăng nhập: `payload_(null)` trả `apps: []`, `requireLogin: true` → giao diện chỉ hiện màn hình đăng nhập (`enterGate`).
+- `nhan_vien`: xem danh sách; `repo` (Datas) và `notes` chỉ có ở app được giao (`canAccess_`, cột `app_duoc_giao`, `*` = tất cả). Cờ `assigned` báo app được giao.
+- `admin`: thấy hết; thêm/sửa/xoá app; lưu cấu hình chung (`saveConfig`); quản lý nhân viên (`listStaff`, `saveStaff`, `deleteStaff` — luôn giữ ≥1 admin đang hoạt động, không xoá chính mình).
+- Mọi hàm ghi/quản trị phía máy chủ phải gọi `requireAdmin_(token)`. Không bao giờ gửi `mat_khau` xuống trình duyệt.
 
 ## Trang tính
 
-`Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai`), `CAU_HINH` (`bo_mau`, `che_do_mau`).
+`Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai, app_duoc_giao`), `CAU_HINH` (`bo_mau`, `che_do_mau`).

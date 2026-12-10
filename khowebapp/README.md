@@ -11,7 +11,9 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 
 - Danh sách app dạng bảng (tiêu đề cố định khi cuộn) hoặc dạng thẻ, có tìm kiếm không dấu.
 - Thống kê theo trạng thái: Đang chạy, Đang phát triển, Tạm dừng, Lưu trữ.
-- Đăng nhập bằng tài khoản trong sheet `NHAN_VIEN`. Chỉ người đã đăng nhập mới thấy nút **Datas**. Chỉ `admin` được thêm, sửa, xoá app.
+- **Bắt buộc đăng nhập** bằng tài khoản trong sheet `NHAN_VIEN`; chưa đăng nhập thì không thấy dữ liệu gì.
+- **Phân quyền theo app:** nhân viên xem được danh sách nhưng chỉ mở **Datas** và ghi chú nội bộ của các app được giao (cột `app_duoc_giao`, `*` = tất cả app).
+- `admin` thêm / sửa / xoá app và **Quản lý nhân viên** ngay trong app (menu tài khoản hoặc chân thanh bên): thêm, khoá, đặt lại mật khẩu, đổi vai trò, tick chọn app được giao.
 - 4 bố cục màu (Vàng cam LPB, Xanh mực, Xanh lá, Đỏ mận), chế độ Sáng / Tối.
 
 ## Cấu trúc
@@ -25,7 +27,7 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 | `../.github/workflows/khowebapp-apps-script.yml` | Tự đẩy code lên Apps Script mỗi khi có thay đổi trên nhánh `main` |
 | `tests/` | Kiểm thử giao diện với Google Sheet giả lập |
 
-Các trang tính được tạo tự động: `Apps` (danh sách app), `NHAN_VIEN` (tài khoản), `CAU_HINH` (bố cục màu chung).
+Các trang tính được tạo tự động: `Apps` (danh sách app), `NHAN_VIEN` (tài khoản + app được giao), `CAU_HINH` (bố cục màu chung).
 
 ## Cài đặt tự động triển khai (làm một lần)
 

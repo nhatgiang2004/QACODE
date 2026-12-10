@@ -6,9 +6,9 @@
  *  - "NHAN_VIEN" : tài khoản đăng nhập do quản trị cấp
  *
  * Quyền:
- *  - Chưa đăng nhập : xem danh sách và thống kê, KHÔNG thấy link Datas và ghi chú
- *  - nhan_vien      : thấy thêm nút Datas
- *  - admin          : thấy Datas, được thêm / sửa / xoá app
+ *  - Chưa đăng nhập : không nhận dữ liệu gì, phải đăng nhập
+ *  - nhan_vien      : xem danh sách; chỉ mở Datas + ghi chú của app được giao (cột app_duoc_giao)
+ *  - admin          : thấy hết, thêm / sửa / xoá app, quản lý nhân viên
  */
 
 const SHEET_NAME = 'Apps';
@@ -22,7 +22,9 @@ const MAX_LOGO_CHARS = 48000; // 1 ô Google Sheet chứa tối đa 50.000 ký t
 const STATUSES = ['live', 'dev', 'pause', 'arch'];
 
 const STAFF_SHEET = 'NHAN_VIEN';
-const STAFF_HEADERS = ['tai_khoan', 'mat_khau', 'ho_ten', 'vai_tro', 'trang_thai'];
+const STAFF_HEADERS = ['tai_khoan', 'mat_khau', 'ho_ten', 'vai_tro', 'trang_thai', 'app_duoc_giao'];
+const ALL_APPS = '*';                 // app_duoc_giao = * nghĩa là tất cả app, kể cả app thêm sau
+const MIN_PASSWORD = 6;
 const ROLES = ['admin', 'nhan_vien'];
 const SESSION_SECONDS = 6 * 60 * 60; // phiên đăng nhập 6 giờ
 const MAX_FAILS = 5;                 // khoá tạm sau 5 lần sai
@@ -88,9 +90,13 @@ function getStaffSheet_() {
     sh.getRange(1, 1, 1, STAFF_HEADERS.length).setValues([STAFF_HEADERS]).setFontWeight('bold');
     sh.setFrozenRows(1);
     const pass = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-    sh.appendRow(['admin', pass, 'Quản trị viên', 'admin', 'hoat_dong']);
-    sh.getRange(1, 7).setValue('Ghi chú: vai_tro = admin hoặc nhan_vien · trang_thai = hoat_dong hoặc khoa. Hãy đổi mật khẩu admin ngay.');
+    sh.appendRow(['admin', pass, 'Quản trị viên', 'admin', 'hoat_dong', ALL_APPS]);
+    sh.getRange(1, 8).setValue('Ghi chú: vai_tro = admin hoặc nhan_vien · trang_thai = hoat_dong hoặc khoa · app_duoc_giao = mã app cách nhau dấu phẩy, * = tất cả. Nên quản lý trong app: menu tài khoản → Quản lý nhân viên.');
     sh.autoResizeColumns(1, STAFF_HEADERS.length);
+  } else if (sh.getRange(1, 6).getDisplayValue() !== 'app_duoc_giao') {
+    // Sheet tạo từ bản cũ: thêm cột app_duoc_giao (để trống = chưa được giao app nào)
+    sh.getRange(1, 6).setValue('app_duoc_giao').setFontWeight('bold');
+    sh.getRange(1, 6, sh.getMaxRows(), 1).setNumberFormat('@');
   }
   return sh;
 }
@@ -106,8 +112,23 @@ function readStaff_() {
       password: String(r[1]),
       name: String(r[2]).trim() || String(r[0]).trim(),
       role: ROLES.indexOf(String(r[3]).trim().toLowerCase()) >= 0 ? String(r[3]).trim().toLowerCase() : 'nhan_vien',
-      active: String(r[4]).trim().toLowerCase() !== 'khoa'
+      active: String(r[4]).trim().toLowerCase() !== 'khoa',
+      apps: parseApps_(r[5])
     }));
+}
+
+/** "a,b,c" → ['a','b','c']; "*" → '*' */
+function parseApps_(v) {
+  v = String(v || '').trim();
+  if (v === ALL_APPS) return ALL_APPS;
+  return v ? v.split(',').map(x => x.trim()).filter(Boolean) : [];
+}
+
+/** Nhân viên này có được mở Datas / ghi chú của app không */
+function canAccess_(user, appId) {
+  if (!user) return false;
+  if (user.role === 'admin' || user.apps === ALL_APPS) return true;
+  return user.apps.indexOf(appId) >= 0;
 }
 
 function findStaff_(username) {
@@ -179,12 +200,17 @@ function readAll_() {
 
 /* ============================ Phân quyền ============================ */
 
-/** Dữ liệu gửi xuống trình duyệt. Chưa đăng nhập thì bỏ link Datas và ghi chú. */
+/**
+ * Dữ liệu gửi xuống trình duyệt.
+ * Chưa đăng nhập: không có app nào (trang hiện màn hình đăng nhập).
+ * Nhân viên: link Datas và ghi chú chỉ có ở app được giao.
+ */
 function payload_(user) {
-  const apps = readAll_().map(a => {
+  const apps = !user ? [] : readAll_().map(a => {
     const o = Object.assign({}, a);
     o.hasDatas = !!a.repo;
-    if (!user) {
+    o.assigned = canAccess_(user, a.id);
+    if (!o.assigned) {
       o.repo = '';
       o.notes = '';
     }
@@ -192,6 +218,7 @@ function payload_(user) {
   });
   return {
     apps: apps,
+    requireLogin: !user,
     user: user ? { username: user.username, name: user.name, role: user.role } : null,
     config: readConfig_(),
     sheetUrl: user && user.role === 'admin' ? ss_().getUrl() : ''
@@ -278,6 +305,109 @@ function deleteApp(token, id) {
     lock.releaseLock();
   }
   return payload_(user);
+}
+
+/* ============================ Quản lý nhân viên (admin) ============================ */
+
+/** Danh sách nhân viên cho màn hình quản lý (không gửi mật khẩu) */
+function staffView_() {
+  return readStaff_().map(s => ({
+    username: s.username, name: s.name, role: s.role, active: s.active, apps: s.apps
+  }));
+}
+
+function listStaff(token) {
+  requireAdmin_(token);
+  return { staff: staffView_() };
+}
+
+/** Số admin đang hoạt động nếu áp dụng thay đổi cho tài khoản username */
+function activeAdminsAfter_(username, role, active) {
+  const key = String(username).toLowerCase();
+  return readStaff_().filter(s => {
+    const isMe = s.username.toLowerCase() === key;
+    const r = isMe ? role : s.role, a = isMe ? active : s.active;
+    return r === 'admin' && a;
+  }).length;
+}
+
+function staffRow_(sh, username) {
+  const key = String(username || '').trim().toLowerCase();
+  const last = sh.getLastRow();
+  if (!key || last < 2) return 0;
+  const names = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+  for (let i = 0; i < names.length; i++) if (String(names[i][0]).trim().toLowerCase() === key) return i + 2;
+  return 0;
+}
+
+/**
+ * Thêm hoặc sửa nhân viên.
+ * input: { isNew, username, name, role, active, apps: '*' | [id...], password (bắt buộc khi thêm mới; bỏ trống khi sửa = giữ nguyên) }
+ */
+function saveStaff(token, input) {
+  const admin = requireAdmin_(token);
+  input = input || {};
+  const username = String(input.username || '').trim();
+  const name = String(input.name || '').trim().slice(0, 80);
+  const role = ROLES.indexOf(input.role) >= 0 ? input.role : 'nhan_vien';
+  const active = input.active !== false;
+  const password = String(input.password || '');
+  if (!/^[A-Za-z0-9._-]{3,40}$/.test(username)) {
+    throw new Error('Tài khoản chỉ gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới, dài 3–40 ký tự.');
+  }
+  if (!name) throw new Error('Cần nhập họ tên.');
+  if (password && password.length < MIN_PASSWORD) throw new Error('Mật khẩu cần ít nhất ' + MIN_PASSWORD + ' ký tự.');
+
+  let apps;
+  if (role === 'admin' || input.apps === ALL_APPS) apps = ALL_APPS;
+  else {
+    const ids = {};
+    readAll_().forEach(a => (ids[a.id] = true));
+    apps = (Array.isArray(input.apps) ? input.apps : []).map(String).filter(id => ids[id]).join(',');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getStaffSheet_();
+    const row = staffRow_(sh, username);
+    if (input.isNew) {
+      if (row) throw new Error('Tài khoản "' + username + '" đã tồn tại.');
+      if (!password) throw new Error('Cần đặt mật khẩu cho tài khoản mới.');
+      sh.appendRow([username, password, name, role, active ? 'hoat_dong' : 'khoa', apps]);
+    } else {
+      if (!row) throw new Error('Không tìm thấy tài khoản "' + username + '".');
+      if (activeAdminsAfter_(username, role, active) < 1) {
+        throw new Error('Phải còn ít nhất 1 quản trị viên đang hoạt động.');
+      }
+      const cur = sh.getRange(row, 1, 1, STAFF_HEADERS.length).getDisplayValues()[0];
+      sh.getRange(row, 1, 1, STAFF_HEADERS.length).setValues([[
+        cur[0], password || cur[1], name, role, active ? 'hoat_dong' : 'khoa', apps
+      ]]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { staff: staffView_(), self: username.toLowerCase() === admin.username.toLowerCase() };
+}
+
+function deleteStaff(token, username) {
+  const admin = requireAdmin_(token);
+  if (String(username || '').trim().toLowerCase() === admin.username.toLowerCase()) {
+    throw new Error('Không thể xoá tài khoản đang đăng nhập.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getStaffSheet_();
+    const row = staffRow_(sh, username);
+    if (!row) throw new Error('Không tìm thấy tài khoản "' + username + '".');
+    if (activeAdminsAfter_(username, 'nhan_vien', false) < 1) throw new Error('Phải còn ít nhất 1 quản trị viên đang hoạt động.');
+    sh.deleteRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return { staff: staffView_() };
 }
 
 /* ============================ Ghi dữ liệu ============================ */
