@@ -32,8 +32,8 @@ const MAX_FAILS = 5;                 // khoá tạm sau 5 lần sai
 const FAIL_WINDOW_SECONDS = 10 * 60; // trong 10 phút
 
 const CONFIG_SHEET = 'CAU_HINH';
-const THEME_IDS = ['vang_cam_lpb', 'xanh_muc', 'xanh_la', 'do_man'];
-const DEFAULT_CONFIG = { theme: 'vang_cam_lpb', mode: 'auto' };
+const THEME_IDS = ['xanh_duong', 'xanh_la', 'cam', 'tim', 'do_buu_dien', 'xanh_ngoc', 'than_chi'];
+const DEFAULT_CONFIG = { theme: 'xanh_duong', mode: 'auto' };
 const MODES = ['auto', 'light', 'dark'];
 
 /* ============================ Trang web ============================ */
@@ -342,15 +342,18 @@ function saveConfig(token, cfg) {
   return payload_(user);
 }
 
-/** Quản trị viên lưu cấu hình hệ thống: logo, ảnh nền trang đăng nhập (máy tính) */
+/** Quản trị viên lưu cấu hình hệ thống: bố cục màu + chế độ màu chung, logo, ảnh nền trang đăng nhập (máy tính) */
 function saveSystem(token, cfg) {
   const user = requireAdmin_(token);
   cfg = cfg || {};
   const logo = normalizeImage_(cfg.logo, 'w256', true);
   const loginBg = normalizeImage_(cfg.loginBg, 'w1920', false);
+  if (cfg.theme != null && THEME_IDS.indexOf(String(cfg.theme)) < 0) throw new Error('Bố cục màu không hợp lệ.');
   const sh = getConfigSheet_();
   writeConfigValue_(sh, 'logo', logo);
   writeConfigValue_(sh, 'anh_nen_dang_nhap', loginBg);
+  if (cfg.theme != null) writeConfigValue_(sh, 'bo_mau', String(cfg.theme));
+  if (cfg.mode != null) writeConfigValue_(sh, 'che_do_mau', MODES.indexOf(String(cfg.mode)) >= 0 ? String(cfg.mode) : 'auto');
   return payload_(user);
 }
 

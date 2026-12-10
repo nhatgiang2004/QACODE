@@ -14,7 +14,7 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 - **Bắt buộc đăng nhập** bằng tài khoản trong sheet `NHAN_VIEN`; chưa đăng nhập thì không thấy dữ liệu gì.
 - **Phân quyền theo app:** nhân viên chỉ thấy các app được giao (cột `app_duoc_giao`, `*` = tất cả app); app khác bị ẩn hoàn toàn.
 - `admin` thêm / sửa / xoá app và **Quản lý nhân viên** ngay trong app (menu tài khoản hoặc chân thanh bên): thêm, khoá, đặt lại mật khẩu, đổi vai trò, tick chọn app được giao.
-- 4 bố cục màu (Vàng cam LPB, Xanh mực, Xanh lá, Đỏ mận), chế độ Sáng / Tối.
+- 7 bộ màu (Xanh dương, Xanh lá, Cam, Tím, Đỏ Bưu điện, Xanh ngọc, Than chì), chế độ Sáng / Tối. Bộ màu chung (cả trang đăng nhập) đặt trong Cấu hình hệ thống; mỗi người có thể chọn màu riêng trên máy mình.
 - **Cấu hình hệ thống** (admin): logo hiện trong app và trên khung đăng nhập; link ảnh nền toàn màn hình cho trang đăng nhập trên máy tính.
 - "Ghi nhớ đăng nhập trên máy này (30 ngày)".
 

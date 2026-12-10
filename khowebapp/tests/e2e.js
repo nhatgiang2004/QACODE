@@ -192,11 +192,23 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.click('#saveBtn'); await p.waitForTimeout(300);
   ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'), (await p.isVisible('#sheet')) ? 'form vẫn mở: ' + (await p.textContent('#formErr')) : 'form đã đóng');
   // bố cục màu
-  await p.click('#cfgBtn'); await p.click('.palopt[data-theme="xanh_muc"]'); await p.click('#cfgSave'); await p.waitForTimeout(300);
-  ok('admin lưu bố cục màu chung', G.readConfig_().theme === 'xanh_muc');
+  ok('mặc định: bộ màu Xanh dương', G.readConfig_().theme === 'xanh_duong');
+  await p.click('#sideSys'); await p.waitForTimeout(150);
+  ok('Cấu hình hệ thống có 7 bộ màu, đang dùng Xanh dương', (await p.locator('#sysPals .palcard').count()) === 7 && (await p.textContent('#sysPals [aria-checked="true"]')).includes('Đang dùng'));
+  await p.click('#sysPals [data-theme="do_buu_dien"]'); await p.waitForTimeout(100);
+  ok('xem trước đổi màu ngay', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--side').trim())).toLowerCase() === '#2b0711');
+  await p.screenshot({ path: OUT + '9-sys-colors.png' });
+  await p.click('#sysSave'); await p.waitForTimeout(300);
+  ok('admin lưu bộ màu chung vào CAU_HINH', G.readConfig_().theme === 'do_buu_dien');
+  // màu riêng của admin trên máy này
+  await p.click('#cfgBtn'); await p.waitForTimeout(100);
+  ok('Bộ màu giao diện: tiêu đề + 7 thẻ theo mẫu', (await p.textContent('#cfgTitle')) === 'Bộ màu giao diện' && (await p.locator('#pals .palcard').count()) === 7);
+  await p.click('#pals [data-theme="xanh_la"]'); await p.click('#cfgSave'); await p.waitForTimeout(150);
+  ok('màu riêng áp dụng sau khi đăng nhập', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--side').trim())).toLowerCase() === '#06291d');
   await p.screenshot({ path: OUT + '4-admin.png', fullPage: false });
   await logout();
 
+  ok('màn hình đăng nhập dùng màu hệ thống, không dùng màu riêng', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--side').trim())).toLowerCase() === '#2b0711' && (await p.evaluate(() => getComputedStyle(document.getElementById('loginSubmit')).backgroundImage)).includes('200, 16, 46'));
   ok('màn hình đăng nhập: có ảnh nền + logo (máy tính)', (await p.evaluate(() => getComputedStyle(document.getElementById('loginBg')).backgroundImage)).includes('bg.test') && (await p.locator('#loginIco img').count()) === 1);
   await p.screenshot({ path: OUT + '8-gate-desktop.png' });
 

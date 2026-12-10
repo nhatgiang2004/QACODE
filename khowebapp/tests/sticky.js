@@ -2,7 +2,7 @@ const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,
 const fs=require('fs');const {chromium}=require('playwright');
 const st=['live','dev','pause','arch'];
 const apps=Array.from({length:40},(_,i)=>({id:'a'+i,name:'Ứng dụng số '+(i+1),url:'https://app'+i+'.example.com',repo:'',hasDatas:i%3===0,status:st[i%4],host:['Vercel','Netlify','Google Apps Script'][i%3],stack:['React'],desc:'Mô tả app '+i,domainExpiry:'',version:'v1.'+i,notes:'',pinned:i===0,createdAt:i,updatedAt:1765000000000-i*864e5,logo:''}));
-const boot=JSON.stringify({apps:apps.map(x=>Object.assign(x,{assigned:true})),user:{username:'admin',name:'Quản trị',role:'admin'},sheetUrl:'',config:{theme:'xanh_muc',mode:'auto'}}).replace(/</g,'\\u003c');
+const boot=JSON.stringify({apps:apps.map(x=>Object.assign(x,{assigned:true})),user:{username:'admin',name:'Quản trị',role:'admin'},sheetUrl:'',config:{theme:'xanh_duong',mode:'auto'}}).replace(/</g,'\\u003c');
 fs.writeFileSync(OUT+'many.html',fs.readFileSync(process.argv[2],'utf8').replace('<?!= bootJson ?>',boot));
 (async()=>{const b=await chromium.launch();
 for (const vp of [{width:1280,height:800},{width:390,height:780}]){
