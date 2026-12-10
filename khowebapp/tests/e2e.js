@@ -22,7 +22,7 @@ function makeSheet(name) {
         setValue(x) { ensure(r, c); data[r - 1][c - 1] = String(x); return rng; },
         getDisplayValues() { const out = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push((data[r + i - 1] || [])[c + j - 1] || ''); out.push(row); } return out; },
         getDisplayValue() { return (data[r - 1] || [])[c - 1] || ''; },
-        setFontWeight() { return rng; }, setNumberFormat() { return rng; }
+        setFontWeight() { return rng; }, setNumberFormat(f) { sh.fmt = f; return rng; }, getNumberFormat() { return sh.fmt || 'General'; }
       };
       return rng;
     }
@@ -77,6 +77,14 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('sau khi máy chủ xoá cache: phiên thường hết, phiên ghi nhớ còn', !G.userFromToken_(t1) && !!G.userFromToken_(t2));
   G.logout(t2);
   ok('đăng xuất xoá phiên ghi nhớ', !G.userFromToken_(t2) && ![...props.keys()].some(k => k === 'tok_' + t2));
+  // tài khoản là số điện thoại; dòng cũ đã bị Google Sheet bỏ số 0
+  sheets.NHAN_VIEN.appendRow(['912345678', '12345', 'Dữ liệu cũ mất số 0', 'nhan_vien', 'hoat_dong', '']);
+  let okOld = false; try { okOld = !!G.login('0912345678', '012345').token; } catch (e) {}
+  ok('dòng cũ mất số 0: đăng nhập bằng 0912345678 / 012345', okOld);
+  let badPw = false; try { G.login('0912345678', '0123456'); } catch (e) { badPw = /Sai/.test(e.message); }
+  ok('sai mật khẩu vẫn bị chặn', badPw);
+  sheets.NHAN_VIEN.data.pop();
+  ok('cột NHAN_VIEN ở dạng văn bản', sheets.NHAN_VIEN.fmt === '@');
   const html = fs.readFileSync(process.argv[3], 'utf8').replace('<?!= bootJson ?>', JSON.stringify(pub).replace(/</g, '\\u003c'));
   fs.writeFileSync(OUT + 'page.html', html);
 
@@ -96,7 +104,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
 
   // ---------- giao diện: màn hình đăng nhập bắt buộc ----------
   await p.goto('file://' + OUT + 'page.html'); await p.waitForTimeout(400);
-  ok('khung đăng nhập theo mẫu', (await p.textContent('#loginTitle')) === 'Đăng nhập hệ thống' && (await p.getAttribute('#l-user', 'placeholder')) === 'Nhập mã tài khoản được cấp' && await p.isVisible('#l-remember'), await p.textContent('#loginFoot'));
+  ok('khung đăng nhập theo mẫu', (await p.textContent('#loginTitle')) === 'Đăng nhập hệ thống' && (await p.getAttribute('#l-user', 'placeholder')) === 'Nhập mã tài khoản hoặc số điện thoại' && await p.isVisible('#l-remember'), await p.textContent('#loginFoot'));
   ok('mở trang: chỉ thấy màn hình đăng nhập', await p.isVisible('#loginDlg') && !(await p.isVisible('.app')) && !(await p.isVisible('#loginClose')));
   ok('không có tên app nào trên trang', !(await p.content()).includes('Portfolio cũ') && (await p.locator('.item').count()) === 0);
   await p.screenshot({ path: OUT + '1-gate.png' });
@@ -149,6 +157,14 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.click('#stAdd'); await p.fill('#st-name', 'Trùng'); await p.fill('#st-user', 'LAN'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await p.waitForTimeout(200);
   ok('không cho trùng tài khoản', (await p.textContent('#stErr')).includes('đã tồn tại'));
   await p.click('#stCancel');
+  // thêm nhân viên dùng số điện thoại, mật khẩu toàn số có số 0 đầu
+  await p.click('#stAdd'); await p.fill('#st-name', 'Phạm Hoà'); await p.fill('#st-user', '0987654321'); await p.fill('#st-pass', '001234');
+  await p.click('#stSave'); await p.waitForTimeout(250);
+  const phoneRow = sheets.NHAN_VIEN.data.find(r => r[2] === 'Phạm Hoà');
+  ok('lưu tài khoản số điện thoại giữ số 0', phoneRow && phoneRow[0] === '0987654321' && phoneRow[1] === '001234', phoneRow && phoneRow[0]);
+  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng số'); await p.fill('#st-user', '987654321'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await p.waitForTimeout(200);
+  ok('987654321 bị coi là trùng với 0987654321', (await p.textContent('#stErr')).includes('đã tồn tại'));
+  await p.click('#stCancel');
   // không tự khoá admin cuối cùng
   await p.click('[data-staff="admin"]'); await p.waitForTimeout(80);
   ok('không có nút xoá chính mình', !(await p.isVisible('#stDel')));
@@ -157,7 +173,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.click('#stCancel');
   // xoá minh
   await p.click('[data-staff="minh.tran"]'); await p.click('#stDel'); await p.click('#stDel'); await p.waitForTimeout(250);
-  ok('xoá tài khoản (bấm 2 lần)', !sheets.NHAN_VIEN.data.some(r => r[0] === 'minh.tran') && (await p.locator('.st-row').count()) === 2);
+  ok('xoá tài khoản (bấm 2 lần)', !sheets.NHAN_VIEN.data.some(r => r[0] === 'minh.tran') && (await p.locator('.st-row').count()) === 3);
   await p.click('#stClose');
 
   // ---------- cấu hình hệ thống: logo + ảnh nền ----------
@@ -213,6 +229,11 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('bị khoá: quay về màn hình đăng nhập', await p.isVisible('#loginDlg') && !(await p.isVisible('.app')));
   await login('lan', 'nv1234');
   ok('bị khoá: không đăng nhập được', (await p.textContent('#loginErr')).includes('khoá'));
+
+  // đăng nhập bằng số điện thoại trên giao diện
+  sheets.NHAN_VIEN.data[2][4] = 'hoat_dong';
+  await login('0987654321', '001234');
+  ok('đăng nhập bằng số điện thoại 0987654321', await p.isVisible('.app') && (await p.textContent('#userName')) === 'Phạm Hoà');
 
   // ---------- điện thoại, chế độ tối ----------
   sheets.NHAN_VIEN.data[2][4] = 'hoat_dong';

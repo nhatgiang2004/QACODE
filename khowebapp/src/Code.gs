@@ -99,6 +99,10 @@ function getStaffSheet_() {
     sh.getRange(1, 6).setValue('app_duoc_giao').setFontWeight('bold');
     sh.getRange(1, 6, sh.getMaxRows(), 1).setNumberFormat('@');
   }
+  // Giữ số 0 ở đầu (tài khoản là số điện thoại, mật khẩu toàn số): các cột phải ở dạng văn bản
+  if (sh.getRange(2, 1).getNumberFormat() !== '@' || sh.getRange(2, 2).getNumberFormat() !== '@') {
+    sh.getRange(1, 1, sh.getMaxRows(), STAFF_HEADERS.length).setNumberFormat('@');
+  }
   return sh;
 }
 
@@ -132,10 +136,31 @@ function canAccess_(user, appId) {
   return user.apps.indexOf(appId) >= 0;
 }
 
+/**
+ * Khoá so sánh tài khoản: không phân biệt hoa thường; tài khoản toàn chữ số (số điện thoại)
+ * so sánh bỏ số 0 ở đầu, vì Google Sheet có thể đã tự bỏ số 0 khi ô chưa ở dạng văn bản.
+ */
+function userKey_(v) {
+  v = String(v == null ? '' : v).trim().toLowerCase();
+  if (/^\d+$/.test(v)) v = v.replace(/^0+/, '') || '0';
+  return v;
+}
+
+/** Mật khẩu đúng; chấp nhận mật khẩu toàn số bị Google Sheet bỏ mất số 0 ở đầu */
+function samePassword_(stored, input) {
+  stored = String(stored == null ? '' : stored);
+  input = String(input == null ? '' : input);
+  if (stored === input) return true;
+  if (/^\d+$/.test(stored) && /^0+\d+$/.test(input) && input.length > stored.length) {
+    return input.replace(/^0+/, '') === stored.replace(/^0+/, '');
+  }
+  return false;
+}
+
 function findStaff_(username) {
-  const key = String(username || '').trim().toLowerCase();
+  const key = userKey_(username);
   if (!key) return null;
-  return readStaff_().filter(s => s.username.toLowerCase() === key)[0] || null;
+  return readStaff_().filter(s => userKey_(s.username) === key)[0] || null;
 }
 
 /** Lấy (hoặc tạo mới) trang tính CAU_HINH: mỗi dòng một cặp khoa / gia_tri */
@@ -275,13 +300,13 @@ function pruneSessions_() {
 
 function login(username, password, remember) {
   const cache = CacheService.getScriptCache();
-  const key = 'fail_' + String(username || '').trim().toLowerCase();
+  const key = 'fail_' + userKey_(username);
   const fails = Number(cache.get(key)) || 0;
   if (fails >= MAX_FAILS) {
     throw new Error('Đăng nhập sai quá ' + MAX_FAILS + ' lần. Hãy thử lại sau 10 phút.');
   }
   const s = findStaff_(username);
-  if (!s || s.password !== String(password || '')) {
+  if (!s || !samePassword_(s.password, password)) {
     cache.put(key, String(fails + 1), FAIL_WINDOW_SECONDS);
     throw new Error('Sai tài khoản hoặc mật khẩu.');
   }
@@ -367,20 +392,20 @@ function listStaff(token) {
 
 /** Số admin đang hoạt động nếu áp dụng thay đổi cho tài khoản username */
 function activeAdminsAfter_(username, role, active) {
-  const key = String(username).toLowerCase();
+  const key = userKey_(username);
   return readStaff_().filter(s => {
-    const isMe = s.username.toLowerCase() === key;
+    const isMe = userKey_(s.username) === key;
     const r = isMe ? role : s.role, a = isMe ? active : s.active;
     return r === 'admin' && a;
   }).length;
 }
 
 function staffRow_(sh, username) {
-  const key = String(username || '').trim().toLowerCase();
+  const key = userKey_(username);
   const last = sh.getLastRow();
   if (!key || last < 2) return 0;
   const names = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
-  for (let i = 0; i < names.length; i++) if (String(names[i][0]).trim().toLowerCase() === key) return i + 2;
+  for (let i = 0; i < names.length; i++) if (userKey_(names[i][0]) === key) return i + 2;
   return 0;
 }
 
@@ -425,19 +450,19 @@ function saveStaff(token, input) {
         throw new Error('Phải còn ít nhất 1 quản trị viên đang hoạt động.');
       }
       const cur = sh.getRange(row, 1, 1, STAFF_HEADERS.length).getDisplayValues()[0];
-      sh.getRange(row, 1, 1, STAFF_HEADERS.length).setValues([[
+      sh.getRange(row, 1, 1, STAFF_HEADERS.length).setNumberFormat('@').setValues([[
         cur[0], password || cur[1], name, role, active ? 'hoat_dong' : 'khoa', apps
       ]]);
     }
   } finally {
     lock.releaseLock();
   }
-  return { staff: staffView_(), self: username.toLowerCase() === admin.username.toLowerCase() };
+  return { staff: staffView_(), self: userKey_(username) === userKey_(admin.username) };
 }
 
 function deleteStaff(token, username) {
   const admin = requireAdmin_(token);
-  if (String(username || '').trim().toLowerCase() === admin.username.toLowerCase()) {
+  if (userKey_(username) === userKey_(admin.username)) {
     throw new Error('Không thể xoá tài khoản đang đăng nhập.');
   }
   const lock = LockService.getScriptLock();

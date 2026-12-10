@@ -477,7 +477,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 17 · Cập nhật 10/12/2026</span>
+    <span id="verLine">Phiên bản 18 · Cập nhật 10/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -611,7 +611,7 @@ body.gated .app{display:none}
     <div class="field"><label for="l-user">Tài khoản</label>
       <div class="inp">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        <input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nhập mã tài khoản được cấp" required>
+        <input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nhập mã tài khoản hoặc số điện thoại" required>
       </div>
     </div>
     <div class="field"><label for="l-pass">Mật khẩu</label>
@@ -628,7 +628,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 17 · Cập nhật ngày 10/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 18 · Cập nhật ngày 10/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -765,7 +765,7 @@ body.gated .app{display:none}
   <form id="stForm" novalidate hidden>
     <div class="row2">
       <div class="field"><label for="st-name">Họ tên *</label><input id="st-name" maxlength="80" placeholder="VD: Nguyễn Thị Lan"></div>
-      <div class="field"><label for="st-user">Tài khoản *</label><input id="st-user" class="mono-in" maxlength="40" autocomplete="off" spellcheck="false" placeholder="VD: lan.nguyen"></div>
+      <div class="field"><label for="st-user">Tài khoản *</label><input id="st-user" class="mono-in" maxlength="40" autocomplete="off" spellcheck="false" placeholder="VD: 0912345678 hoặc lan.nguyen"></div>
     </div>
     <div class="field"><label for="st-pass" id="stPassLbl">Mật khẩu *</label>
       <div class="pw-row"><input id="st-pass" class="mono-in" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
@@ -814,7 +814,7 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="17", APP_DATE="10/12/2026";
+const APP_VERSION="18", APP_DATE="10/12/2026";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1316,7 +1316,7 @@ async function saveStaffForm(){
   const name=$("st-name").value.trim(), username=$("st-user").value.trim(), pass=$("st-pass").value;
   const err=m=>{$("stErr").textContent=m;$("stErr").hidden=false};
   if(!name){err("Cần nhập họ tên.");$("st-name").focus();return}
-  if(!validUsername(username)){err("Tài khoản chỉ gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới, dài 3–40 ký tự.");$("st-user").focus();return}
+  if(!validUsername(username)){err("Tài khoản là số điện thoại (VD: 0912345678) hoặc chữ không dấu, số, dấu chấm, gạch ngang, gạch dưới; dài 3–40 ký tự.");$("st-user").focus();return}
   if(e.isNew&&!pass){err("Cần đặt mật khẩu cho tài khoản mới. Bấm “Tạo mật khẩu” để tạo nhanh.");$("st-pass").focus();return}
   if(pass&&pass.length<6){err("Mật khẩu cần ít nhất 6 ký tự.");$("st-pass").focus();return}
   const input={isNew:e.isNew,username,name,role:e.role,active:$("st-active").checked,password:pass,
