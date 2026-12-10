@@ -374,7 +374,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.05-1';
+const APP_VERSION = '2026.12.10-1';
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -945,18 +945,40 @@ function chatApp(app, phone) {
   openChat(app, phone);
   toast(`Đang mở ${app === 'viber' ? 'Viber' : 'Zalo'} tới số ${p0} (số đã được chép sẵn).`);
 }
-// Gửi tin tới một người cụ thể: mở thẳng cuộc trò chuyện với số điện thoại đó
-function sendToPerson(app, text, phone) {
-  try { navigator.clipboard.writeText(text).catch(() => {}) } catch (e) {}
-  openChat(app, phone, text);
-  toast(app === 'viber' ? 'Đang mở Viber tới lãnh đạo. Nội dung đã chép (và điền sẵn nếu Viber hỗ trợ).' : 'Đang mở Zalo tới lãnh đạo. Nội dung đã chép, dán vào ô chat và gửi.');
+// Điện thoại có "Chia sẻ" của hệ thống: chọn Zalo/Viber trong bảng chia sẻ thì nội dung tin được điền sẵn ĐẦY ĐỦ
+// (Zalo không nhận nội dung qua đường link; Viber cắt bớt tin dài khi đi qua link viber://).
+const canShare = () => (isAndroid() || isIOS()) && typeof navigator.share === 'function';
+async function shareText(text) {
+  try { await navigator.share({ text }); return 'ok' } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : 'fail' }
 }
-function sendTo(app, text) {
-  let copied = false;
-  try { navigator.clipboard.writeText(text).catch(() => {}); copied = true } catch (e) {}
-  if (!copied) { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy') } catch (e) {} ta.remove() }
-  launchApp(appUrl(app, text));
-  toast(app === 'viber' ? 'Đang mở ứng dụng Viber, chọn nhóm để gửi. Nội dung cũng đã được sao chép.' : 'Đang mở ứng dụng Zalo. Nội dung đã sao chép, chọn nhóm rồi dán và gửi.');
+// Link viber:// quá dài (tiếng Việt mã hoá gấp ~6 lần) thì Viber bỏ bớt nội dung: khi đó chỉ mở Viber và dán
+const VIBER_MAX = 1800;
+// Gửi tin tới một người cụ thể: mở thẳng cuộc trò chuyện với số điện thoại đó
+async function sendToPerson(app, text, phone) {
+  const ok = await copyText(text); // chép xong rồi mới mở app, tránh mất nội dung khi rời trang
+  if (canShare()) {
+    const r = await shareText(text);
+    if (r === 'ok') return toast(`Đã chuyển nội dung sang ${app === 'viber' ? 'Viber' : 'Zalo'}.`);
+    if (r === 'cancel') return toast('Đã huỷ chia sẻ. Nội dung vẫn được chép, có thể dán tay.');
+  }
+  const longViber = app === 'viber' && encodeURIComponent(text).length > VIBER_MAX;
+  openChat(app, phone, longViber ? '' : text);
+  toast(app === 'viber'
+    ? (longViber ? 'Tin dài nên Viber không điền sẵn hết. Nội dung đã chép, bấm vào ô chat và dán (Ctrl+V / giữ tay → Dán).' : 'Đang mở Viber tới lãnh đạo, nội dung đã điền sẵn.')
+    : `Đang mở Zalo tới lãnh đạo. ${ok ? 'Nội dung đã chép, bấm vào ô chat và dán (Ctrl+V / giữ tay → Dán) rồi gửi.' : 'Không chép được nội dung, hãy bấm Sao chép rồi dán.'}`, !ok);
+}
+async function sendTo(app, text) {
+  const ok = await copyText(text); // chép xong rồi mới mở app, tránh mất nội dung khi rời trang
+  if (canShare()) {
+    const r = await shareText(text);
+    if (r === 'ok') return toast(`Đã chuyển nội dung sang ${app === 'viber' ? 'Viber' : 'Zalo'}.`);
+    if (r === 'cancel') return toast('Đã huỷ chia sẻ. Nội dung vẫn được chép, có thể dán tay.');
+  }
+  const longViber = app === 'viber' && encodeURIComponent(text).length > VIBER_MAX;
+  launchApp(app === 'viber' && longViber ? 'viber://chats' : appUrl(app, text));
+  toast(app === 'viber'
+    ? (longViber ? 'Tin dài nên Viber không điền sẵn hết. Nội dung đã chép: chọn nhóm, bấm vào ô chat và dán (Ctrl+V).' : 'Đang mở Viber, chọn nhóm để gửi (nội dung đã điền sẵn và đã chép).')
+    : `Đang mở Zalo. ${ok ? 'Nội dung đã chép: chọn nhóm, bấm vào ô chat và dán (Ctrl+V) rồi gửi.' : 'Không chép được nội dung, hãy bấm Sao chép rồi dán.'}`, !ok);
 }
 
 /* ============ DANH BẠ ============ */
@@ -1417,9 +1439,7 @@ document.addEventListener('click', async e => {
     // Tin gửi lãnh đạo: chép nội dung tin rồi mở đúng cuộc trò chuyện (cùng cách mở như ở Danh bạ)
     readDraft(); const o = S.draft, miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
     const text = messages(o)[3];
-    try { navigator.clipboard.writeText(text).catch(() => {}) } catch (e) {}
-    openChat(app, phone);
-    toast(`Đang mở ${app === 'viber' ? 'Viber' : 'Zalo'} tới ${phone}. Nội dung tin đã chép, dán vào ô chat và gửi.`);
+    await sendToPerson(app, text, phone);
     try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, 3, sendInfo(3, app === 'viber' ? 'Viber' : 'Zalo', phone)); Object.assign(o, x); upsert(x); renderMsgs() } } catch (x) {}
     return;
   }
@@ -1431,12 +1451,13 @@ document.addEventListener('click', async e => {
   if (d.fst !== undefined) { const f = S.view === 'all' || (S.view === 'mine' && isMgr()) ? S.af : S.filter; f.ld = false; f.st = d.fst; return render() }
   if (d.copyrep) { const ok = await copyText(S.report || ''); return toast(ok ? 'Đã sao chép báo cáo' : 'Không chép được', !ok) }
   if (d.send) {
-    if (d.src === 'report') return sendTo(d.send, S.report || '');
+    if (d.src === 'report') return await sendTo(d.send, S.report || '');
     readDraft(); const o = S.draft, i = +d.src;
     const miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
     const L = i === 3 ? leaders() : [];
     const ph = L.length ? phoneOf(L[Math.min(S.ldIdx || 0, L.length - 1)]) : '';
-    if (ph) sendToPerson(d.send, messages(o)[i], ph); else sendTo(d.send, messages(o)[i]);
+    const txt = messages(o)[i]; // đúng nội dung đang hiện trên màn hình (theo mẫu hoặc đã sửa tay)
+    if (ph) await sendToPerson(d.send, txt, ph); else await sendTo(d.send, txt);
     try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, i, sendInfo(i, d.send === 'viber' ? 'Viber' : 'Zalo', ph)); Object.assign(o, x); upsert(x); renderMsgs() } } catch (x) {}
     return;
   }
