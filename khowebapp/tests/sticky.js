@@ -8,7 +8,7 @@ fs.writeFileSync(OUT+'many.html',fs.readFileSync(process.argv[2],'utf8').replace
 for (const vp of [{width:1280,height:800},{width:390,height:780}]){
   const p=await b.newPage({viewport:vp});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(/fonts|google\.com|example/,r=>r.abort());
-  await p.goto('file://'+OUT+'many.html');await p.waitForTimeout(300);
+  await p.goto('file://'+OUT+'many.html');await p.waitForTimeout(300);await p.click('[data-view="table"]');await p.waitForTimeout(150);
   console.log('\n== viewport',vp.width,'| default view table?',await p.locator('table').count()===1);
   // scroll page so toolbar sticks
   await p.evaluate(()=>document.getElementById('listHead').scrollIntoView());await p.waitForTimeout(200);

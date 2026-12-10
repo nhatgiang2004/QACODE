@@ -197,6 +197,37 @@ mark{background:var(--hl-soft,var(--accent-soft));color:var(--fg);border-radius:
 .viewsw button[aria-pressed="true"]{background:var(--sunk);color:var(--fg)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+/* Danh sách app dạng ô màu */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.tile{--t1:#2AA4EE;--t2:#1675D1;background:linear-gradient(135deg,var(--t1),var(--t2));color:#ffffff;border-radius:14px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 22px -14px var(--t2);min-width:0;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 16px 26px -14px var(--t2)}
+.tile.t1{--t1:#22B573;--t2:#0E8E57}
+.tile.t2{--t1:#F7951F;--t2:#E2690C}
+.tile.t3{--t1:#8B63F2;--t2:#6A42DE}
+.t-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.t-label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-label .dot{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.t-dot-live{background:#7CF0B6}.t-dot-dev{background:#FFD166}.t-dot-pause{background:#D6C8FF}.t-dot-arch{background:#E2E8F0}
+.t-warn{font-size:11px;font-weight:700;background:rgba(255,255,255,.95);color:#C7302C;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-main{display:flex;align-items:center;gap:10px;min-width:0}
+.t-name{flex:1;min-width:0;border:none;background:none;padding:0;margin:0;color:#ffffff;font:inherit;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.t-name:hover{text-decoration:underline;text-underline-offset:4px}
+.t-main .mono{width:40px;height:40px;font-size:14px;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.t-sub{font-size:13px;color:rgba(255,255,255,.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-actions{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);flex-wrap:wrap}
+.t-actions .spacer{flex:1}
+.tile .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#ffffff}
+.tile .btn:hover{background:rgba(255,255,255,.28)}
+.tile .btn.primary{background:#ffffff;border-color:#ffffff;color:var(--t2)}
+.tile .btn.primary:hover{filter:none;background:#ffffff}
+.tile .btn.locked{color:rgba(255,255,255,.75);border-style:dashed}
+.tile .btn.datas{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#ffffff}
+.tile [data-copy]{display:none}
+.t-actions{min-width:0}
+.tile .iconbtn{color:rgba(255,255,255,.9)}
+.tile .iconbtn:hover{background:rgba(255,255,255,.2);color:#ffffff}
+.tile.item.flash{animation:flashtile 1.8s ease}
+@keyframes flashtile{0%,45%{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--t2)}100%{box-shadow:0 10px 22px -14px var(--t2)}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;transition:border-color .15s,box-shadow .15s}
 .card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md)}
 .card-body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
@@ -441,6 +472,7 @@ body.gated .app{display:none}
   .user-meta,.gsearch kbd,.tb-label{display:none}
   .userbtn{padding:3px}
   .grid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr}
   .row2,.legend{grid-template-columns:1fr}
   .lsearch{width:100%}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -482,7 +514,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 21 · Cập nhật 10/12/2026</span>
+    <span id="verLine">Phiên bản 22 · Cập nhật 10/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -633,7 +665,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 21 · Cập nhật ngày 10/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 22 · Cập nhật ngày 10/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -829,7 +861,7 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="21", APP_DATE="10/12/2026";
+const APP_VERSION="22", APP_DATE="10/12/2026";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -839,7 +871,7 @@ const $=id=>document.getElementById(id);
 const SL=String.fromCharCode(47,47);
 const TOKEN_KEY="kwa_token", VIEW_KEY="kwa_view";
 let apps=[], user=null, sheetUrl="", filter="all", editingId=null, detailId=null, loaded=false, confirmDel=false, logoVal="";
-let view="table";
+let view="grid";
 try{const v=localStorage.getItem(VIEW_KEY);if(v==="table"||v==="grid")view=v}catch(e){}
 
 /* ---------- Biểu tượng ---------- */
@@ -1054,23 +1086,20 @@ function renderList(){
     syncSticky();
     return;
   }
-  box.innerHTML=`<div class="grid">${list.map(a=>{const d=domainText(a);const left=openBtn(a)+datasBtn(a);return `<article class="card item" data-id="${esc(a.id)}">
-      <div class="card-body">
-        <div class="card-head">
-          ${logoHtml(a.name,a.logo)}
-          <div class="card-title"><button class="name-btn" type="button" data-detail="${esc(a.id)}">${a.pinned?'<span class="pin" title="Đã ghim">★ </span>':""}${esc(a.name)}</button>
-            <span class="host">${safeUrl(a.url)?esc(host(a.url)):"Chưa có URL"}</span></div>
-          ${pill(a)}
-        </div>
-        ${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}
-        ${a.stack&&a.stack.length?`<div class="tags">${a.stack.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`:""}
-        <dl class="facts">
-          <div><dt>Host</dt><dd>${esc(a.host||"—")}</dd></div>
-          <div><dt>Phiên bản</dt><dd>${esc(a.version||"—")}</dd></div>
-          <div><dt>Tên miền</dt><dd class="${d.bad?"bad":""}">${d.t}</dd></div>
-        </dl>
+  /* Ô màu theo mẫu "Thống kê gửi": xoay vòng xanh dương, xanh lá, cam, tím */
+  box.innerHTML=`<div class="tiles">${list.map((a,i)=>{
+    const d=domainText(a), u=safeUrl(a.url), st=STATUS[a.status]?a.status:"dev";
+    const sub=u?host(u):(a.host||"Chưa có URL");
+    const warn=d.bad?`<span class="t-warn" title="Hạn tên miền">${d.t}</span>`:"";
+    return `<article class="tile item t${i%4}" data-id="${esc(a.id)}">
+      <div class="t-top"><span class="t-label"><span class="dot t-dot-${st}"></span>${STATUS[st]}${a.version?" · "+esc(a.version):""}</span>${warn}</div>
+      <div class="t-main">
+        <button class="t-name" type="button" data-detail="${esc(a.id)}">${a.pinned?'<span title="Đã ghim">★ </span>':""}${esc(a.name)}</button>
+        ${logoHtml(a.name,a.logo)}
       </div>
-      <div class="card-foot">${left}<span class="spacer"></span>${toolBtns(a)}</div></article>`}).join("")}</div>`;
+      <div class="t-sub">${esc(sub)}${a.host&&u?" · "+esc(a.host):""}</div>
+      <div class="t-actions">${openBtn(a,true)}${datasBtn(a,true)}<span class="spacer"></span>${toolBtns(a,true)}</div>
+    </article>`}).join("")}</div>`;
   syncSticky();
 }
 function renderAll(){renderSide();renderStats();renderList()}
