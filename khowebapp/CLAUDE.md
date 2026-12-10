@@ -2,7 +2,7 @@
 
 Web app quản lý web app nội bộ: Google Apps Script (`khowebapp/src/Code.gs`) + giao diện (`khowebapp/src/Index.html`), dữ liệu trong Google Sheet. Người dùng trao đổi bằng tiếng Việt.
 
-Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc — không sửa chúng). Trang chạy chính là **`mail.html`** ở thư mục gốc QACODE (GitHub Pages), mở link `/exec` trong khung toàn màn hình; vì vậy `Code.gs` phải giữ `XFrameOptionsMode.ALLOWALL`.
+Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc — không sửa chúng). Trang chạy chính là **`main.html`** ở thư mục gốc QACODE (GitHub Pages), mở link `/exec` trong khung toàn màn hình; vì vậy `Code.gs` phải giữ `XFrameOptionsMode.ALLOWALL`.
 
 ## Quy trình bắt buộc mỗi khi sửa code
 

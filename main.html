@@ -67,12 +67,12 @@
 
     const ok = typeof APP_URL === "string" && APP_URL.startsWith("https://script.google.com/macros/s/") && APP_URL.includes("/exec");
     if (!ok) {
-      msg.textContent = "Chưa có link Apps Script. Mở mail.html trên GitHub, dán link /exec của Kho Web App vào APP_URL rồi lưu.";
+      msg.textContent = "Chưa có link Apps Script. Mở main.html trên GitHub, dán link /exec của Kho Web App vào APP_URL rồi lưu.";
       document.querySelector("#splash .spin").style.display = "none";
     } else {
       const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
       direct.href = url;
-      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là mail.html nên icon trên màn hình chính giữ nguyên */
+      /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là main.html nên icon trên màn hình chính giữ nguyên */
       frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
       frame.src = url;
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */

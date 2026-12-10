@@ -51,7 +51,7 @@ function doGet() {
   return t.evaluate()
     .setTitle('Kho Web App')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    // Cho phép mở trong khung của trang GitHub Pages (mail.html)
+    // Cho phép mở trong khung của trang GitHub Pages (main.html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 

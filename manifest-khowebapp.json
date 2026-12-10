@@ -3,7 +3,7 @@
   "short_name": "Kho Web App",
   "description": "Quản lý các web app nội bộ",
 
-  "start_url": "./mail.html",
+  "start_url": "./main.html",
   "scope": "./",
 
   "display": "standalone",

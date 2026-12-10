@@ -2,10 +2,10 @@
 
 Trang quản lý các web app nội bộ, chạy trên **Google Apps Script** và lưu dữ liệu trong **Google Sheet**.
 
-**Trang chạy chính:** [`mail.html`](../mail.html) ở thư mục gốc QACODE, mở qua GitHub Pages:
+**Trang chạy chính:** [`main.html`](../main.html) ở thư mục gốc QACODE, mở qua GitHub Pages:
 
-- <https://nhatgiang2004.github.io/QACODE/mail.html>
-- <https://nhatgiang2004.github.io/QACODE/khowebapp/> (tự chuyển sang `mail.html`)
+- <https://nhatgiang2004.github.io/QACODE/main.html>
+- <https://nhatgiang2004.github.io/QACODE/khowebapp/> (tự chuyển sang `main.html`)
 
 Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này mở Kho Web App (link `/exec` của Apps Script) toàn màn hình, giống các app khác trong QACODE.
 
@@ -22,7 +22,7 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `../mail.html` | Trang chạy chính trên GitHub Pages. Dán link `/exec` vào `APP_URL` |
+| `../main.html` | Trang chạy chính trên GitHub Pages. Dán link `/exec` vào `APP_URL` |
 | `src/Code.gs` | Phía máy chủ: đọc/ghi Google Sheet, đăng nhập, phân quyền |
 | `src/Index.html` | Giao diện |
 | `src/appsscript.json` | Cấu hình dự án Apps Script (múi giờ, quyền truy cập web app) |
@@ -35,8 +35,8 @@ Các trang tính được tạo tự động: `Apps` (danh sách app), `NHAN_VIE
 
 Sau khi cài xong, mỗi lần code trong `khowebapp/src/` trên nhánh `main` thay đổi, GitHub sẽ tự chép code vào dự án Apps Script và cập nhật bản triển khai. Link `/exec` giữ nguyên, bạn không cần dán code hay bấm "Phiên bản mới" nữa.
 
-### 0. Gắn link vào mail.html
-Trong Apps Script: **Triển khai → Quản lý các bản triển khai** → sao chép **URL ứng dụng web** (kết thúc bằng `/exec`). Mở [`mail.html`](../mail.html) trên GitHub, bấm ✏️, thay `DAN_LINK_EXEC_CUA_KHO_WEB_APP_VAO_DAY` bằng link đó rồi **Commit changes**. Việc này chỉ cần làm một lần, vì link `/exec` giữ nguyên qua các lần cập nhật.
+### 0. Gắn link vào main.html
+Trong Apps Script: **Triển khai → Quản lý các bản triển khai** → sao chép **URL ứng dụng web** (kết thúc bằng `/exec`). Mở [`main.html`](../main.html) trên GitHub, bấm ✏️, thay `DAN_LINK_EXEC_CUA_KHO_WEB_APP_VAO_DAY` bằng link đó rồi **Commit changes**. Việc này chỉ cần làm một lần, vì link `/exec` giữ nguyên qua các lần cập nhật.
 
 ### 1. Bật Google Apps Script API
 Mở <https://script.google.com/home/usersettings> và bật **Google Apps Script API**.
@@ -74,7 +74,7 @@ Trên GitHub: **Settings → Secrets and variables → Actions → New repositor
 | `CLASPRC_JSON` | Nội dung file `.clasprc.json` ở bước 4 |
 
 ### 6. Chạy thử
-**Actions → Kho Web App - đẩy lên Google Apps Script → Run workflow**. Khi có dấu ✓ xanh, mở `mail.html` và tải lại trang.
+**Actions → Kho Web App - đẩy lên Google Apps Script → Run workflow**. Khi có dấu ✓ xanh, mở `main.html` và tải lại trang.
 
 ## Lưu ý
 
