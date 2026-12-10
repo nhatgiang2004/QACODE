@@ -34,12 +34,14 @@ const ss = { getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n
 const cache = new Map();
 global.SpreadsheetApp = { getActiveSpreadsheet: () => ss };
 global.CacheService = { getScriptCache: () => ({ get: k => (cache.has(k) ? cache.get(k) : null), put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) };
+const props = new Map();
+global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: k => props.delete(k), getProperties: () => Object.fromEntries(props) }) };
 global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
 global.Utilities = { getUuid: () => crypto.randomUUID() };
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_};')();
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -67,13 +69,23 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   const lanP = G.getApps(lanTok);
   ok('nhân viên chưa được giao: không có link Datas', lanP.apps.every(a => !a.repo && !a.notes) && lanP.apps.filter(a => a.hasDatas).length === withDatas);
 
+  ok('link Drive ảnh nền → ảnh lớn', G.normalizeImage_('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123/view?usp=sharing', 'w1920', false) === 'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz123&sz=w1920');
+  try { G.normalizeImage_('data:image/png;base64,AAAA', 'w1920', false); ok('ảnh nền không nhận ảnh tải lên', false); } catch (e) { ok('ảnh nền không nhận ảnh tải lên', /đường link/.test(e.message)); }
+  try { G.saveSystem(lanTok, {}); ok('nhân viên không lưu được cấu hình hệ thống', false); } catch (e) { ok('nhân viên không lưu được cấu hình hệ thống', /không có quyền/.test(e.message)); }
+  const t1 = G.login('lan', 'nv1234', false).token, t2 = G.login('lan', 'nv1234', true).token;
+  cache.clear();
+  ok('sau khi máy chủ xoá cache: phiên thường hết, phiên ghi nhớ còn', !G.userFromToken_(t1) && !!G.userFromToken_(t2));
+  G.logout(t2);
+  ok('đăng xuất xoá phiên ghi nhớ', !G.userFromToken_(t2) && ![...props.keys()].some(k => k === 'tok_' + t2));
   const html = fs.readFileSync(process.argv[3], 'utf8').replace('<?!= bootJson ?>', JSON.stringify(pub).replace(/</g, '\\u003c'));
   fs.writeFileSync(OUT + 'page.html', html);
 
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   await p.route(/fonts|google\.com\/s2|example/, r => r.abort());
+  await p.route('https://bg.test/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await p.exposeFunction('__gas', (fn, args) => { try { return { ok: JSON.parse(JSON.stringify(G[fn](...args))) }; } catch (e) { return { err: e.message }; } });
   await p.addInitScript(() => {
     const mk = (s, f) => new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? fn => mk(fn, f) : k === 'withFailureHandler' ? fn => mk(s, fn) : (...a) => { window.__gas(k, a).then(r => r.err ? f && f(new Error(r.err)) : s && s(r.ok)); } });
@@ -84,6 +96,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
 
   // ---------- giao diện: màn hình đăng nhập bắt buộc ----------
   await p.goto('file://' + OUT + 'page.html'); await p.waitForTimeout(400);
+  ok('khung đăng nhập theo mẫu', (await p.textContent('#loginTitle')) === 'Đăng nhập hệ thống' && (await p.getAttribute('#l-user', 'placeholder')) === 'Nhập mã tài khoản được cấp' && await p.isVisible('#l-remember'), await p.textContent('#loginFoot'));
   ok('mở trang: chỉ thấy màn hình đăng nhập', await p.isVisible('#loginDlg') && !(await p.isVisible('.app')) && !(await p.isVisible('#loginClose')));
   ok('không có tên app nào trên trang', !(await p.content()).includes('Portfolio cũ') && (await p.locator('.item').count()) === 0);
   await p.screenshot({ path: OUT + '1-gate.png' });
@@ -94,6 +107,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
 
   // ---------- nhân viên chưa được giao app ----------
   await login('lan', 'nv1234');
+  ok('không ghi nhớ: mã phiên chỉ trong sessionStorage', await p.evaluate(() => !!sessionStorage.getItem('kwa_token') && !localStorage.getItem('kwa_token')));
   ok('nhân viên đăng nhập: thấy danh sách', await p.isVisible('.app') && !(await p.isVisible('#loginDlg')), await p.textContent('#listCount'));
   ok('không có link Datas, nút Datas bị khoá', (await p.locator('#list a.btn.datas').count()) === 0 && (await p.locator('#list .btn.locked').count()) === withDatas);
   ok('mục "Được giao cho tôi" = 0', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '0');
@@ -146,6 +160,20 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('xoá tài khoản (bấm 2 lần)', !sheets.NHAN_VIEN.data.some(r => r[0] === 'minh.tran') && (await p.locator('.st-row').count()) === 2);
   await p.click('#stClose');
 
+  // ---------- cấu hình hệ thống: logo + ảnh nền ----------
+  await p.click('#sideSys'); await p.waitForTimeout(150);
+  ok('mở Cấu hình hệ thống', await p.isVisible('#sysDlg'));
+  const logoPng = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#0b3d91'; x.fillRect(0, 0, 400, 200); x.fillStyle = '#ffd400'; x.fillRect(150, 50, 100, 100); return c.toDataURL('image/png').split(',')[1]; });
+  fs.writeFileSync(OUT + 'logo.png', Buffer.from(logoPng, 'base64'));
+  await p.setInputFiles('#sys-logo-file', OUT + 'logo.png'); await p.waitForTimeout(300);
+  await p.fill('#sys-bg', 'https://bg.test/nen.png'); await p.waitForTimeout(300);
+  ok('xem trước logo + ảnh nền', (await p.locator('#sysLogoPrev img').count()) === 1 && (await p.locator('#sysBgPrev .bg-img').count()) === 1);
+  await p.screenshot({ path: OUT + '7-system.png' });
+  await p.click('#sysSave'); await p.waitForTimeout(300);
+  const cfg = G.readConfig_();
+  ok('lưu vào CAU_HINH', cfg.logo.indexOf('data:image/') === 0 && cfg.loginBg === 'https://bg.test/nen.png', 'logo ' + cfg.logo.length + ' ký tự');
+  ok('logo hiện ở thanh bên', (await p.locator('#brandMark img').count()) === 1);
+
   // admin vẫn thêm app được
   await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO');
   await p.click('#saveBtn'); await p.waitForTimeout(300);
@@ -156,8 +184,15 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.screenshot({ path: OUT + '4-admin.png', fullPage: false });
   await logout();
 
-  // ---------- nhân viên sau khi được giao ----------
+  ok('màn hình đăng nhập: có ảnh nền + logo (máy tính)', (await p.evaluate(() => getComputedStyle(document.getElementById('loginBg')).backgroundImage)).includes('bg.test') && (await p.locator('#loginIco img').count()) === 1);
+  await p.screenshot({ path: OUT + '8-gate-desktop.png' });
+
+  // ---------- nhân viên sau khi được giao (ghi nhớ đăng nhập) ----------
+  await p.check('#l-remember');
   await login('lan', 'nv1234');
+  ok('ghi nhớ: mã phiên trong localStorage', await p.evaluate(() => !!localStorage.getItem('kwa_token') && !sessionStorage.getItem('kwa_token')));
+  cache.clear(); await p.reload(); await p.waitForTimeout(600);
+  ok('ghi nhớ: máy chủ xoá cache, tải lại vẫn đăng nhập', await p.isVisible('.app'));
   ok('Datas chỉ mở được ở app được giao', (await p.locator('#list a.btn.datas').count()) === 1 && (await p.locator('#list .btn.locked').count()) === withDatas, 'link ' + (await p.locator('#list a.btn.datas').count()) + ', khoá ' + (await p.locator('#list .btn.locked').count()) + ', view ' + (await p.locator('table').count() ? 'bảng' : 'thẻ'));
   ok('"Được giao cho tôi" = 1', (await p.textContent('#navMain [data-f="mine"] .cnt')) === '1');
   await p.click('#navMain [data-f="mine"]'); await p.waitForTimeout(150);
@@ -189,7 +224,10 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     const mk = (s, f) => new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? fn => mk(fn, f) : k === 'withFailureHandler' ? fn => mk(s, fn) : (...a) => { window.__gas(k, a).then(r => r.err ? f && f(new Error(r.err)) : s && s(r.ok)); } });
     window.google = { script: { run: mk(null, null) } };
   });
-  await m.goto('file://' + OUT + 'page.html'); await m.waitForTimeout(300);
+  await m.route('https://bg.test/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+  fs.writeFileSync(OUT + 'page2.html', fs.readFileSync(process.argv[3], 'utf8').replace('<?!= bootJson ?>', JSON.stringify(G.payload_(null)).replace(/</g, '\\u003c')));
+  await m.goto('file://' + OUT + 'page2.html'); await m.waitForTimeout(300);
+  ok('điện thoại: không dùng ảnh nền, vẫn có logo', !(await m.evaluate(() => getComputedStyle(document.getElementById('loginBg')).backgroundImage)).includes('bg.test') && (await m.locator('#loginIco img').count()) === 1);
   await m.screenshot({ path: OUT + '5-mobile-gate.png' });
   await m.fill('#l-user', 'admin'); await m.fill('#l-pass', adminPass); await m.click('#loginSubmit'); await m.waitForTimeout(400);
   await m.click('#userBtn'); await m.click('#menuStaff'); await m.waitForTimeout(300);

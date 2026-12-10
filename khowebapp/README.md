@@ -15,6 +15,8 @@ Link `github.com/...` chỉ để xem mã nguồn, không chạy app. Trang này
 - **Phân quyền theo app:** nhân viên xem được danh sách nhưng chỉ mở **Datas** và ghi chú nội bộ của các app được giao (cột `app_duoc_giao`, `*` = tất cả app).
 - `admin` thêm / sửa / xoá app và **Quản lý nhân viên** ngay trong app (menu tài khoản hoặc chân thanh bên): thêm, khoá, đặt lại mật khẩu, đổi vai trò, tick chọn app được giao.
 - 4 bố cục màu (Vàng cam LPB, Xanh mực, Xanh lá, Đỏ mận), chế độ Sáng / Tối.
+- **Cấu hình hệ thống** (admin): logo hiện trong app và trên khung đăng nhập; link ảnh nền toàn màn hình cho trang đăng nhập trên máy tính.
+- "Ghi nhớ đăng nhập trên máy này (30 ngày)".
 
 ## Cấu trúc
 

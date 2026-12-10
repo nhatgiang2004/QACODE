@@ -7,7 +7,7 @@ Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc 
 ## Quy trình bắt buộc mỗi khi sửa code
 
 1. Sửa file trong `khowebapp/src/`.
-2. Tăng nhãn phiên bản trong `khowebapp/src/Index.html` (dòng `<span>Phiên bản N</span>` ở chân thanh bên).
+2. Tăng phiên bản trong `khowebapp/src/Index.html`: sửa `const APP_VERSION="N", APP_DATE="dd/mm/yyyy"` (ngày cập nhật) và chữ dự phòng ở `#verLine`, `#loginFoot` cho khớp. Dòng này hiện ở chân thanh bên và dưới khung đăng nhập.
 3. Chạy kiểm thử (từ thư mục gốc QACODE): `node khowebapp/tests/e2e.js khowebapp/src/Code.gs khowebapp/src/Index.html` và `node khowebapp/tests/sticky.js khowebapp/src/Index.html` — phải có `page errors: []`.
 4. **Commit và push thẳng lên nhánh `main`** (người dùng yêu cầu tự động đẩy code). GitHub Actions (`.github/workflows/khowebapp-apps-script.yml`, secrets `KWA_SCRIPT_ID`, `KWA_DEPLOYMENT_ID`, `CLASPRC_JSON`) sẽ tự `clasp push` + `clasp deploy` lên bản triển khai hiện có.
 5. Báo người dùng: đã đẩy commit nào, và kiểm tra tab Actions nếu cần.
@@ -30,9 +30,10 @@ python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.cou
 
 - Chưa đăng nhập: `payload_(null)` trả `apps: []`, `requireLogin: true` → giao diện chỉ hiện màn hình đăng nhập (`enterGate`).
 - `nhan_vien`: xem danh sách; `repo` (Datas) và `notes` chỉ có ở app được giao (`canAccess_`, cột `app_duoc_giao`, `*` = tất cả). Cờ `assigned` báo app được giao.
-- `admin`: thấy hết; thêm/sửa/xoá app; lưu cấu hình chung (`saveConfig`); quản lý nhân viên (`listStaff`, `saveStaff`, `deleteStaff` — luôn giữ ≥1 admin đang hoạt động, không xoá chính mình).
+- `admin`: thấy hết; thêm/sửa/xoá app; lưu cấu hình chung (`saveConfig` màu, `saveSystem` logo + ảnh nền đăng nhập); quản lý nhân viên (`listStaff`, `saveStaff`, `deleteStaff` — luôn giữ ≥1 admin đang hoạt động, không xoá chính mình).
+- Phiên đăng nhập: thường 6 giờ (CacheService, token trong sessionStorage); "Ghi nhớ 30 ngày" lưu thêm vào Script Properties (`tok_…`, có `exp`), token trong localStorage.
 - Mọi hàm ghi/quản trị phía máy chủ phải gọi `requireAdmin_(token)`. Không bao giờ gửi `mat_khau` xuống trình duyệt.
 
 ## Trang tính
 
-`Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai, app_duoc_giao`), `CAU_HINH` (`bo_mau`, `che_do_mau`).
+`Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai, app_duoc_giao`), `CAU_HINH` (`bo_mau`, `che_do_mau`, `logo` — link hoặc data:image ≤48k ký tự, `anh_nen_dang_nhap` — chỉ link, chỉ hiện trên máy tính).

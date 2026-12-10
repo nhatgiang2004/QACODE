@@ -26,7 +26,8 @@ const STAFF_HEADERS = ['tai_khoan', 'mat_khau', 'ho_ten', 'vai_tro', 'trang_thai
 const ALL_APPS = '*';                 // app_duoc_giao = * nghĩa là tất cả app, kể cả app thêm sau
 const MIN_PASSWORD = 6;
 const ROLES = ['admin', 'nhan_vien'];
-const SESSION_SECONDS = 6 * 60 * 60; // phiên đăng nhập 6 giờ
+const SESSION_SECONDS = 6 * 60 * 60; // phiên đăng nhập thường: 6 giờ
+const REMEMBER_DAYS = 30;            // "Ghi nhớ đăng nhập trên máy này" 
 const MAX_FAILS = 5;                 // khoá tạm sau 5 lần sai
 const FAIL_WINDOW_SECONDS = 10 * 60; // trong 10 phút
 
@@ -163,7 +164,9 @@ function readConfig_() {
   const theme = String(map.bo_mau || '').trim().toLowerCase();
   return {
     theme: THEME_IDS.indexOf(theme) >= 0 ? theme : DEFAULT_CONFIG.theme,
-    mode: MODES.indexOf(mode) >= 0 ? mode : DEFAULT_CONFIG.mode
+    mode: MODES.indexOf(mode) >= 0 ? mode : DEFAULT_CONFIG.mode,
+    logo: map.logo || '',
+    loginBg: map.anh_nen_dang_nhap || ''
   };
 }
 
@@ -229,8 +232,18 @@ function payload_(user) {
 function userFromToken_(token) {
   token = String(token || '');
   if (!token) return null;
-  const cached = CacheService.getScriptCache().get('tok_' + token);
-  if (!cached) return null;
+  const cache = CacheService.getScriptCache();
+  let cached = cache.get('tok_' + token);
+  if (!cached) {
+    // Phiên "ghi nhớ 30 ngày" lưu bền trong Script Properties
+    const props = PropertiesService.getScriptProperties();
+    const saved = props.getProperty('tok_' + token);
+    if (!saved) return null;
+    const info = JSON.parse(saved);
+    if (!info.exp || info.exp < Date.now()) { props.deleteProperty('tok_' + token); return null; }
+    cached = saved;
+    cache.put('tok_' + token, saved, SESSION_SECONDS);
+  }
   const s = findStaff_(JSON.parse(cached).username);
   if (!s || !s.active) return null; // bị xoá hoặc khoá thì mất quyền ngay
   return s;
@@ -249,7 +262,18 @@ function getApps(token) {
   return payload_(userFromToken_(token));
 }
 
-function login(username, password) {
+/** Xoá các phiên ghi nhớ đã hết hạn */
+function pruneSessions_() {
+  const props = PropertiesService.getScriptProperties();
+  const all = props.getProperties();
+  const now = Date.now();
+  Object.keys(all).forEach(k => {
+    if (k.indexOf('tok_') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < now) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  });
+}
+
+function login(username, password, remember) {
   const cache = CacheService.getScriptCache();
   const key = 'fail_' + String(username || '').trim().toLowerCase();
   const fails = Number(cache.get(key)) || 0;
@@ -264,14 +288,22 @@ function login(username, password) {
   if (!s.active) throw new Error('Tài khoản này đang bị khoá. Hãy liên hệ quản trị viên.');
   cache.remove(key);
   const token = Utilities.getUuid() + Utilities.getUuid();
-  cache.put('tok_' + token, JSON.stringify({ username: s.username }), SESSION_SECONDS);
+  const info = JSON.stringify({ username: s.username, exp: Date.now() + (remember ? REMEMBER_DAYS * 864e5 : SESSION_SECONDS * 1000) });
+  cache.put('tok_' + token, info, SESSION_SECONDS);
+  if (remember) {
+    pruneSessions_();
+    PropertiesService.getScriptProperties().setProperty('tok_' + token, info);
+  }
   const p = payload_(s);
   p.token = token;
   return p;
 }
 
 function logout(token) {
-  if (token) CacheService.getScriptCache().remove('tok_' + String(token));
+  if (token) {
+    CacheService.getScriptCache().remove('tok_' + String(token));
+    PropertiesService.getScriptProperties().deleteProperty('tok_' + String(token));
+  }
   return payload_(null);
 }
 
@@ -284,6 +316,18 @@ function saveConfig(token, cfg) {
   const sh = getConfigSheet_();
   writeConfigValue_(sh, 'bo_mau', theme);
   writeConfigValue_(sh, 'che_do_mau', mode);
+  return payload_(user);
+}
+
+/** Quản trị viên lưu cấu hình hệ thống: logo, ảnh nền trang đăng nhập (máy tính) */
+function saveSystem(token, cfg) {
+  const user = requireAdmin_(token);
+  cfg = cfg || {};
+  const logo = normalizeImage_(cfg.logo, 'w256', true);
+  const loginBg = normalizeImage_(cfg.loginBg, 'w1920', false);
+  const sh = getConfigSheet_();
+  writeConfigValue_(sh, 'logo', logo);
+  writeConfigValue_(sh, 'anh_nen_dang_nhap', loginBg);
   return payload_(user);
 }
 
@@ -457,15 +501,21 @@ function saveRecord_(input) {
  * - link http(s) khác giữ nguyên
  */
 function normalizeLogo_(v) {
+  return normalizeImage_(v, 'w256', true);
+}
+
+/** allowData: cho phép ảnh tải lên dạng data:image (logo); ảnh nền chỉ nhận link */
+function normalizeImage_(v, driveSize, allowData) {
   v = String(v == null ? '' : v).trim();
   if (!v) return '';
   if (v.indexOf('data:image/') === 0) {
+    if (!allowData) throw new Error('Ảnh nền cần là một đường link (https://…), không tải ảnh lên được.');
     if (v.length > MAX_LOGO_CHARS) throw new Error('Ảnh logo quá lớn, hãy chọn ảnh khác.');
     return v;
   }
-  if (!/^https?:\/\//i.test(v)) return '';
+  if (!/^https?:\/\//i.test(v)) throw new Error('Link ảnh không hợp lệ, cần bắt đầu bằng https://');
   const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
-  if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w256';
+  if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=' + driveSize;
   return v;
 }
 
