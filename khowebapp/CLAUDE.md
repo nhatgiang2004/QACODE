@@ -2,12 +2,12 @@
 
 Web app quản lý web app nội bộ: Google Apps Script (`khowebapp/src/Code.gs`) + giao diện (`khowebapp/src/Index.html`), dữ liệu trong Google Sheet. Người dùng trao đổi bằng tiếng Việt.
 
-Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc — không sửa chúng). Trang chạy chính là **`main.html`** ở thư mục gốc QACODE (GitHub Pages), mở link `/exec` trong khung toàn màn hình; vì vậy `Code.gs` phải giữ `XFrameOptionsMode.ALLOWALL`.
+Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc — không sửa chúng). Trang chạy chính là **`main.html`** ở thư mục gốc QACODE (GitHub Pages), mở link `/exec` trong khung toàn màn hình; vì vậy `Code.gs` phải giữ `XFrameOptionsMode.ALLOWALL`. `main.html` mỗi lần mở tự tải bản mới nhất của chính nó (no-store) để lấy `APP_URL` mới nhất; Cốc Cốc được mở thẳng link `/exec` (không dùng khung). Bản triển khai phải là Ứng dụng web, thực thi với tư cách Tôi, quyền truy cập **Bất kỳ ai**.
 
 ## Quy trình bắt buộc mỗi khi sửa code
 
 1. Sửa file trong `khowebapp/src/`.
-2. Tăng phiên bản trong `khowebapp/src/Index.html`: sửa `const APP_VERSION="N", APP_DATE="dd/mm/yyyy"` (ngày cập nhật) và chữ dự phòng ở `#verLine`, `#loginFoot` cho khớp. Dòng này hiện ở chân thanh bên và dưới khung đăng nhập.
+2. Tăng phiên bản ở **cả hai nơi** (số nguyên, tăng dần): `const APP_VERSION = 'N'` trong `Code.gs` và `const APP_VERSION="N", APP_DATE="dd/mm/yyyy"` trong `Index.html` (kèm chữ dự phòng ở `#verLine`, `#loginFoot`); cập nhật `WHATS_NEW` (một câu ngắn về thay đổi). Giao diện so phiên bản máy chủ với của mình để báo "Đã có phiên bản mới", và báo "Đã cập nhật lên Phiên bản N" lần đầu mở bản mới.
 3. Chạy kiểm thử (từ thư mục gốc QACODE): `node khowebapp/tests/e2e.js khowebapp/src/Code.gs khowebapp/src/Index.html` và `node khowebapp/tests/sticky.js khowebapp/src/Index.html` — phải có `page errors: []`.
 4. **Commit và push thẳng lên nhánh `main`** (người dùng yêu cầu tự động đẩy code). GitHub Actions (`.github/workflows/khowebapp-apps-script.yml`, secrets `KWA_SCRIPT_ID`, `KWA_DEPLOYMENT_ID`, `CLASPRC_JSON`) sẽ tự `clasp push` + `clasp deploy` lên bản triển khai hiện có.
 5. Báo người dùng: đã đẩy commit nào, và kiểm tra tab Actions nếu cần.

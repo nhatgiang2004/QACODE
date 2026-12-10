@@ -11,6 +11,9 @@
  *  - admin          : thấy hết, thêm / sửa / xoá app, quản lý nhân viên
  */
 
+// Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
+const APP_VERSION = '24';
+
 const SHEET_NAME = 'Apps';
 const HEADERS = [
   'id', 'name', 'url', 'repo', 'status', 'host', 'stack', 'desc',
@@ -245,6 +248,7 @@ function payload_(user) {
   return {
     apps: apps,
     requireLogin: !user,
+    version: APP_VERSION,
     user: user ? { username: user.username, name: user.name, role: user.role } : null,
     config: readConfig_(),
     sheetUrl: user && user.role === 'admin' ? ss_().getUrl() : ''
@@ -280,6 +284,11 @@ function requireAdmin_(token) {
 }
 
 /* ============================ Gọi từ giao diện ============================ */
+
+/** Phiên bản đang triển khai (giao diện hỏi định kỳ để báo khi có bản mới) */
+function getVersion() {
+  return APP_VERSION;
+}
 
 function getApps(token) {
   return payload_(userFromToken_(token));

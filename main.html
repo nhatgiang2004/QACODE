@@ -36,6 +36,11 @@
     #splash a { display: none; margin-top: 22px; background: #fff; color: #9A5200; text-decoration: none; font-weight: 700; padding: 13px 22px; border-radius: 12px; }
     #splash.slow a { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    #upd { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 20;
+           background: #0f172a; color: #fff; font: 600 14px/1.4 Arial, Helvetica, sans-serif; padding: 10px 16px; border-radius: 999px;
+           box-shadow: 0 10px 30px rgba(0,0,0,.25); display: none; align-items: center; gap: 8px; white-space: nowrap; }
+    #upd.show { display: flex; }
+    #upd i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
   </style>
 </head>
 <body>
@@ -48,6 +53,7 @@
     <div class="spin"></div>
     <a id="direct" href="#">Mở trực tiếp</a>
   </div>
+  <div id="upd" role="status"><i></i><span id="updText">Đã có phiên bản mới, đang cập nhật…</span></div>
   <iframe id="app" title="Kho Web App" allow="clipboard-read; clipboard-write; camera; fullscreen"></iframe>
 
   <script>
@@ -64,30 +70,71 @@
     const msg = document.getElementById("msg");
     const frame = document.getElementById("app");
     const direct = document.getElementById("direct");
+    const upd = document.getElementById("upd");
+    const updText = document.getElementById("updText");
 
-    const ok = typeof APP_URL === "string" && APP_URL.startsWith("https://script.google.com/macros/s/") && APP_URL.includes("/exec");
-    if (!ok) {
+    const isExec = (u) => typeof u === "string" && u.startsWith("https://script.google.com/macros/s/") && u.includes("/exec");
+    const withV = (u) => u + (u.includes("?") ? "&" : "?") + "_v=" + Date.now();
+    function notice(text, ms) {
+      updText.textContent = text; upd.classList.add("show");
+      if (ms) setTimeout(function () { upd.classList.remove("show"); }, ms);
+    }
+
+    /*
+      Trình duyệt có thể giữ bản main.html cũ (GitHub Pages cho lưu ~10 phút).
+      Mỗi lần mở: tải bản main.html mới nhất (không dùng bộ nhớ đệm) để lấy link app mới nhất.
+    */
+    function latestAppUrl(timeoutMs) {
+      return new Promise(function (resolve) {
+        const timer = setTimeout(function () { resolve(null); }, timeoutMs);
+        fetch(location.pathname + "?_t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : ""; })
+          .then(function (t) {
+            clearTimeout(timer);
+            const m = t.match(/const APP_URL\s*=\s*"([^"]+)"/);
+            resolve(m && isExec(m[1]) ? m[1] : null);
+          })
+          .catch(function () { clearTimeout(timer); resolve(null); });
+      });
+    }
+
+    /*
+      Cốc Cốc (và trình duyệt chặn cookie bên thứ ba) không cho Google chạy trong khung
+      → báo lỗi "Rất tiếc, không thể mở tệp". Với các trình duyệt này: mở thẳng app.
+      Muốn ép mở trong khung để thử: thêm ?khung=1 vào cuối link main.html
+    */
+    const ua = navigator.userAgent || "";
+    const forceFrame = location.search.indexOf("khung=1") >= 0;
+    const openDirect = /coc_coc_browser|CocCoc/i.test(ua) && !forceFrame;
+
+    if (!isExec(APP_URL)) {
       msg.textContent = "Chưa có link Apps Script. Mở main.html trên GitHub, dán link /exec của Kho Web App vào APP_URL rồi lưu.";
       document.querySelector("#splash .spin").style.display = "none";
+    } else if (openDirect) {
+      msg.textContent = "Đang mở Kho Web App…";
+      latestAppUrl(2500).then(function (latest) {
+        const target = latest || APP_URL;
+        if (latest && latest !== APP_URL) msg.textContent = "Đã có phiên bản mới, đang cập nhật…";
+        location.replace(withV(target));
+      });
     } else {
-      const url = APP_URL + (APP_URL.includes("?") ? "&" : "?") + "_v=" + Date.now();
-      direct.href = url;
-      /*
-        Cốc Cốc (và một số trình duyệt chặn cookie bên thứ ba) không cho Google chạy trong khung
-        → báo lỗi "Rất tiếc, không thể mở tệp". Với các trình duyệt này: mở thẳng app.
-        Muốn ép mở trong khung để thử: thêm ?khung=1 vào cuối link main.html
-      */
-      const ua = navigator.userAgent || "";
-      const forceFrame = location.search.indexOf("khung=1") >= 0;
-      const blocksFrame = /coc_coc_browser|CocCoc/i.test(ua);
-      if (blocksFrame && !forceFrame) {
-        msg.textContent = "Đang mở Kho Web App…";
-        location.replace(url);
-        throw new Error("open-direct");
-      }
+      let current = APP_URL;
+      const start = function (u) {
+        current = u;
+        direct.href = withV(u);
+        frame.src = withV(u);
+      };
       /* Trang đăng nhập hiện ngay trong khung, địa chỉ vẫn là main.html nên icon trên màn hình chính giữ nguyên */
       frame.addEventListener("load", function () { setTimeout(function () { splash.classList.add("hide"); }, 400); });
-      frame.src = url;
+      start(APP_URL);
+      latestAppUrl(8000).then(function (latest) {
+        if (latest && latest !== current) {
+          notice("Đã có phiên bản mới, đang cập nhật…");
+          splash.classList.remove("hide");
+          start(latest);
+          setTimeout(function () { notice("Đã cập nhật lên phiên bản mới", 4000); }, 1500);
+        }
+      });
       /* Mạng chậm hoặc trình duyệt chặn khung: hiện nút mở trực tiếp */
       setTimeout(function () {
         if (!splash.classList.contains("hide")) { splash.classList.add("slow"); msg.textContent = "Mạng chậm? Bấm để mở trực tiếp."; }

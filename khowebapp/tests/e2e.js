@@ -41,7 +41,7 @@ global.Utilities = { getUuid: () => crypto.randomUUID() };
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_, getVersion};')();
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -244,6 +244,20 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   sheets.NHAN_VIEN.data[2][4] = 'hoat_dong';
   await login('0987654321', '001234');
   ok('đăng nhập bằng số điện thoại 0987654321', await p.isVisible('.app') && (await p.textContent('#userName')) === 'Phạm Hoà');
+
+  // ---------- thông báo phiên bản ----------
+  ok('máy chủ báo phiên bản', G.getVersion() === (await p.evaluate(() => document.getElementById('verLine').textContent.split(' ')[2])));
+  await p.evaluate(() => localStorage.setItem('kwa_seen_version', '23'));
+  await p.reload(); await p.waitForTimeout(700);
+  ok('mở bản mới lần đầu: "Đã cập nhật lên Phiên bản N"', await p.isVisible('#vbar') && (await p.textContent('#vTitle')).startsWith('Đã cập nhật lên Phiên bản'));
+  await p.click('#vClose');
+  await p.reload(); await p.waitForTimeout(700);
+  ok('lần sau không báo lại', !(await p.isVisible('#vbar')));
+  const realGetVersion = G.getVersion; G.getVersion = () => String(Number(realGetVersion()) + 1);
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(400);
+  ok('máy chủ có bản mới: báo "Đã có phiên bản mới" + nút Tải lại', await p.isVisible('#vbar') && (await p.textContent('#vTitle')).includes('Đã có phiên bản mới') && await p.isVisible('#vReload'));
+  await p.screenshot({ path: OUT + '12-new-version.png' });
+  G.getVersion = realGetVersion; await p.click('#vClose');
 
   // ---------- điện thoại, chế độ tối ----------
   sheets.NHAN_VIEN.data[2][4] = 'hoat_dong';
