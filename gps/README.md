@@ -53,7 +53,7 @@ Người dùng chỉ mở link GitHub, không mở trang Apps Script, nên khôn
 - Ứng dụng Camera của máy chỉ nhận ảnh vừa chụp (trong 3 phút); ảnh cũ chọn từ thư viện sẽ không được đóng dấu.
 
 ## 8. Admin – Nhập ảnh có sẵn
-- Cài đặt → Quản trị → **Nhập ảnh có sẵn** → nhập mật khẩu (mặc định `VNPost@2026`, **hãy đổi ngay**).
+- Cài đặt → Quản trị → **Nhập ảnh có sẵn** → đăng nhập bằng tài khoản trong sheet **NHAN_VIEN** (cần `config.js`).
 - Ảnh được đóng dấu bằng **giờ chụp và GPS gốc (EXIF) trong file**, luôn kèm nhãn đỏ **ẢNH TẢI LÊN**. Thiếu dữ liệu gốc sẽ ghi "Không có dữ liệu gốc" – app không bao giờ dùng giờ/vị trí hiện tại cho ảnh nhập.
 - Ảnh đã gửi qua Zalo/Facebook thường bị xóa EXIF; hãy dùng ảnh gốc trong thư viện máy (JPEG).
 - Đổi mật khẩu: màn hình Admin → Đổi mật khẩu → nhập mật khẩu hiện tại + mật khẩu mới → **Lưu mật khẩu mới**. Không có Code.gs: mật khẩu mới lưu trên máy đó; muốn áp dụng cho mọi máy thì dán mã hiển thị vào `ADMIN_PASS_SHA256` trong `index.html`. Có Code.gs: đổi trên máy chủ, áp dụng cho mọi máy.
@@ -124,7 +124,7 @@ Nếu dự án Apps Script được tạo riêng (không mở từ file Sheets),
 | ⚠️ Chưa có dòng nào Vai_Tro = Admin | Chưa có Admin | Ghi `Admin` vào cột Vai_Tro |
 | "Sai mật khẩu" / "Không có tên đăng nhập này" | Nhập sai | Xem lại trong sheet |
 
-**Chưa có API_URL:** tên đăng nhập là `admin`, mật khẩu mặc định `VNPost@2026`. Nếu từng đổi mật khẩu trên một máy thì máy đó dùng mật khẩu đã đổi; quên thì xóa dữ liệu trang web để quay về mặc định (sẽ xóa cả ảnh đang lưu trong app, hãy gửi ảnh trước).
+**Từ v2.26:** không còn tài khoản `admin` cài sẵn. Mọi tài khoản (kể cả Admin) chỉ lấy từ sheet **NHAN_VIEN**. Chưa có `config.js` (chưa kết nối Sheets) thì không đăng nhập được.
 
 **Không chia sẻ file Sheets này cho nhân viên** vì cột Mat_Khau là mật khẩu thật. Nhân viên chỉ cần link app.
 
@@ -155,3 +155,10 @@ Nếu sheet CAU_HINH đã có, chỉ thêm các cột còn thiếu ở cuối (k
 - Từ v2.22: logo biểu tượng có thể **Chọn từ máy**, và có công tắc **Xóa nền logo** kèm thanh **Độ mạnh xóa nền** (dùng cho logo có nền một màu như trắng/đen).
 - Từ v2.23: góc phải dưới **chỉ hiện logo bạn chọn** (không còn ô đồng hồ và chữ mặc định). Chưa chọn logo thì góc này để trống.
 - Từ v2.24: dán link logo rồi bấm **Lưu cấu hình** là đủ (app tự tải logo). Link không cho tải trực tiếp (kể cả Google Drive) được tải qua dịch vụ ảnh công khai images.weserv.nl.
+
+## Giữ kết nối Google Sheets khi cập nhật (từ v2.25)
+Trước đây URL máy chủ (API_URL) nằm trong `index.html`, nên mỗi lần tải `index.html` mới lên là mất kết nối → Admin đăng nhập báo **sai mật khẩu**.
+Từ v2.25: tạo **một lần** tệp `config.js` trong cùng thư mục với `index.html` (xem mẫu `config.example.js`), nội dung:
+`window.VNPOST_API_URL = 'https://script.google.com/macros/s/…/exec';`
+Các lần cập nhật sau chỉ tải `index.html` + `version.json`, không đụng tới `config.js`.
+- Từ v2.27: **Cài đặt → Kết nối dữ liệu (Google Sheets)**: dán link Apps Script `/exec` → **Kiểm tra & lưu**. Link này lưu trên từng máy và được ưu tiên hơn `config.js`; bấm **Dùng config.js** để quay về link chung.

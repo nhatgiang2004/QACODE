@@ -364,6 +364,15 @@ video.mirror{transform:scaleX(-1)}
     <div class="group" style="padding:12px 14px">
       <button class="sbtn s-soft" style="width:100%" onclick="closeSheets();openInstall(true)">📲 Tạo biểu tượng trên màn hình chính</button>
     </div>
+    <div class="group-title">Kết nối dữ liệu (Google Sheets)</div>
+    <div class="group" style="padding:12px 14px">
+      <div class="field" style="border:0;padding:0"><label for="apiUrlInput">Link Apps Script (kết thúc bằng /exec)</label>
+        <input id="apiUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="sbtn s-primary" style="flex:1" onclick="saveApiUrl()">Kiểm tra &amp; lưu</button>
+        <button class="sbtn s-soft" style="flex:1" onclick="clearApiUrl()">Dùng config.js</button></div>
+      <p class="note" id="apiStatus" style="margin-top:8px"></p>
+    </div>
     <div class="group-title">Quản trị (Admin)</div>
     <div class="group" style="padding:12px 14px">
       <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Nhập ảnh có sẵn (cần mật khẩu)</button>
@@ -469,6 +478,7 @@ video.mirror{transform:scaleX(-1)}
 <div class="inst-hint" id="instHint" hidden>⬇</div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js" onerror="void 0"></script>
 <script>
 /* ===================== Lưu trữ IndexedDB ===================== */
 const DB = 'VNPOST_CAMERA_DB', PH = 'photos', CF = 'config';
@@ -489,8 +499,12 @@ let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',p
 /* ===================== KẾT NỐI MÁY CHỦ (Apps Script) =====================
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
    Để trống: app vẫn chạy; địa chỉ tra bằng OpenStreetMap, không ghi nhật ký Sheets,
-   logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS). */
-const API_URL = '';
+   logo từ link chỉ tải được nếu máy chủ ảnh cho phép (CORS).
+   Từ v2.25: NÊN dán URL vào tệp config.js (cùng thư mục) thay vì sửa ở đây – khi cập nhật index.html
+   bản mới, config.js giữ nguyên nên không bị mất kết nối. */
+// Ưu tiên link dán trong app (Cài đặt → Kết nối dữ liệu, lưu trên máy này); trống thì dùng config.js
+const API_KEY_LS='VNPOST_API_URL';
+let API_URL = (()=>{ try{ return (localStorage.getItem(API_KEY_LS)||'').trim(); }catch(e){ return ''; } })() || (window.VNPOST_API_URL || '').trim() || '';
 
 const inAppsScript = () => !!(window.google && google.script && google.script.run);
 function gasRun(fn, ...args){ return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args)); }
@@ -1423,7 +1437,7 @@ function fillSettings(){
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
   $('showBadge').checked=cfg.showBadge!==false; draftBadgeLogo=cfg.badgeLogo||null; draftBadgeLogoUrl=cfg.badgeLogoUrl||''; $('badgeLogoUrl').value=draftBadgeLogoUrl; previewBadgeLogo();
   $('badgeBgRemove').checked=!!cfg.badgeBgRemove; $('badgeBgTol').value=cfg.badgeBgTol||30; $('badgeBgTolVal').textContent=$('badgeBgTol').value;
-  previewLogo();
+  previewLogo(); fillApi();
 }
 function previewLogo(){ const p=$('logoPreview'); p.innerHTML=''; if(!draftLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftLogo); p.append(i); }
 $('logoFile').addEventListener('change',e=>{
@@ -1508,6 +1522,32 @@ async function loadBadgeLogoUrl(){
     draftBadgeLogo=b; draftBadgeLogoUrl=raw; previewBadgeLogo(); say('Đã tải logo biểu tượng. Bấm “Lưu cấu hình” để áp dụng.');
   }catch(e){ previewBadgeLogo(); say('Không tải được logo: '+(e.message||e), 6000); }
 }
+/* ---------- Kết nối dữ liệu: dán link /exec ngay trong app ---------- */
+function apiSourceText(){
+  let ls=''; try{ ls=localStorage.getItem(API_KEY_LS)||''; }catch(e){}
+  return !API_URL ? '⛔ Chưa có link dữ liệu.' : (ls ? 'Đang dùng link đã lưu trên máy này.' : 'Đang dùng link trong config.js.');
+}
+function fillApi(){ $('apiUrlInput').value=API_URL; $('apiStatus').textContent=apiSourceText(); }
+async function testApi(url){
+  const r=await fetch(url+'?action=status&t='+Date.now(),{redirect:'follow'}); const j=await apiJson(r);
+  if (!j.ok) throw new Error(j.error||'Máy chủ báo lỗi');
+  const a=j.admin||{};
+  return a.sheet ? '✅ Đã kết nối sheet “'+esc(a.name)+'”: '+a.users+' tài khoản, '+a.admins+' Admin (Code.gs '+esc(j.code||'?')+').' : '⚠️ Kết nối được máy chủ nhưng '+esc(a.error||'không đọc được sheet NHAN_VIEN')+'.';
+}
+async function saveApiUrl(){
+  const u=$('apiUrlInput').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) return say('Link phải dạng https://script.google.com/macros/s/…/exec');
+  $('apiStatus').textContent='Đang kiểm tra kết nối…';
+  try{
+    const msg=await testApi(u);
+    try{ localStorage.setItem(API_KEY_LS,u); }catch(e){}
+    API_URL=u; $('apiStatus').innerHTML=msg+'<br>Đã lưu link trên máy này.'; renderAdmin(); say('Đã lưu link dữ liệu.',3000);
+  }catch(e){ $('apiStatus').textContent='❌ Không kết nối được: '+e.message; }
+}
+function clearApiUrl(){
+  try{ localStorage.removeItem(API_KEY_LS); }catch(e){}
+  API_URL=(window.VNPOST_API_URL||'').trim(); fillApi(); renderAdmin(); say(API_URL?'Đã chuyển về link trong config.js.':'Đã xóa link; chưa có config.js.',3000);
+}
 async function saveSettings(){
   // Đã dán link logo góc phải nhưng chưa bấm “Tải logo”: tự tải trước khi lưu
   const bu=$('badgeLogoUrl').value.trim();
@@ -1529,10 +1569,9 @@ function applyBrand(){
 }
 
 /* ===================== Admin: nhập ảnh có sẵn =====================
-   Mật khẩu mặc định: VNPost@2026 – HÃY ĐỔI (Cài đặt → Quản trị → Đổi mật khẩu → dán mã vào ADMIN_PASS_SHA256).
+   Từ v2.26: KHÔNG còn tài khoản cài sẵn. Mọi tài khoản (kể cả Admin) chỉ lấy từ sheet NHAN_VIEN qua Apps Script (config.js).
    Lưu ý: trang tĩnh nên mật khẩu chỉ là lớp chặn cơ bản. Nếu có API_URL, tài khoản Admin được kiểm tra trên máy chủ
    theo sheet NHAN_VIEN (Ma_NV | Ho_Ten | Vai_Tro | Mat_Khau | Trang_Thai), an toàn hơn và quản lý ngay trên Sheets. */
-const ADMIN_PASS_SHA256 = 'aecdf3251ad42ec9799c5735c81c4d2b32fa7384208314c6c6054e859e75f7c7';
 let adminUntil = 0;
 const isAdmin = () => Date.now() < adminUntil;
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
@@ -1544,11 +1583,10 @@ function togglePw(id, btn){ const i=$(id), show=i.type==='password'; i.type=show
 function openAdmin(){ openSheet('adminSheet'); }
 const useServer = () => inAppsScript() || !!API_URL;
 let adminUserId = '', adminName = '';
-const LOCAL_ADMIN_USER = 'admin';
 function renderAdmin(){
   const box=$('adminSrc');
   if (!useServer()){
-    box.innerHTML = '⚠️ App <b>chưa kết nối Google Sheets</b> (API_URL trong index.html đang trống), nên chưa đọc được sheet NHAN_VIEN.<br>Tạm thời đăng nhập bằng tên <b>admin</b> và mật khẩu mặc định của app.<br>Muốn dùng sheet NHAN_VIEN: làm theo README mục 12.';
+    box.innerHTML = '⛔ App <b>chưa kết nối Google Sheets</b>. Vào <b>Cài đặt → Kết nối dữ liệu</b>, dán link Apps Script (/exec) rồi bấm <b>Kiểm tra &amp; lưu</b>. Tài khoản chỉ lấy từ sheet NHAN_VIEN nên chưa đăng nhập được.';
   } else {
     box.textContent = 'Đang kiểm tra kết nối Google Sheets…';
     adminStatus().then(t=>{ box.innerHTML=t; }).catch(()=>{});
@@ -1580,8 +1618,8 @@ async function adminLogin(){
       const r = inAppsScript() ? await gasRun('checkAdmin', pw, user, loc) : await apiPost({action:'admin', password:pw, user, loc, device:navigator.userAgent.slice(0,150)});
       ok = !!(r && r.valid); name = (r && r.name) || ''; reason = (r && r.reason) || ''; logged = !!(r && r.logged);
     } else {
-      ok = user.toLowerCase()===LOCAL_ADMIN_USER && (await sha256(pw)) === adminHash();
-      reason = user.toLowerCase()!==LOCAL_ADMIN_USER ? 'Chưa kết nối Google Sheets: tên đăng nhập là “admin”.' : 'Sai mật khẩu.';
+      // Tài khoản chỉ lấy từ sheet NHAN_VIEN – không có tài khoản cài sẵn trong app
+      return say('Chưa kết nối Google Sheets. Vào Cài đặt → Kết nối dữ liệu để dán link Apps Script.', 7000);
     }
   }catch(e){ return say('Không đăng nhập được: '+e.message, 6000); }
   $('adminPass').value=''; $('adminPass').type='password';
@@ -1591,9 +1629,6 @@ async function adminLogin(){
   say('Đã đăng nhập Admin'+(name?' – '+name:'')+' (15 phút).'+(useServer() ? (logged ? ' Đã ghi tọa độ vào CAU_HINH.' : ' Chưa có GPS nên CAU_HINH ghi “Chưa có GPS”.') : ''), 4500);
 }
 function adminLogout(){ adminUntil=0; renderAdmin(); closeSheets(); }
-// Mật khẩu đang dùng: mật khẩu đã đổi trên máy này (localStorage) hoặc mật khẩu mặc định trong code
-const ADMIN_KEY='VNPOST_ADMIN_HASH';
-const adminHash = () => { try{ return localStorage.getItem(ADMIN_KEY) || ADMIN_PASS_SHA256; }catch(e){ return ADMIN_PASS_SHA256; } };
 async function savePassword(){
   const o=$('oldPass').value, n=$('newPass').value, n2=$('newPass2').value;
   if (!o || !n) return say('Nhập đủ mật khẩu hiện tại và mật khẩu mới.');
@@ -1605,12 +1640,7 @@ async function savePassword(){
       const r = inAppsScript() ? await gasRun('changeAdmin', o, n, adminUserId) : await apiPost({action:'changeAdmin', password:o, newPassword:n, user:adminUserId});
       if (!(r===true || (r && r.changed))) return say('Mật khẩu hiện tại không đúng.');
       $('newHash').textContent='Đã cập nhật mật khẩu mới vào sheet NHAN_VIEN – áp dụng cho mọi máy.';
-    } else {
-      if ((await sha256(o)) !== adminHash()) return say('Mật khẩu hiện tại không đúng.');
-      const h = await sha256(n);
-      localStorage.setItem(ADMIN_KEY, h);
-      $('newHash').innerHTML='Đã lưu mật khẩu mới trên máy này. Muốn áp dụng cho <b>mọi máy</b>: thay giá trị <b>ADMIN_PASS_SHA256</b> trong index.html bằng mã sau rồi upload lại:<br><code>'+h+'</code>';
-    }
+    } else return say('Chưa kết nối Google Sheets nên không đổi được mật khẩu.', 5000);
     ['oldPass','newPass','newPass2'].forEach(id=>{ $(id).value=''; $(id).type='password'; });
     say('Đã lưu mật khẩu Admin mới.',4000);
   }catch(e){ say('Không đổi được mật khẩu: '+e.message,5000); }
@@ -1681,7 +1711,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.24.0';
+const APP_VERSION = '2.27.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }
