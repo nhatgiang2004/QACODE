@@ -1444,7 +1444,14 @@ async function fetchLogoBlob(url){
   try{ const r=await fetch(url,{mode:'cors'}); if(r.ok){ const b=await r.blob(); if(/^image\//.test(b.type)) return b; } }catch(e){}
   // 2) Tải qua máy chủ Apps Script (vượt CORS, hỗ trợ Google Drive)
   if (inAppsScript()){ const j=await gasRun('fetchLogo', url); return b64ToBlob(j.data, j.mime); }
-  if (API_URL){ const j=await apiGet({action:'logo', url}); return b64ToBlob(j.data, j.mime); }
+  if (API_URL){ try{ const j=await apiGet({action:'logo', url}); return b64ToBlob(j.data, j.mime); }catch(e){} }
+  // 3) Tải qua dịch vụ ảnh công khai images.weserv.nl (cho phép CORS). Link Google Drive đổi sang dạng ảnh trực tiếp.
+  try{
+    const d=url.match(/[?&]id=([\w-]{20,})/) || url.match(/\/d\/([\w-]{20,})/);
+    const src=/google/.test(url) && d ? 'https://lh3.googleusercontent.com/d/'+d[1] : url;
+    const r=await fetch('https://images.weserv.nl/?url='+encodeURIComponent(src)+'&output=png',{mode:'cors'});
+    if (r.ok){ const b=await r.blob(); if(/^image\//.test(b.type)) return b; }
+  }catch(e){}
   throw new Error('Máy chủ ảnh không cho phép tải trực tiếp. Hãy tải ảnh về máy rồi bấm “Chọn logo từ máy”, hoặc cấu hình API_URL.');
 }
 async function loadLogoUrl(){
@@ -1502,6 +1509,9 @@ async function loadBadgeLogoUrl(){
   }catch(e){ previewBadgeLogo(); say('Không tải được logo: '+(e.message||e), 6000); }
 }
 async function saveSettings(){
+  // Đã dán link logo góc phải nhưng chưa bấm “Tải logo”: tự tải trước khi lưu
+  const bu=$('badgeLogoUrl').value.trim();
+  if (bu && (bu!==draftBadgeLogoUrl || !draftBadgeLogo)){ await loadBadgeLogoUrl(); if (!draftBadgeLogo || draftBadgeLogoUrl!==bu) return; }
   cfg.logo=draftLogo||null; cfg.logoUrl=draftLogo?draftLogoUrl:''; cfg.photographer=$('photographer').value.trim();
   cfg.showPhotographer=$('showPhotographer').checked;
 
@@ -1671,7 +1681,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.23.0';
+const APP_VERSION = '2.24.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }
