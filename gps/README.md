@@ -151,3 +151,4 @@ Nếu sheet CAU_HINH đã có, chỉ thêm các cột còn thiếu ở cuối (k
 
 ## Biểu tượng dấu thời gian góc phải dưới (từ v2.20)
 Ảnh kết quả có thêm biểu tượng (đồng hồ + dấu tích) và chữ ở góc phải dưới. Bật/tắt và đổi chữ trong **Cài đặt → Thông tin đóng dấu**. Các dòng thông tin ngang hàng biểu tượng tự ngắt dòng để không đè lên.
+- Từ v2.21: trong Cài đặt → Thông tin đóng dấu có ô **Logo trên biểu tượng (link ảnh)**. Dán link, bấm **Tải logo**, rồi **Lưu cấu hình**; logo sẽ thay cho chữ bên cạnh đồng hồ.

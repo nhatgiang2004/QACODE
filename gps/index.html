@@ -347,7 +347,13 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch">Hiển thị độ chính xác GPS<input id="showAccuracy" type="checkbox"></label>
       <label class="switch">Hiển thị người chụp<input id="showPhotographer" type="checkbox"></label>
       <label class="switch">Biểu tượng dấu thời gian (góc phải dưới)<input id="showBadge" type="checkbox"></label>
-      <div class="field"><label for="badgeText">Chữ trên biểu tượng</label><input id="badgeText" type="text" maxlength="24" placeholder="VNPOST CAMERA"></div>
+      <div class="field"><label for="badgeLogoUrl">Logo trên biểu tượng (link ảnh)</label>
+        <div style="display:flex;gap:8px;align-items:center"><div class="logo-box" id="badgeLogoPreview" style="flex:0 0 auto">Chưa có</div>
+        <input id="badgeLogoUrl" type="url" inputmode="url" placeholder="https://…/logo.png" style="flex:1;min-width:0"></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn s-soft" style="flex:1" onclick="loadBadgeLogoUrl()">Tải logo</button>
+        <button class="sbtn s-danger" style="flex:1" onclick="removeBadgeLogo()">Xóa logo</button></div>
+        <p class="note" style="margin-top:6px">Logo thay cho chữ bên cạnh đồng hồ. Nên dùng PNG nền trong suốt. Hỗ trợ link Google Drive. Chưa có logo thì hiện chữ “VNPOST CAMERA”.</p>
+      </div>
     </div>
     <div class="group-title">Ứng dụng</div>
     <div class="group" style="padding:12px 14px">
@@ -893,7 +899,7 @@ async function updateStamp(force){
   const c=$('stampCanvas'); if (!c || stampBusy) return;
   const dpr=Math.min(window.devicePixelRatio||1,2), w=Math.round(c.clientWidth*dpr), h=Math.round(c.clientHeight*dpr);
   if (!w || !h) return;
-  const key=[w,h,vnParts().hm,!!gpsErr,gps&&gps.lat,gps&&gps.address,gps&&gps.accuracy,JSON.stringify({...cfg,logo:!!cfg.logo}),logoCache.blob===cfg.logo].join('|');
+  const key=[w,h,vnParts().hm,!!gpsErr,gps&&gps.lat,gps&&gps.address,gps&&gps.accuracy,JSON.stringify({...cfg,logo:!!cfg.logo}),logoCache.blob===cfg.logo,badgeCache.blob===cfg.badgeLogo,!!cfg.badgeLogo].join('|');
   if (!force && key===stampKey) return;
   stampBusy=true;
   try{
@@ -1092,7 +1098,17 @@ const TPL_DRAW={
 // Biểu tượng dấu thời gian ở góc phải dưới: ô bo tròn có đồng hồ + dấu tích, kèm chữ.
 // Trả về bề rộng (để chữ của dấu ảnh không đè lên).
 function badgeLabel(){ return (cfg.badgeText||'').trim() || 'VNPOST CAMERA'; }
+const badgeCache={blob:null,img:null};
+async function getBadgeImg(){
+  if (!cfg.badgeLogo) return null;
+  if (badgeCache.blob!==cfg.badgeLogo){ try{ badgeCache.img=await loadImage(cfg.badgeLogo); }catch(e){ badgeCache.img=null; } badgeCache.blob=cfg.badgeLogo; }
+  return badgeCache.img;
+}
+// Kích thước logo trong biểu tượng: cao 46 (đơn vị u), rộng tối đa 260
+function badgeLogoSize(img,u){ const lh=46*u, lw=Math.min(img.naturalWidth*lh/img.naturalHeight,260*u); return {lw, lh:Math.min(lh,lw*img.naturalHeight/img.naturalWidth)}; }
 function badgeWidth(ctx,u){
+  const img=cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null;
+  if (img) return 58*u+12*u+badgeLogoSize(img,u).lw+14*u;
   ctx.save(); ctx.font=`700 ${24*u}px ${SANS}`; const a=ctx.measureText(badgeLabel()).width;
   ctx.font=`400 ${17*u}px ${SANS}`; const b=ctx.measureText('Dấu thời gian').width; ctx.restore();
   return 58*u+12*u+Math.min(Math.max(a,b),260*u)+14*u;
@@ -1117,8 +1133,10 @@ function drawBadge(ctx,w,h,u,m){
   ctx.fillStyle='#12924f'; ctx.beginPath(); ctx.arc(tx,ty,tr,0,Math.PI*2); ctx.fill();
   ctx.strokeStyle='#fff'; ctx.lineWidth=2.6*u; ctx.lineJoin='round';
   ctx.beginPath(); ctx.moveTo(tx-4.5*u,ty+0.5*u); ctx.lineTo(tx-1.2*u,ty+3.8*u); ctx.lineTo(tx+5*u,ty-3.5*u); ctx.stroke();
-  // chữ
+  // logo (nếu có) thay cho chữ
   const lx=x+S+12*u, tw=W-S-12*u-14*u+8*u;
+  const img=cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null;
+  if (img){ const {lw,lh}=badgeLogoSize(img,u); ctx.drawImage(img,lx,y+(S-lh)/2,lw,lh); ctx.restore(); return; }
   shadowOn(ctx,u); ctx.textBaseline='alphabetic';
   ctx.fillStyle='#fff'; ctx.font=`700 ${24*u}px ${SANS}`; ctx.fillText(badgeLabel(),lx,y+S*0.47,tw);
   ctx.fillStyle='#ffd27a'; ctx.font=`400 ${17*u}px ${SANS}`; ctx.fillText('Dấu thời gian',lx,y+S*0.86,tw);
@@ -1128,6 +1146,7 @@ function drawBadge(ctx,w,h,u,m){
 async function drawWatermark(ctx, w, h, when, preview, opts){
   await fontsReady; opts=opts||{};
   const u=Math.min(w,h)/810, m=30*u, maxW=w-m*2, badge=cfg.showBadge!==false;
+  if (badge) await getBadgeImg();
   const imp=!!opts.imported, G = opts.sample || (imp ? opts.gps : gps);
   const t = imp && !opts.time ? {hm:'--:--', dmy:'Không có', wd:'dữ liệu gốc'} : vnParts(imp ? opts.time : when);
   let addr;
@@ -1422,7 +1441,7 @@ function fillSettings(){
   $('watermarkTitle').value=cfg.title; $('watermarkNote').value=cfg.note; $('photographer').value=cfg.photographer||'';
   $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false;
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
-  $('showBadge').checked=cfg.showBadge!==false; $('badgeText').value=cfg.badgeText||'';
+  $('showBadge').checked=cfg.showBadge!==false; draftBadgeLogo=cfg.badgeLogo||null; draftBadgeLogoUrl=cfg.badgeLogoUrl||''; $('badgeLogoUrl').value=draftBadgeLogoUrl; previewBadgeLogo();
   previewLogo();
 }
 function previewLogo(){ const p=$('logoPreview'); p.innerHTML=''; if(!draftLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftLogo); p.append(i); }
@@ -1458,13 +1477,28 @@ async function loadLogoUrl(){
     draftLogo=b; draftLogoUrl=raw; previewLogo(); say('Đã tải logo. Bấm “Lưu cấu hình” để áp dụng.');
   }catch(e){ previewLogo(); say('Không tải được logo: '+(e.message||e), 6000); }
 }
+// Logo của biểu tượng góc phải dưới (tải từ link)
+let draftBadgeLogo=null, draftBadgeLogoUrl='';
+function previewBadgeLogo(){ const p=$('badgeLogoPreview'); p.innerHTML=''; if(!draftBadgeLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftBadgeLogo); p.append(i); }
+function removeBadgeLogo(){ draftBadgeLogo=null; draftBadgeLogoUrl=''; $('badgeLogoUrl').value=''; previewBadgeLogo(); }
+async function loadBadgeLogoUrl(){
+  const raw=$('badgeLogoUrl').value.trim();
+  if(!/^https:\/\//i.test(raw)) return say('Hãy dán link bắt đầu bằng https://');
+  const p=$('badgeLogoPreview'); p.innerHTML='<div class="spinner" style="width:24px;height:24px;margin:0;border-color:#0002;border-top-color:#0b4a87"></div>';
+  try{
+    const b=await fetchLogoBlob(normalizeLogoUrl(raw));
+    if(b.size>2*1024*1024) throw new Error('Ảnh logo lớn hơn 2 MB.');
+    await loadImage(b);
+    draftBadgeLogo=b; draftBadgeLogoUrl=raw; previewBadgeLogo(); say('Đã tải logo biểu tượng. Bấm “Lưu cấu hình” để áp dụng.');
+  }catch(e){ previewBadgeLogo(); say('Không tải được logo: '+(e.message||e), 6000); }
+}
 async function saveSettings(){
   cfg.logo=draftLogo||null; cfg.logoUrl=draftLogo?draftLogoUrl:''; cfg.photographer=$('photographer').value.trim();
   cfg.showPhotographer=$('showPhotographer').checked;
 
   cfg.title=$('watermarkTitle').value.trim()||'BƯU ĐIỆN VIỆT NAM'; cfg.note=$('watermarkNote').value.trim();
   cfg.showAddress=$('showAddress').checked; cfg.showGps=$('showGps').checked; cfg.showAccuracy=$('showAccuracy').checked;
-  cfg.showBadge=$('showBadge').checked; cfg.badgeText=$('badgeText').value.trim();
+  cfg.showBadge=$('showBadge').checked; cfg.badgeLogo=draftBadgeLogo||null; cfg.badgeLogoUrl=draftBadgeLogo?draftBadgeLogoUrl:'';
   await put(CF,{key:'watermark',value:cfg}); applyBrand(); closeSheets(); say('Đã lưu cấu hình trên máy.');
 }
 function applyBrand(){
@@ -1628,7 +1662,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.20.0';
+const APP_VERSION = '2.21.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }
@@ -1652,7 +1686,16 @@ async function checkVersion(manual){
   }catch(e){ if (manual) say('Không kiểm tra được phiên bản: '+e.message); }
 }
 showVersion();
-function applyUpdate(){
+async function applyUpdate(){
+  // Kiểm tra index.html trên GitHub đã là bản mới chưa (tránh bấm Cập nhật mà vẫn ra bản cũ)
+  try{
+    const r = await fetch('index.html?t='+Date.now(), {cache:'no-store'});
+    const m = r.ok && (await r.text()).match(/const APP_VERSION = '([\d.]+)'/);
+    if (m && newVersion && verCmp(m[1], newVersion) < 0){
+      say('version.json trên GitHub ghi v'+newVersion+' nhưng index.html trên GitHub vẫn là v'+m[1]+'. Hãy tải index.html mới lên GitHub (đè lên tệp ở thư mục gốc), đợi 2 phút rồi bấm lại.', 9000);
+      return;
+    }
+  }catch(e){}
   // Thêm ?v= để bỏ qua bộ nhớ đệm của trình duyệt/GitHub Pages
   const u = new URL(location.href); u.searchParams.set('v', newVersion || Date.now()); location.replace(u.toString());
 }
