@@ -346,6 +346,8 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch">Hiển thị tọa độ GPS<input id="showGps" type="checkbox"></label>
       <label class="switch">Hiển thị độ chính xác GPS<input id="showAccuracy" type="checkbox"></label>
       <label class="switch">Hiển thị người chụp<input id="showPhotographer" type="checkbox"></label>
+      <label class="switch">Biểu tượng dấu thời gian (góc phải dưới)<input id="showBadge" type="checkbox"></label>
+      <div class="field"><label for="badgeText">Chữ trên biểu tượng</label><input id="badgeText" type="text" maxlength="24" placeholder="VNPOST CAMERA"></div>
     </div>
     <div class="group-title">Ứng dụng</div>
     <div class="group" style="padding:12px 14px">
@@ -471,7 +473,7 @@ function del(s,k){return new Promise((ok,no)=>{const t=db.transaction(s,'readwri
 /* ===================== Trạng thái chung ===================== */
 const $ = id => document.getElementById(id);
 const video = $('video');
-let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true,nativeMode:false};
+let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true,showBadge:true,badgeText:'VNPOST CAMERA',nativeMode:false};
 
 /* ===================== KẾT NỐI MÁY CHỦ (Apps Script) =====================
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
@@ -958,11 +960,18 @@ function drawTime(ctx,txt,x,base,cap,targetW,color){
   return tw*sx;
 }
 // Dòng địa chỉ + dòng phụ, ngắt dòng theo bề rộng của từng mẫu
+// Các dòng nằm ngang hàng biểu tượng góc phải (D.badgeH tính từ đáy) được ngắt hẹp hơn để không đè lên.
 function mkLines(ctx,D,maxW,addrSize){
-  const u=D.u, out=[], af=`400 ${(addrSize||33.5)*u}px ${SANS}`, ef=`400 ${25*u}px ${SANS}`;
-  if (D.addr){ ctx.font=af; wrapLines(ctx,D.addr,maxW,2).forEach(t=>out.push({t,f:af,lh:40*u,c:'#fff'})); }
-  ctx.font=ef; D.extra.forEach(x=>wrapLines(ctx,x,maxW,2).forEach(t=>out.push({t,f:ef,lh:36*u,c:'#f0f0f0'})));
-  return out;
+  const u=D.u, af=`400 ${(addrSize||33.5)*u}px ${SANS}`, ef=`400 ${25*u}px ${SANS}`;
+  const items=[]; if (D.addr) items.push({x:D.addr,f:af,lh:40*u,c:'#fff'});
+  D.extra.forEach(x=>items.push({x,f:ef,lh:36*u,c:'#f0f0f0'}));
+  const groups=[]; let fromBottom=0;
+  for (let i=items.length-1;i>=0;i--){
+    const it=items[i], narrow=D.badgeH && fromBottom<D.badgeH;
+    ctx.font=it.f; const g=wrapLines(ctx,it.x,narrow?Math.max(maxW-D.badgeCut,maxW*.45):maxW,2).map(t=>({t,f:it.f,lh:it.lh,c:it.c}));
+    groups.unshift(g); fromBottom+=g.length*it.lh;
+  }
+  return groups.flat();
 }
 function linesH(L){ return L.reduce((a,l)=>a+l.lh,0); }
 function drawLines(ctx,L,x,y){ for (const l of L){ y+=l.lh; ctx.font=l.f; ctx.fillStyle=l.c; ctx.fillText(l.t,x,y-8*0); } return y; }
@@ -1080,9 +1089,45 @@ const TPL_DRAW={
   }
 };
 
+// Biểu tượng dấu thời gian ở góc phải dưới: ô bo tròn có đồng hồ + dấu tích, kèm chữ.
+// Trả về bề rộng (để chữ của dấu ảnh không đè lên).
+function badgeLabel(){ return (cfg.badgeText||'').trim() || 'VNPOST CAMERA'; }
+function badgeWidth(ctx,u){
+  ctx.save(); ctx.font=`700 ${24*u}px ${SANS}`; const a=ctx.measureText(badgeLabel()).width;
+  ctx.font=`400 ${17*u}px ${SANS}`; const b=ctx.measureText('Dấu thời gian').width; ctx.restore();
+  return 58*u+12*u+Math.min(Math.max(a,b),260*u)+14*u;
+}
+function drawBadge(ctx,w,h,u,m){
+  const S=58*u, W=badgeWidth(ctx,u), x=w-m-W, y=h-m-S, r=S*0.24;
+  ctx.save();
+  // nền mờ phía sau để đọc được trên mọi ảnh
+  ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=1.5*u;
+  ctx.fillStyle='rgba(0,0,0,.28)'; roundRect(ctx,x-6*u,y-6*u,W+12*u,S+12*u,r+6*u); ctx.fill();
+  shadowOff(ctx);
+  // ô biểu tượng: nền cam → vàng
+  const g=ctx.createLinearGradient(x,y,x+S,y+S); g.addColorStop(0,'#ff8a1f'); g.addColorStop(1,'#f5c542');
+  ctx.fillStyle=g; roundRect(ctx,x,y,S,S,r); ctx.fill();
+  // mặt đồng hồ
+  const cx=x+S/2, cy=y+S/2, R=S*0.31;
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#e8590c'; ctx.lineCap='round'; ctx.lineWidth=3.2*u;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy-R*0.62); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*0.48,cy+R*0.1); ctx.stroke();
+  // dấu tích nhỏ ở góc
+  const tx=x+S-11*u, ty=y+S-11*u, tr=10*u;
+  ctx.fillStyle='#12924f'; ctx.beginPath(); ctx.arc(tx,ty,tr,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2.6*u; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(tx-4.5*u,ty+0.5*u); ctx.lineTo(tx-1.2*u,ty+3.8*u); ctx.lineTo(tx+5*u,ty-3.5*u); ctx.stroke();
+  // chữ
+  const lx=x+S+12*u, tw=W-S-12*u-14*u+8*u;
+  shadowOn(ctx,u); ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#fff'; ctx.font=`700 ${24*u}px ${SANS}`; ctx.fillText(badgeLabel(),lx,y+S*0.47,tw);
+  ctx.fillStyle='#ffd27a'; ctx.font=`400 ${17*u}px ${SANS}`; ctx.fillText('Dấu thời gian',lx,y+S*0.86,tw);
+  ctx.restore();
+}
+
 async function drawWatermark(ctx, w, h, when, preview, opts){
   await fontsReady; opts=opts||{};
-  const u=Math.min(w,h)/810, m=30*u, maxW=w-m*2;
+  const u=Math.min(w,h)/810, m=30*u, maxW=w-m*2, badge=cfg.showBadge!==false;
   const imp=!!opts.imported, G = opts.sample || (imp ? opts.gps : gps);
   const t = imp && !opts.time ? {hm:'--:--', dmy:'Không có', wd:'dữ liệu gốc'} : vnParts(imp ? opts.time : when);
   let addr;
@@ -1097,11 +1142,12 @@ async function drawWatermark(ctx, w, h, when, preview, opts){
   if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
   const note = imp && opts.note!=null ? opts.note : cfg.note;
   if (note) extra.push(note);
-  const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg()};
+  const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg(),badgeH:badge?66*u:0,badgeCut:badge?badgeWidth(ctx,u)+30*u:0};
   const id = opts.tpl || cfg.tpl || 'vnpost';
   ctx.save(); ctx.textBaseline='alphabetic';
   let y0=h-m;
   try{ y0 = await (TPL_DRAW[id]||TPL_DRAW.vnpost)(ctx,w,h,D); } finally { ctx.restore(); }
+  if (badge) drawBadge(ctx,w,h,u,m);
   // Ảnh nhập từ thư viện: luôn có nhãn đỏ
   if (imp){
     ctx.save(); ctx.font=`700 ${30*u}px ${SANS}`; const lbl='ẢNH TẢI LÊN', lw=ctx.measureText(lbl).width+32*u, lh=54*u, ly=Math.max(m,y0-lh-14*u);
@@ -1376,6 +1422,7 @@ function fillSettings(){
   $('watermarkTitle').value=cfg.title; $('watermarkNote').value=cfg.note; $('photographer').value=cfg.photographer||'';
   $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false;
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
+  $('showBadge').checked=cfg.showBadge!==false; $('badgeText').value=cfg.badgeText||'';
   previewLogo();
 }
 function previewLogo(){ const p=$('logoPreview'); p.innerHTML=''; if(!draftLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftLogo); p.append(i); }
@@ -1417,6 +1464,7 @@ async function saveSettings(){
 
   cfg.title=$('watermarkTitle').value.trim()||'BƯU ĐIỆN VIỆT NAM'; cfg.note=$('watermarkNote').value.trim();
   cfg.showAddress=$('showAddress').checked; cfg.showGps=$('showGps').checked; cfg.showAccuracy=$('showAccuracy').checked;
+  cfg.showBadge=$('showBadge').checked; cfg.badgeText=$('badgeText').value.trim();
   await put(CF,{key:'watermark',value:cfg}); applyBrand(); closeSheets(); say('Đã lưu cấu hình trên máy.');
 }
 function applyBrand(){
@@ -1580,7 +1628,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }

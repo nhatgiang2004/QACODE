@@ -148,3 +148,6 @@ Nếu sheet CAU_HINH đã có, chỉ thêm các cột còn thiếu ở cuối (k
 - **iPhone/iPad:** Apple không cho trang web tự tạo biểu tượng, bảng hướng dẫn: **Chia sẻ** → **Thêm vào MH chính** → **Thêm** (Safari hoặc Chrome).
 - Không hiện khi đang mở từ biểu tượng hoặc trong Zalo/Facebook (Zalo có màn hình hướng dẫn mở bằng trình duyệt riêng).
 - **Để sau**: nhắc lại sau 3 ngày. **Không hỏi lại** / **Tôi đã có biểu tượng**: không tự hiện nữa. Lúc nào cũng mở lại được ở **Cài đặt → Ứng dụng → Tạo biểu tượng trên màn hình chính**.
+
+## Biểu tượng dấu thời gian góc phải dưới (từ v2.20)
+Ảnh kết quả có thêm biểu tượng (đồng hồ + dấu tích) và chữ ở góc phải dưới. Bật/tắt và đổi chữ trong **Cài đặt → Thông tin đóng dấu**. Các dòng thông tin ngang hàng biểu tượng tự ngắt dòng để không đè lên.
