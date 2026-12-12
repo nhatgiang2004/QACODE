@@ -225,6 +225,23 @@ video.mirror{transform:scaleX(-1)}
 .switch input:checked{background:var(--green)}
 .switch input:checked::after{transform:translateX(20px)}
 
+/* Danh sách ảnh chờ sửa + màn hình kết quả */
+.imp-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.imp-item{display:flex;gap:10px;align-items:center;background:#f7f8fa;border:1px solid var(--sheet-line);border-radius:12px;padding:6px;font-size:13px;line-height:1.4}
+.imp-item img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#ddd}
+.imp-item .nm{font-weight:700;word-break:break-all}
+.imp-item .src{color:#667085}
+.imp-item .warn{color:#b42318}
+#fixView .vtop{justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+.fixview .vstage{flex:1;min-height:0;position:relative;display:flex}
+.fixview .vstage img{flex:1}
+.fixview .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:12px;background:#0008;color:#fff;font-size:30px}
+.fixview .nav.l{left:8px}.fixview .nav.r{right:8px}
+.fixview .vcap{color:#d0d5dd;font-size:12px;text-align:center;padding:6px 12px 0}
+.fixview .strip{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0}
+.fixview .strip img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none;opacity:.55;border:2px solid transparent}
+.fixview .strip img.on{opacity:1;border-color:#fff}
+.fixview .vbar .sbtn{flex:1}
 /* Xem ảnh lớn */
 .viewer{position:fixed;inset:0;z-index:30;background:#000;display:none;flex-direction:column}
 .viewer.show{display:flex}
@@ -375,8 +392,8 @@ video.mirror{transform:scaleX(-1)}
     </div>
     <div class="group-title">Quản trị (Admin)</div>
     <div class="group" style="padding:12px 14px">
-      <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Nhập ảnh có sẵn (cần mật khẩu)</button>
-      <p class="note" style="margin-top:8px">Ảnh nhập được đóng dấu bằng <b>giờ và GPS gốc trong file ảnh</b> kèm nhãn <b>“ẢNH TẢI LÊN”</b>; thiếu dữ liệu gốc sẽ ghi “Không có dữ liệu gốc”.</p>
+      <button class="sbtn s-soft" style="width:100%" onclick="openAdmin()">🔒 Đăng nhập</button>
+      <p class="note" style="margin-top:8px">Đăng nhập để chọn ảnh có sẵn rồi bấm <b>Sửa ảnh</b>. Mỗi ảnh được đóng dấu bằng <b>giờ chụp thật của chính ảnh đó</b> (EXIF, không có thì lấy ngày của tệp) kèm nhãn <b>“ẢNH TẢI LÊN”</b>. Ảnh sửa xong xem và lưu ngay trong màn hình kết quả, không đưa vào thư viện ảnh đã chụp.</p>
     </div>
     <p class="note">Mỗi người dùng một cấu hình riêng: logo, tên và người chụp chỉ lưu trên điện thoại/trình duyệt này, không ảnh hưởng tới người khác.</p>
     <p class="note" style="text-align:center"><span id="verInfo"></span> · <a href="#" onclick="checkVersion(true);return false">Kiểm tra cập nhật</a></p>
@@ -394,7 +411,7 @@ video.mirror{transform:scaleX(-1)}
 <!-- Admin -->
 <section class="sheet" id="adminSheet" aria-label="Quản trị">
   <div class="grab"></div>
-  <div class="sheet-head"><h3>Quản trị – Nhập ảnh có sẵn</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
+  <div class="sheet-head"><h3>Đăng nhập</h3><button class="close" onclick="closeSheets()" aria-label="Đóng">×</button></div>
   <div class="sheet-body">
     <div id="adminLogin">
       <div class="group" style="padding:4px 14px"><div class="field"><label for="adminUser">Tên đăng nhập</label>
@@ -406,14 +423,17 @@ video.mirror{transform:scaleX(-1)}
       <p class="note" id="adminSrc"></p>
     </div>
     <div id="adminPanel" hidden>
-      <button class="sbtn s-primary" style="width:100%" onclick="$('importInput').value='';$('importInput').click()">Chọn ảnh từ thư viện</button>
+      <button class="sbtn s-primary" style="width:100%" onclick="$('importInput').value='';$('importInput').click()">Chọn ảnh</button>
+      <div id="importList" class="imp-list"></div>
+      <button class="sbtn s-primary" id="fixBtn" style="width:100%;margin-top:10px" onclick="fixPhotos()" hidden>Sửa ảnh</button>
       <div class="field" style="border:0;padding:10px 0 0"><label for="importNote">Dòng thông tin bổ sung trên ảnh tải lên</label>
         <input id="importNote" type="text" maxlength="100" placeholder="Lấy từ Cài đặt – có thể sửa riêng cho lần nhập này" oninput="this.dataset.touched=1"></div>
       <div id="importLog" class="note" style="white-space:pre-line"></div>
       <div class="gps-card" style="margin-top:14px"><b>Quy tắc</b><ol>
-        <li>Giờ trên dấu = giờ chụp gốc (EXIF) của ảnh. Không có thì ghi “Không có dữ liệu gốc”.</li>
+        <li>Giờ trên dấu = giờ chụp gốc (EXIF) của từng ảnh. Không có EXIF thì lấy ngày giờ của tệp ảnh và ghi rõ “Giờ theo ngày tệp”.</li>
         <li>Vị trí = GPS gốc trong ảnh. Không có thì ghi “Không có dữ liệu vị trí gốc”.</li>
         <li>Luôn có nhãn đỏ “ẢNH TẢI LÊN” và dòng “Giờ nhập: [giờ xử lý] • Admin: [tên đăng nhập]”. Giờ chụp gốc không bị thay.</li>
+        <li>Ảnh sửa xong chỉ hiện ở màn hình kết quả để lưu về máy, không vào thư viện ảnh đã chụp. Đóng màn hình kết quả trước khi lưu là mất ảnh sửa.</li>
         <li>Có thêm dòng thông tin bổ sung (ô bên trên, mặc định lấy từ Cài đặt) và tên người tải lên.</li>
         <li>Ảnh gửi qua Zalo/Facebook thường đã bị xóa dữ liệu gốc – nên dùng ảnh gốc trong máy.</li></ol></div>
       <details class="gps-card" id="pwBox"><summary style="font-weight:700;cursor:pointer">Đổi mật khẩu Admin</summary>
@@ -441,6 +461,15 @@ video.mirror{transform:scaleX(-1)}
   <div class="vtop"><button class="iconbtn" onclick="closeViewer()" aria-label="Đóng" style="font-size:22px">×</button></div>
   <img id="viewerImg" alt="Ảnh đã chụp">
   <div class="vbar"><button class="sbtn s-zalo" onclick="shareOne()">Chia sẻ</button><button class="sbtn s-danger" onclick="deleteOne()">Xóa</button></div>
+</div>
+
+<!-- Kết quả Sửa ảnh: chỉ xem & lưu, không vào thư viện -->
+<div class="viewer fixview" id="fixView">
+  <div class="vtop"><span id="fixCount">Ảnh đã sửa</span><button class="iconbtn" onclick="closeFixView()" aria-label="Đóng" style="font-size:22px">×</button></div>
+  <div class="vstage"><img id="fixImg" alt="Ảnh đã sửa"><button class="nav l" onclick="fixGo(-1)" aria-label="Ảnh trước">‹</button><button class="nav r" onclick="fixGo(1)" aria-label="Ảnh sau">›</button></div>
+  <div class="vcap" id="fixCap"></div>
+  <div class="strip" id="fixStrip"></div>
+  <div class="vbar"><button class="sbtn s-soft" onclick="fixSave(false)">Lưu ảnh này</button><button class="sbtn s-primary" onclick="fixSave(true)">Lưu tất cả</button></div>
 </div>
 
 <div class="upd" id="updBar"><span id="updText">Có phiên bản mới.</span><button onclick="applyUpdate()">Cập nhật</button></div>
@@ -833,7 +862,7 @@ function renderInstall(){
   $('instSub').innerHTML=sub; $('instSteps').innerHTML=steps; $('instSteps').hidden=!steps; $('instMain').textContent=main;
   $('instHint').hidden=!hint;
 }
-function busyUI(){ return !!document.querySelector('.sheet.show') || !$('gate').hidden || ($('viewer') && $('viewer').classList.contains('show')); }
+function busyUI(){ return !!document.querySelector('.sheet.show') || !$('gate').hidden || ($('viewer') && $('viewer').classList.contains('show')) || ($('fixView') && $('fixView').classList.contains('show')); }
 function openInstall(manual){
   if (isStandalone()){ if (manual) say('Bạn đang mở VNPOST CAMERA từ biểu tượng trên màn hình chính rồi.',4500); return; }
   if (inAppBrowser()){ if (manual) say('Hãy mở bằng Chrome/Safari trước (⋯ → Mở bằng trình duyệt), sau đó tạo biểu tượng.',5500); return; }
@@ -1151,6 +1180,7 @@ async function drawWatermark(ctx, w, h, when, preview, opts){
   if (G && cfg.showGps && !(imp && !(cfg.showAddress!==false && G.address))) g.push('GPS: '+G.lat.toFixed(6)+', '+G.lng.toFixed(6));
   if (G && cfg.showAccuracy && G.accuracy!=null) g.push('±'+Math.round(G.accuracy)+' m');
   if (g.length) extra.push(g.join('  •  '));
+  if (imp && opts.time && opts.timeSrc==='file') extra.push('Giờ theo ngày tệp (ảnh không có EXIF)');
   if (imp && opts.importAt){ const q=vnParts(opts.importAt); extra.push('Giờ nhập: '+q.hm+' '+q.dmy+(opts.importBy?'  •  Admin: '+opts.importBy:'')); }
   if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
   const note = imp && opts.note!=null ? opts.note : cfg.note;
@@ -1682,36 +1712,109 @@ function exifDate(dt, tz){
   const off=/^[+-]\d{2}:\d{2}$/.test(tz||'') ? tz : '+07:00';
   const d=new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${off}`); return isNaN(d) ? null : d;
 }
-$('importInput').addEventListener('change', async e=>{
-  if (!isAdmin()){ say('Phiên Admin đã hết hạn, đăng nhập lại.'); renderAdmin(); return; }
-  const files=[...e.target.files]; if (!files.length) return;
-  const log=$('importLog'); log.textContent='Đang xử lý '+files.length+' ảnh…';
-  const lines=[];
-  for (const f of files){
-    try{
-      const ex = parseExif(await f.slice(0, 512*1024).arrayBuffer());
-      const time = exifDate(ex.dt, ex.tz);
-      let g = ex.gps ? {lat:ex.gps.lat, lng:ex.gps.lng, accuracy:null, address:''} : null;
-      if (g && cfg.showAddress!==false){ try{ g.address = await Promise.race([reverseGeocode(g.lat,g.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]) || ''; }catch(err){} }
-      const img = await loadImage(f);
-      const max=4032, r=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight)), W=Math.round(img.naturalWidth*r), H=Math.round(img.naturalHeight*r);
-      const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(img,0,0,W,H);
-      const importAt = new Date(), importBy = adminUserId || adminName || 'Admin';
-      await drawWatermark(x, W, H, null, false, {imported:true, time, gps:g, importAt, importBy, note:$('importNote').value.trim()});
-      const blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.92));
-      await put(PH,{id:makeId(),blob,createdAt:new Date().toISOString(),imported:true,originalTime:time?time.toISOString():null,importedAt:importAt.toISOString(),importedBy:importBy,
-        lat:g?g.lat:null,lng:g?g.lng:null,accuracy:null,address:g?g.address:'',sessionId});
-      lines.push('✓ '+f.name+' — '+(time?'giờ gốc '+vnParts(time).hm+' '+vnParts(time).dmy:'KHÔNG có giờ gốc')+', '+(g?'có GPS gốc':'KHÔNG có GPS gốc'));
-    }catch(err){ lines.push('✗ '+f.name+' — '+(err.message||err)); }
-    log.textContent=lines.join('\n');
+/* Đăng nhập → Chọn ảnh → Sửa ảnh (từ v2.28)
+   - Chọn ảnh chỉ đọc giờ/GPS gốc và hiện danh sách; bấm "Sửa ảnh" mới đóng dấu.
+   - Giờ trên dấu = giờ chụp thật của từng ảnh (EXIF DateTimeOriginal); không có thì lấy lastModified của tệp và ghi rõ.
+   - Kết quả chỉ hiện ở màn hình kết quả để lưu về máy, KHÔNG ghi vào thư viện ảnh đã chụp. */
+let importItems = [], fixResults = [], fixIdx = 0, fixing = false;
+function fileTime(f, ex){
+  const t = exifDate(ex.dt, ex.tz); if (t) return {time:t, src:'exif'};
+  if (f.lastModified){ const d=new Date(f.lastModified); if (!isNaN(d)) return {time:d, src:'file'}; }
+  return {time:null, src:'none'};
+}
+function renderImportList(){
+  const box=$('importList'); box.innerHTML='';
+  for (const it of importItems){
+    const row=document.createElement('div'); row.className='imp-item';
+    const img=document.createElement('img'); img.alt=''; img.src=it.thumb; row.append(img);
+    const info=document.createElement('div');
+    const nm=document.createElement('div'); nm.className='nm'; nm.textContent=it.file.name;
+    const tm=document.createElement('div');
+    if (it.time){ const q=vnParts(it.time); tm.textContent=q.hm+' '+q.dmy; } else { tm.className='warn'; tm.textContent='Không có dữ liệu giờ gốc'; }
+    const src=document.createElement('div'); src.className=it.src==='exif'?'src':'warn';
+    src.textContent=(it.src==='exif'?'Giờ chụp gốc (EXIF)':it.src==='file'?'Giờ theo ngày tệp (không có EXIF)':'')+(it.gps?' • có GPS gốc':' • không có GPS gốc');
+    info.append(nm,tm,src); row.append(info); box.append(row);
   }
-  await loadPhotos(); say('Đã nhập '+lines.filter(l=>l[0]==='✓').length+'/'+files.length+' ảnh (nhãn ẢNH TẢI LÊN).',4500);
+  const n=importItems.length; $('fixBtn').hidden=!n; $('fixBtn').disabled=fixing; $('fixBtn').textContent=fixing?'Đang sửa ảnh…':('Sửa ảnh ('+n+')');
+}
+function clearImport(){ importItems.forEach(it=>URL.revokeObjectURL(it.thumb)); importItems=[]; renderImportList(); }
+$('importInput').addEventListener('change', async e=>{
+  if (!isAdmin()){ say('Phiên đăng nhập đã hết hạn, đăng nhập lại.'); renderAdmin(); return; }
+  const files=[...e.target.files]; if (!files.length) return;
+  clearImport(); $('importLog').textContent='Đang đọc '+files.length+' ảnh…';
+  for (const f of files){
+    let ex={}; try{ ex=parseExif(await f.slice(0, 512*1024).arrayBuffer()); }catch(err){}
+    const {time, src}=fileTime(f, ex);
+    importItems.push({file:f, time, src, gps:ex.gps||null, thumb:URL.createObjectURL(f)});
+  }
+  importItems.sort((a,b)=>(a.time?a.time.getTime():Infinity)-(b.time?b.time.getTime():Infinity));
+  $('importLog').textContent='Đã chọn '+files.length+' ảnh. Kiểm tra giờ từng ảnh rồi bấm “Sửa ảnh”.';
+  renderImportList();
 });
+async function fixPhotos(){
+  if (fixing || !importItems.length) return;
+  if (!isAdmin()){ say('Phiên đăng nhập đã hết hạn, đăng nhập lại.'); renderAdmin(); return; }
+  fixing=true; renderImportList();
+  const log=$('importLog'), lines=[], out=[], importBy = adminUserId || adminName || 'Admin';
+  try{
+    for (let i=0;i<importItems.length;i++){
+      const it=importItems[i], f=it.file;
+      log.textContent='Đang sửa ảnh '+(i+1)+'/'+importItems.length+'…'+(lines.length?'\n'+lines.join('\n'):'');
+      try{
+        let g = it.gps ? {lat:it.gps.lat, lng:it.gps.lng, accuracy:null, address:''} : null;
+        if (g && cfg.showAddress!==false){ try{ g.address = await Promise.race([reverseGeocode(g.lat,g.lng), new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]) || ''; }catch(err){} }
+        const img = await loadImage(f);
+        const max=4032, r=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight)), W=Math.round(img.naturalWidth*r), H=Math.round(img.naturalHeight*r);
+        const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(img,0,0,W,H);
+        const importAt = new Date();
+        await drawWatermark(x, W, H, null, false, {imported:true, time:it.time, timeSrc:it.src, gps:g, importAt, importBy, note:$('importNote').value.trim()});
+        const blob=await new Promise(rs=>c.toBlob(rs,'image/jpeg',.92));
+        if (!blob) throw new Error('Không tạo được ảnh');
+        const stamp = (it.time||importAt), p2=n=>String(n).padStart(2,'0');
+        const name = 'VNPOST_SUA_'+stamp.getFullYear()+p2(stamp.getMonth()+1)+p2(stamp.getDate())+'_'+p2(stamp.getHours())+p2(stamp.getMinutes())+p2(stamp.getSeconds())+'_'+p2(i+1)+'.jpg';
+        out.push({blob, url:URL.createObjectURL(blob), name, time:it.time, src:it.src, gps:!!g, orig:f.name});
+        lines.push('✓ '+f.name+' — '+(it.time?(it.src==='exif'?'giờ gốc ':'giờ theo ngày tệp ')+vnParts(it.time).hm+' '+vnParts(it.time).dmy:'KHÔNG có giờ gốc')+', '+(g?'có GPS gốc':'KHÔNG có GPS gốc'));
+      }catch(err){ lines.push('✗ '+f.name+' — '+(err.message||err)); }
+    }
+  } finally { fixing=false; }
+  log.textContent=lines.join('\n');
+  clearImport();
+  if (!out.length) return say('Không sửa được ảnh nào.',4500);
+  openFixView(out);
+  say('Đã sửa '+out.length+' ảnh. Bấm “Lưu tất cả” để lưu về máy.',4500);
+}
+function openFixView(list){ fixResults.forEach(r=>URL.revokeObjectURL(r.url)); fixResults=list; fixIdx=0;
+  const st=$('fixStrip'); st.innerHTML='';
+  list.forEach((r,i)=>{ const im=document.createElement('img'); im.src=r.url; im.alt='Ảnh '+(i+1); im.onclick=()=>fixShow(i); st.append(im); });
+  $('fixView').classList.add('show'); fixShow(0); }
+function fixShow(i){ if (!fixResults.length) return; fixIdx=(i+fixResults.length)%fixResults.length; const r=fixResults[fixIdx];
+  $('fixImg').src=r.url; $('fixCount').textContent='Ảnh đã sửa '+(fixIdx+1)+'/'+fixResults.length;
+  $('fixCap').textContent=r.orig+' — '+(r.time?(r.src==='exif'?'Giờ chụp gốc ':'Giờ theo ngày tệp ')+vnParts(r.time).hm+' '+vnParts(r.time).dmy:'Không có giờ gốc');
+  [...$('fixStrip').children].forEach((im,k)=>im.classList.toggle('on',k===fixIdx));
+  const on=$('fixStrip').children[fixIdx]; if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'});
+  document.querySelectorAll('#fixView .nav').forEach(b=>b.hidden=fixResults.length<2); }
+function fixGo(d){ fixShow(fixIdx+d); }
+async function fixSave(all){
+  const list = all ? fixResults : [fixResults[fixIdx]]; if (!list.length || !list[0]) return;
+  const files = list.map(r=>new File([r.blob], r.name, {type:'image/jpeg', lastModified:Date.now()}));
+  // Điện thoại: mở bảng chia sẻ để chọn "Lưu hình ảnh"/"Lưu vào thiết bị"; máy tính: tải tệp về
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Mac/.test(navigator.platform));
+  if (mobile && navigator.share && navigator.canShare && files.length<=10 && navigator.canShare({files})){
+    try{ await navigator.share({files}); return; }catch(e){ if (e && e.name==='AbortError') return; }
+  }
+  for (const f of files){ const u=URL.createObjectURL(f), a=document.createElement('a');
+    a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,400)); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+  say('Đã lưu '+files.length+' ảnh về máy.',3000);
+}
+function closeFixView(){
+  if (fixResults.length && !confirm('Đóng màn hình kết quả? Ảnh đã sửa chưa lưu sẽ mất (không có trong thư viện).')) return;
+  $('fixView').classList.remove('show'); fixResults.forEach(r=>URL.revokeObjectURL(r.url)); fixResults=[]; $('fixImg').removeAttribute('src');
+}
 
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.28.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }

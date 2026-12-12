@@ -162,3 +162,9 @@ Từ v2.25: tạo **một lần** tệp `config.js` trong cùng thư mục với
 `window.VNPOST_API_URL = 'https://script.google.com/macros/s/…/exec';`
 Các lần cập nhật sau chỉ tải `index.html` + `version.json`, không đụng tới `config.js`.
 - Từ v2.27: **Cài đặt → Kết nối dữ liệu (Google Sheets)**: dán link Apps Script `/exec` → **Kiểm tra & lưu**. Link này lưu trên từng máy và được ưu tiên hơn `config.js`; bấm **Dùng config.js** để quay về link chung.
+
+## v2.28 – Đăng nhập → Chọn ảnh → Sửa ảnh
+- Nút **“Nhập ảnh có sẵn”** đổi tên thành **“Đăng nhập”**.
+- Sau khi đăng nhập: **Chọn ảnh** → app hiện danh sách ảnh kèm giờ của từng ảnh → bấm **Sửa ảnh** mới bắt đầu đóng dấu.
+- Giờ trên dấu = giờ chụp thật của từng ảnh (EXIF DateTimeOriginal). Ảnh không có EXIF thì lấy ngày giờ của tệp và ghi rõ “Giờ theo ngày tệp (ảnh không có EXIF)”. App không cho tự chọn ngày giờ để đóng lên ảnh.
+- Ảnh sửa xong mở ở màn hình kết quả (xem lần lượt, **Lưu ảnh này** / **Lưu tất cả**), **không** đưa vào thư viện ảnh đã chụp.
