@@ -346,7 +346,7 @@ video.mirror{transform:scaleX(-1)}
       <label class="switch">Hiển thị tọa độ GPS<input id="showGps" type="checkbox"></label>
       <label class="switch">Hiển thị độ chính xác GPS<input id="showAccuracy" type="checkbox"></label>
       <label class="switch">Hiển thị người chụp<input id="showPhotographer" type="checkbox"></label>
-      <label class="switch">Biểu tượng dấu thời gian (góc phải dưới)<input id="showBadge" type="checkbox"></label>
+      <label class="switch">Hiển thị logo góc phải dưới<input id="showBadge" type="checkbox"></label>
       <div class="field"><label for="badgeLogoUrl">Logo trên biểu tượng (link ảnh)</label>
         <div style="display:flex;gap:8px;align-items:center"><div class="logo-box" id="badgeLogoPreview" style="flex:0 0 auto">Chưa có</div>
         <input id="badgeLogoUrl" type="url" inputmode="url" placeholder="https://…/logo.png" style="flex:1;min-width:0"></div>
@@ -357,7 +357,7 @@ video.mirror{transform:scaleX(-1)}
         <label class="switch" style="margin-top:8px">Xóa nền logo (nền một màu)<input id="badgeBgRemove" type="checkbox"></label>
         <div class="field" style="margin-top:4px"><label for="badgeBgTol">Độ mạnh xóa nền: <b id="badgeBgTolVal">30</b></label>
           <input id="badgeBgTol" type="range" min="5" max="120" step="1" value="30" style="width:100%"></div>
-        <p class="note" style="margin-top:6px">Logo thay cho chữ bên cạnh đồng hồ. Nên dùng PNG nền trong suốt. Hỗ trợ link Google Drive. Chưa có logo thì hiện chữ “VNPOST CAMERA”.</p>
+        <p class="note" style="margin-top:6px">Logo hiện ở góc phải dưới của ảnh. Nên dùng PNG nền trong suốt. Hỗ trợ link Google Drive. Chưa có logo thì góc này để trống.</p>
       </div>
     </div>
     <div class="group-title">Ứng dụng</div>
@@ -484,7 +484,7 @@ function del(s,k){return new Promise((ok,no)=>{const t=db.transaction(s,'readwri
 /* ===================== Trạng thái chung ===================== */
 const $ = id => document.getElementById(id);
 const video = $('video');
-let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true,showBadge:true,badgeText:'VNPOST CAMERA',nativeMode:false};
+let cfg = {cfgV:2,logo:null,logoUrl:'',title:'BƯU ĐIỆN VIỆT NAM',note:'',photographer:'',showAddress:true,showGps:true,showAccuracy:true,showPhotographer:true,showBadge:true,nativeMode:false};
 
 /* ===================== KẾT NỐI MÁY CHỦ (Apps Script) =====================
    Dán URL Ứng dụng web của Code.gs (dạng https://script.google.com/macros/s/…/exec) vào API_URL.
@@ -1100,9 +1100,8 @@ const TPL_DRAW={
   }
 };
 
-// Biểu tượng dấu thời gian ở góc phải dưới: ô bo tròn có đồng hồ + dấu tích, kèm chữ.
+// Logo góc phải dưới (người dùng tự chọn).
 // Trả về bề rộng (để chữ của dấu ảnh không đè lên).
-function badgeLabel(){ return (cfg.badgeText||'').trim() || 'VNPOST CAMERA'; }
 const badgeCache={blob:null,img:null};
 async function getBadgeImg(){
   if (!cfg.badgeLogo) return null;
@@ -1113,43 +1112,15 @@ async function getBadgeImg(){
   }
   return badgeCache.img;
 }
-// Kích thước logo trong biểu tượng: cao 46 (đơn vị u), rộng tối đa 260
-function badgeLogoSize(img,u){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, lh=46*u, lw=Math.min(iw*lh/ih,260*u); return {lw, lh:Math.min(lh,lw*ih/iw)}; }
-function badgeWidth(ctx,u){
-  const img=cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null;
-  if (img) return 58*u+12*u+badgeLogoSize(img,u).lw+14*u;
-  ctx.save(); ctx.font=`700 ${24*u}px ${SANS}`; const a=ctx.measureText(badgeLabel()).width;
-  ctx.font=`400 ${17*u}px ${SANS}`; const b=ctx.measureText('Dấu thời gian').width; ctx.restore();
-  return 58*u+12*u+Math.min(Math.max(a,b),260*u)+14*u;
-}
+// Kích thước logo góc phải dưới: cao 64 (đơn vị u), rộng tối đa 300
+function badgeLogoSize(img,u){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, lh=64*u, lw=Math.min(iw*lh/ih,300*u); return {lw, lh:Math.min(lh,lw*ih/iw)}; }
+// Góc phải dưới: chỉ vẽ logo người dùng chọn (không nền, không chữ). Chưa có logo thì không vẽ gì.
+function badgeImg(){ return cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null; }
+function badgeWidth(ctx,u){ const img=badgeImg(); return img ? badgeLogoSize(img,u).lw : 0; }
 function drawBadge(ctx,w,h,u,m){
-  const S=58*u, W=badgeWidth(ctx,u), x=w-m-W, y=h-m-S, r=S*0.24;
-  ctx.save();
-  // nền mờ phía sau để đọc được trên mọi ảnh
-  ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=8*u; ctx.shadowOffsetY=1.5*u;
-  ctx.fillStyle='rgba(0,0,0,.28)'; roundRect(ctx,x-6*u,y-6*u,W+12*u,S+12*u,r+6*u); ctx.fill();
-  shadowOff(ctx);
-  // ô biểu tượng: nền cam → vàng
-  const g=ctx.createLinearGradient(x,y,x+S,y+S); g.addColorStop(0,'#ff8a1f'); g.addColorStop(1,'#f5c542');
-  ctx.fillStyle=g; roundRect(ctx,x,y,S,S,r); ctx.fill();
-  // mặt đồng hồ
-  const cx=x+S/2, cy=y+S/2, R=S*0.31;
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#e8590c'; ctx.lineCap='round'; ctx.lineWidth=3.2*u;
-  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy-R*0.62); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*0.48,cy+R*0.1); ctx.stroke();
-  // dấu tích nhỏ ở góc
-  const tx=x+S-11*u, ty=y+S-11*u, tr=10*u;
-  ctx.fillStyle='#12924f'; ctx.beginPath(); ctx.arc(tx,ty,tr,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=2.6*u; ctx.lineJoin='round';
-  ctx.beginPath(); ctx.moveTo(tx-4.5*u,ty+0.5*u); ctx.lineTo(tx-1.2*u,ty+3.8*u); ctx.lineTo(tx+5*u,ty-3.5*u); ctx.stroke();
-  // logo (nếu có) thay cho chữ
-  const lx=x+S+12*u, tw=W-S-12*u-14*u+8*u;
-  const img=cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null;
-  if (img){ const {lw,lh}=badgeLogoSize(img,u); ctx.drawImage(img,lx,y+(S-lh)/2,lw,lh); ctx.restore(); return; }
-  shadowOn(ctx,u); ctx.textBaseline='alphabetic';
-  ctx.fillStyle='#fff'; ctx.font=`700 ${24*u}px ${SANS}`; ctx.fillText(badgeLabel(),lx,y+S*0.47,tw);
-  ctx.fillStyle='#ffd27a'; ctx.font=`400 ${17*u}px ${SANS}`; ctx.fillText('Dấu thời gian',lx,y+S*0.86,tw);
-  ctx.restore();
+  const img=badgeImg(); if (!img) return;
+  const {lw,lh}=badgeLogoSize(img,u);
+  ctx.save(); ctx.drawImage(img,w-m-lw,h-m-lh,lw,lh); ctx.restore();
 }
 
 async function drawWatermark(ctx, w, h, when, preview, opts){
@@ -1170,7 +1141,7 @@ async function drawWatermark(ctx, w, h, when, preview, opts){
   if (cfg.showPhotographer && cfg.photographer) extra.push((imp?'Người tải lên: ':'Người chụp: ')+cfg.photographer);
   const note = imp && opts.note!=null ? opts.note : cfg.note;
   if (note) extra.push(note);
-  const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg(),badgeH:badge?66*u:0,badgeCut:badge?badgeWidth(ctx,u)+30*u:0};
+  const D={u,m,maxW,t,addr,extra,imp,logo:await getLogoImg(),badgeH:badge&&badgeImg()?Math.min(64*u,badgeLogoSize(badgeImg(),u).lh)+4*u:0,badgeCut:badge&&badgeImg()?badgeWidth(ctx,u)+30*u:0};
   const id = opts.tpl || cfg.tpl || 'vnpost';
   ctx.save(); ctx.textBaseline='alphabetic';
   let y0=h-m;
@@ -1700,7 +1671,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.23.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }
