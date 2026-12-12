@@ -351,7 +351,12 @@ video.mirror{transform:scaleX(-1)}
         <div style="display:flex;gap:8px;align-items:center"><div class="logo-box" id="badgeLogoPreview" style="flex:0 0 auto">Chưa có</div>
         <input id="badgeLogoUrl" type="url" inputmode="url" placeholder="https://…/logo.png" style="flex:1;min-width:0"></div>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn s-soft" style="flex:1" onclick="loadBadgeLogoUrl()">Tải logo</button>
+        <label class="sbtn s-soft" for="badgeLogoFile" style="flex:1;cursor:pointer;text-align:center">Chọn từ máy</label>
         <button class="sbtn s-danger" style="flex:1" onclick="removeBadgeLogo()">Xóa logo</button></div>
+        <input id="badgeLogoFile" class="sr" type="file" accept="image/png,image/jpeg,image/webp">
+        <label class="switch" style="margin-top:8px">Xóa nền logo (nền một màu)<input id="badgeBgRemove" type="checkbox"></label>
+        <div class="field" style="margin-top:4px"><label for="badgeBgTol">Độ mạnh xóa nền: <b id="badgeBgTolVal">30</b></label>
+          <input id="badgeBgTol" type="range" min="5" max="120" step="1" value="30" style="width:100%"></div>
         <p class="note" style="margin-top:6px">Logo thay cho chữ bên cạnh đồng hồ. Nên dùng PNG nền trong suốt. Hỗ trợ link Google Drive. Chưa có logo thì hiện chữ “VNPOST CAMERA”.</p>
       </div>
     </div>
@@ -1101,11 +1106,15 @@ function badgeLabel(){ return (cfg.badgeText||'').trim() || 'VNPOST CAMERA'; }
 const badgeCache={blob:null,img:null};
 async function getBadgeImg(){
   if (!cfg.badgeLogo) return null;
-  if (badgeCache.blob!==cfg.badgeLogo){ try{ badgeCache.img=await loadImage(cfg.badgeLogo); }catch(e){ badgeCache.img=null; } badgeCache.blob=cfg.badgeLogo; }
+  const key=(cfg.badgeBgRemove?1:0)+':'+(cfg.badgeBgTol||30);
+  if (badgeCache.blob!==cfg.badgeLogo || badgeCache.key!==key){
+    try{ const im=await loadImage(cfg.badgeLogo); badgeCache.img=cfg.badgeBgRemove?removeBg(im,cfg.badgeBgTol||30):im; }catch(e){ badgeCache.img=null; }
+    badgeCache.blob=cfg.badgeLogo; badgeCache.key=key;
+  }
   return badgeCache.img;
 }
 // Kích thước logo trong biểu tượng: cao 46 (đơn vị u), rộng tối đa 260
-function badgeLogoSize(img,u){ const lh=46*u, lw=Math.min(img.naturalWidth*lh/img.naturalHeight,260*u); return {lw, lh:Math.min(lh,lw*img.naturalHeight/img.naturalWidth)}; }
+function badgeLogoSize(img,u){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, lh=46*u, lw=Math.min(iw*lh/ih,260*u); return {lw, lh:Math.min(lh,lw*ih/iw)}; }
 function badgeWidth(ctx,u){
   const img=cfg.badgeLogo && badgeCache.blob===cfg.badgeLogo ? badgeCache.img : null;
   if (img) return 58*u+12*u+badgeLogoSize(img,u).lw+14*u;
@@ -1442,6 +1451,7 @@ function fillSettings(){
   $('logoUrl').value=cfg.logoUrl||''; draftLogoUrl=cfg.logoUrl||''; $('showPhotographer').checked=cfg.showPhotographer!==false;
   $('showAddress').checked=cfg.showAddress; $('showGps').checked=cfg.showGps; $('showAccuracy').checked=cfg.showAccuracy;
   $('showBadge').checked=cfg.showBadge!==false; draftBadgeLogo=cfg.badgeLogo||null; draftBadgeLogoUrl=cfg.badgeLogoUrl||''; $('badgeLogoUrl').value=draftBadgeLogoUrl; previewBadgeLogo();
+  $('badgeBgRemove').checked=!!cfg.badgeBgRemove; $('badgeBgTol').value=cfg.badgeBgTol||30; $('badgeBgTolVal').textContent=$('badgeBgTol').value;
   previewLogo();
 }
 function previewLogo(){ const p=$('logoPreview'); p.innerHTML=''; if(!draftLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftLogo); p.append(i); }
@@ -1479,7 +1489,35 @@ async function loadLogoUrl(){
 }
 // Logo của biểu tượng góc phải dưới (tải từ link)
 let draftBadgeLogo=null, draftBadgeLogoUrl='';
-function previewBadgeLogo(){ const p=$('badgeLogoPreview'); p.innerHTML=''; if(!draftBadgeLogo){p.textContent='Chưa có';return;} const i=document.createElement('img'); i.src=URL.createObjectURL(draftBadgeLogo); p.append(i); }
+// Xem trước: hiện logo đã xóa nền trên nền ô vuông xám để thấy phần trong suốt
+async function previewBadgeLogo(){
+  const p=$('badgeLogoPreview'); p.innerHTML=''; if(!draftBadgeLogo){p.textContent='Chưa có';return;}
+  try{
+    const img=await loadImage(draftBadgeLogo), src=$('badgeBgRemove').checked ? removeBg(img,+$('badgeBgTol').value||30) : img;
+    const c=document.createElement('canvas'), k=Math.min(1,240/(src.naturalWidth||src.width)); c.width=Math.round((src.naturalWidth||src.width)*k); c.height=Math.round((src.naturalHeight||src.height)*k);
+    c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    c.style.cssText='max-width:100%;max-height:100%;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/12px 12px'; p.append(c);
+  }catch(e){ p.textContent='Lỗi ảnh'; }
+}
+$('badgeBgRemove').addEventListener('change',previewBadgeLogo);
+$('badgeBgTol').addEventListener('input',()=>{ $('badgeBgTolVal').textContent=$('badgeBgTol').value; clearTimeout(previewBadgeLogo.t); previewBadgeLogo.t=setTimeout(previewBadgeLogo,120); });
+$('badgeLogoFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024){ say('Logo phải là PNG/JPG/WEBP, tối đa 2 MB.'); return; }
+  draftBadgeLogo=f; draftBadgeLogoUrl=''; $('badgeLogoUrl').value=''; previewBadgeLogo();
+});
+// Xóa nền một màu: lấy màu ở 4 góc ảnh làm màu nền, điểm nào gần màu nền thì làm trong suốt (mép chuyển mềm)
+function removeBg(img,tol){
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d'); x.drawImage(img,0,0); const d=x.getImageData(0,0,w,h), a=d.data;
+  const pts=[[0,0],[w-1,0],[0,h-1],[w-1,h-1],[w>>1,0],[w>>1,h-1],[0,h>>1],[w-1,h>>1]], bgs=pts.map(([i,j])=>{const k=(j*w+i)*4; return [a[k],a[k+1],a[k+2]];});
+  const soft=tol*0.6;
+  for (let k=0;k<a.length;k+=4){
+    let dm=1e9; for (const b of bgs){ const dr=a[k]-b[0], dg=a[k+1]-b[1], db=a[k+2]-b[2], dd=Math.sqrt(dr*dr+dg*dg+db*db); if (dd<dm) dm=dd; }
+    if (dm<=tol) a[k+3]=0; else if (dm<tol+soft) a[k+3]=Math.round(a[k+3]*(dm-tol)/soft);
+  }
+  x.putImageData(d,0,0); return c;
+}
 function removeBadgeLogo(){ draftBadgeLogo=null; draftBadgeLogoUrl=''; $('badgeLogoUrl').value=''; previewBadgeLogo(); }
 async function loadBadgeLogoUrl(){
   const raw=$('badgeLogoUrl').value.trim();
@@ -1498,7 +1536,7 @@ async function saveSettings(){
 
   cfg.title=$('watermarkTitle').value.trim()||'BƯU ĐIỆN VIỆT NAM'; cfg.note=$('watermarkNote').value.trim();
   cfg.showAddress=$('showAddress').checked; cfg.showGps=$('showGps').checked; cfg.showAccuracy=$('showAccuracy').checked;
-  cfg.showBadge=$('showBadge').checked; cfg.badgeLogo=draftBadgeLogo||null; cfg.badgeLogoUrl=draftBadgeLogo?draftBadgeLogoUrl:'';
+  cfg.showBadge=$('showBadge').checked; cfg.badgeLogo=draftBadgeLogo||null; cfg.badgeLogoUrl=draftBadgeLogo?draftBadgeLogoUrl:''; cfg.badgeBgRemove=$('badgeBgRemove').checked; cfg.badgeBgTol=+$('badgeBgTol').value||30;
   await put(CF,{key:'watermark',value:cfg}); applyBrand(); closeSheets(); say('Đã lưu cấu hình trên máy.');
 }
 function applyBrand(){
@@ -1662,7 +1700,7 @@ $('importInput').addEventListener('change', async e=>{
 /* ===================== Phiên bản & cập nhật =====================
    NGUỒN DUY NHẤT: APP_VERSION. Mọi chỗ hiển thị (góc trên, Cài đặt, Chẩn đoán) đều lấy từ đây.
    Khi sửa app: tăng APP_VERSION VÀ version.json (cùng một số), rồi tải cả 2 tệp lên GitHub. */
-const APP_VERSION = '2.21.0';
+const APP_VERSION = '2.22.0';
 let newVersion = null, serverVersion = '', codeVersion = '';
 const verNum = v => String(v||'').split('.').map(n=>parseInt(n,10)||0);
 function verCmp(a,b){ const x=verNum(a), y=verNum(b); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; }
