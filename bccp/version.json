@@ -1,7 +1,9 @@
 {
- "version": "2026.12.13-2",
+ "version": "2026.12.13-3",
  "date": "13/12/2026",
  "notes": [
+  "Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)",
+  "Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới",
   "Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)",
   "Thông báo khi có phiên bản mới, kèm nội dung thay đổi",
   "Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản",

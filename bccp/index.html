@@ -414,10 +414,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.13-2';
+const APP_VERSION = '2026.12.13-3';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1163,6 +1163,8 @@ function viewCfg() {
   <div class="sw">${THEME_PRESETS.map(([n, c]) => `<button type="button" class="swb${t.mau.toLowerCase() === c ? ' on' : ''}" data-swatch="${c}" style="--c:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
   <label for="cf_mau">Màu tự chọn</label><div class="row"><input id="cf_mau" type="color" value="${esc(t.mau)}" style="width:64px;height:44px;padding:4px"><input id="cf_mauhex" value="${esc(t.mau)}" style="width:140px" aria-label="Mã màu"></div>
   <label>Nền màn hình đăng nhập</label><div class="bgp">${[['tuan', 'Tự đổi mỗi tuần'], ...BG_NAMES.map((n, i) => [String(i), n])].map(([k, n]) => `<button type="button" class="bgo${String(t.nen || 'tuan') === k ? ' on' : ''}" data-bgpick="${k}"><i class="${k === 'tuan' ? 'bgauto' : 'login2 bgw' + k}"><span class="l2bg"></span></i><span>${n}</span></button>`).join('')}</div>
+  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><textarea id="cf_anh" rows="3" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea>
+  <small class="hint">Có ảnh thì dùng ảnh thay cho mẫu nền. Nhiều ảnh thì mỗi tuần hiện 1 ảnh (tuần này: ảnh số ${bgImgs(t).length ? isoWeek() % bgImgs(t).length + 1 : '–'}). Ảnh ngang, cỡ khoảng 1920×1080, có thể tải lên kho docdon rồi dán link.</small>
   <small class="hint">Tuần này (tuần ${isoWeek()}) đang dùng mẫu <b>${BG_NAMES[isoWeek() % BG_NAMES.length]}</b> nếu để tự đổi.</small>
   <label for="cf_ten">Tên app</label><input id="cf_ten" value="${esc(t.ten)}" maxlength="40">
   <label for="cf_phu">Dòng phụ (tên đơn vị)</label><input id="cf_phu" value="${esc(t.phu)}" maxlength="60">
@@ -1173,16 +1175,16 @@ function viewCfg() {
   <label for="cf_tbtext">Nội dung (để trống = không hiện)</label><textarea id="cf_tbtext" rows="3" maxlength="500" placeholder="VD: Từ 15/12 mọi đơn treo trên 5 ngày phải báo lãnh đạo.">${esc((t.tb || {}).text || '')}</textarea>
   <small class="hint">Hiện trên đầu app và màn hình đăng nhập của mọi tài khoản, cập nhật trong vòng 10 phút.</small>
   <div class="row mt"><button class="btn pri" data-a="saveCfg">${ic('check')}Lưu cấu hình</button><button class="btn ghost" data-a="resetCfg">Về mặc định</button></div></div>
-  <div class="card"><div class="ch"><div><h2>Xem trước màn hình đăng nhập</h2><p>Đổi màu ở bên trái để xem ngay</p></div></div><div class="cfprev login2 bgw${bgIndex(t)}"><div class="l2bg" aria-hidden="true"></div><div class="l2card mini"><div class="l2logo">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ic('mail')}</div><p class="l2app">${esc(t.ten)} · ${esc(t.phu)}</p><h1>Đăng nhập hệ thống</h1><div class="l2f">${ic('user')}<input disabled placeholder="Tài khoản"></div><button class="btn pri l2btn" type="button" disabled>Đăng nhập</button></div></div></div></div>`;
+  <div class="card"><div class="ch"><div><h2>Xem trước màn hình đăng nhập</h2><p>Đổi màu ở bên trái để xem ngay</p></div></div><div class="cfprev login2 bgw${bgIndex(t)}"><div class="l2bg" aria-hidden="true"${bgStyle(t)}></div><div class="l2card mini"><div class="l2logo">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ic('mail')}</div><p class="l2app">${esc(t.ten)} · ${esc(t.phu)}</p><h1>Đăng nhập hệ thống</h1><div class="l2f">${ic('user')}<input disabled placeholder="Tài khoản"></div><button class="btn pri l2btn" type="button" disabled>Đăng nhập</button></div></div></div></div>`;
 }
-function readCfg() { const g = id => ($(id) || {}).value || '', old = S.cfgDraft || TH(), txt = g('cf_tbtext').trim(), muc = g('cf_tbmuc') || 'info', ot = old.tb || {}; S.cfgDraft = { mau: g('cf_mau'), ten: g('cf_ten').trim(), phu: g('cf_phu').trim(), logo: g('cf_logo').trim(), nen: old.nen || 'tuan', tb: txt ? { text: txt, muc, id: txt === ot.text && muc === ot.muc && ot.id ? ot.id : String(Date.now()) } : null } }
+function readCfg() { const g = id => ($(id) || {}).value || '', old = S.cfgDraft || TH(), txt = g('cf_tbtext').trim(), muc = g('cf_tbmuc') || 'info', ot = old.tb || {}; S.cfgDraft = { mau: g('cf_mau'), ten: g('cf_ten').trim(), phu: g('cf_phu').trim(), logo: g('cf_logo').trim(), anh: g('cf_anh').trim(), nen: old.nen || 'tuan', tb: txt ? { text: txt, muc, id: txt === ot.text && muc === ot.muc && ot.id ? ot.id : String(Date.now()) } : null } }
 function viewMore() {
   return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
 }
 function viewLogin() {
   const t = TH(), rem = ls.get('dd_remember') !== false;
   const a2 = A2.standalone() || !(A2.ios || A2.android || A2.force) ? '' : `<button type="button" class="l2a2" data-a="a2hs">${ic('plus', 'width:16px;height:16px')}Tạo biểu tượng app trên màn hình chính</button>`;
-  return `<div class="login2 bgw${bgIndex(t)}"><div class="l2bg" aria-hidden="true"></div><form id="loginForm" class="l2card">${sysNotice()}${newVerBanner()}
+  return `<div class="login2 bgw${bgIndex(t)}"><div class="l2bg" aria-hidden="true"${bgStyle(t)}></div><form id="loginForm" class="l2card">${sysNotice()}${newVerBanner()}
   <div class="l2logo">${t.logo ? `<img src="${esc(t.logo)}" alt="Logo ${esc(t.ten)}">` : ic('mail')}</div>
   <p class="l2app">${esc(t.ten)}${t.phu ? ' · ' + esc(t.phu) : ''}</p>
   <h1>Đăng nhập hệ thống</h1><p class="l2sub">Đăng nhập bằng tài khoản do quản trị viên cấp</p>
@@ -1196,7 +1198,7 @@ function viewLogin() {
 }
 
 /* ============ MÀU GIAO DIỆN (cấu hình hệ thống, dùng cho cả màn hình đăng nhập) ============ */
-const THEME_DEF = { mau: '#0e4b8f', logo: '', ten: 'Đốc đơn hàng', phu: 'Bưu điện', nen: 'tuan', tb: null };
+const THEME_DEF = { mau: '#0e4b8f', logo: '', ten: 'Đốc đơn hàng', phu: 'Bưu điện', nen: 'tuan', anh: '', tb: null };
 const THEME_PRESETS = [['Xanh bưu chính', '#0e4b8f'], ['Xanh dương', '#1565c0'], ['Xanh ngọc', '#00838f'], ['Xanh lá', '#2e7d32'], ['Đỏ', '#c62828'], ['Cam', '#e65100'], ['Tím', '#6a1b9a'], ['Than chì', '#37474f']];
 const TH = () => Object.assign({}, THEME_DEF, S.theme || ls.get('dd_theme') || {});
 function hsl(hex) {
@@ -1217,6 +1219,9 @@ function loadTheme() { api('getTheme').then(t => { const old = JSON.stringify(TH
 // ---- Nền màn hình: mỗi tuần một mẫu (hoặc cố định một mẫu ở Cấu hình) ----
 const BG_NAMES = ['Ánh sáng', 'Sọc chéo', 'Chấm bi', 'Sóng tròn', 'Lưới', 'Cực quang'];
 const isoWeek = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7) };
+const bgImgs = (t = TH()) => String(t.anh || '').split(/[\s,]+/).filter(x => /^https:\/\//.test(x));
+// Ảnh nền đã khai báo (nhiều ảnh thì mỗi tuần 1 ảnh), phủ lớp màu cấu hình để chữ dễ đọc
+const bgStyle = (t = TH()) => { const a = bgImgs(t); if (!a.length) return ''; const u = a[isoWeek() % a.length].replace(/["'()\\\s]/g, encodeURIComponent); return ` style="background:linear-gradient(160deg,color-mix(in srgb,var(--nav) 55%,transparent),color-mix(in srgb,var(--nav2) 35%,transparent)),url('${u}') center/cover no-repeat"` };
 const bgIndex = (t = TH()) => /^[0-5]$/.test(String(t.nen)) ? +t.nen : isoWeek() % BG_NAMES.length;
 // ---- Cảnh báo / thông báo hệ thống do quản trị đăng ----
 function sysNotice() {
@@ -1525,6 +1530,7 @@ document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'cf_mau' || id === 'cf_mauhex') { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { (id === 'cf_mau' ? $('cf_mauhex') : $('cf_mau')).value = v.toLowerCase(); readCfg(); S.cfgDraft.mau = v.toLowerCase(); applyTheme(S.cfgDraft); document.querySelectorAll('.swb').forEach(b => b.classList.toggle('on', b.dataset.swatch === v.toLowerCase())) } return }
   if (/^cf_(ten|phu|logo|tbtext|tbmuc)$/.test(id)) { readCfg(); return }
+  if (id === 'cf_anh') { readCfg(); const pv = document.querySelector('.cfprev .l2bg'); if (pv) pv.outerHTML = `<div class="l2bg" aria-hidden="true"${bgStyle(S.cfgDraft)}></div>`; return }
   if (/^m_\d$/.test(id) && S.draft) { const i = +id.slice(2); (S.draft._edit = S.draft._edit || {})[i] = e.target.value; autoGrow(e.target); if (!e.target.closest('.msg').querySelector('.edn')) keepFocus(id, renderMsgs); return }
   if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
   if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
@@ -1665,7 +1671,7 @@ document.addEventListener('click', async e => {
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
-    case 'saveCfg': { readCfg(); try { setTheme(await call('saveTheme', S.cfgDraft)); S.cfgDraft = null; render(); toast('Đã lưu cấu hình giao diện cho mọi máy') } catch (x) {} break }
+    case 'saveCfg': { readCfg(); try { setTheme(await api('saveTheme', S.token, S.cfgDraft)); S.cfgDraft = null; render(); toast('Đã lưu cấu hình giao diện cho mọi máy') } catch (x) { const m = String(x.message || x); toast(/không hợp lệ: *saveTheme/i.test(m) ? 'Máy chủ Apps Script chưa có bản Code.gs mới (' + APP_VERSION + '). Hãy dán Code.gs mới và triển khai Phiên bản mới rồi lưu lại.' : m.replace(/^Error:\s*/, ''), 1) } break }
     case 'resetCfg': S.cfgDraft = Object.assign({}, THEME_DEF); applyTheme(S.cfgDraft); render(); toast('Đã đặt về mặc định, bấm Lưu cấu hình để áp dụng'); break;
     case 'reload': hardReload(); break;
     case 'logout': try { await api('logout', S.token) } catch (x) {} logoutLocal(); break;
@@ -1768,7 +1774,7 @@ const Mock = (() => {
     requestReset() { return true },
     getVersion() { return APP_VERSION },
     getTheme() { return db.theme || null },
-    saveTheme(t, x) { adm(auth(t)); if (!/^#[0-9a-f]{6}$/i.test(x.mau)) throw new Error('Màu không hợp lệ (dạng #RRGGBB).'); db.theme = { mau: x.mau.toLowerCase(), ten: x.ten || 'Đốc đơn hàng', phu: x.phu || 'Bưu điện', logo: x.logo || '', nen: /^(tuan|[0-5])$/.test(String(x.nen)) ? String(x.nen) : 'tuan', tb: x.tb && x.tb.text ? x.tb : null }; save(); return db.theme },
+    saveTheme(t, x) { adm(auth(t)); if (!/^#[0-9a-f]{6}$/i.test(x.mau)) throw new Error('Màu không hợp lệ (dạng #RRGGBB).'); db.theme = { mau: x.mau.toLowerCase(), ten: x.ten || 'Đốc đơn hàng', phu: x.phu || 'Bưu điện', logo: x.logo || '', anh: x.anh || '', nen: /^(tuan|[0-5])$/.test(String(x.nen)) ? String(x.nen) : 'tuan', tb: x.tb && x.tb.text ? x.tb : null }; save(); return db.theme },
     changePassword(t, a, b) { const u = auth(t); if (u.MatKhau !== a) throw new Error('Mật khẩu cũ không đúng.'); if (String(b).length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 ký tự.'); u.MatKhau = b; save(); return true }
   };
 })();
