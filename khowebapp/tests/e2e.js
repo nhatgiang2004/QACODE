@@ -196,6 +196,14 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     ok('lưu link Script vào sheet', !!kho && kho.script === 'https://script.google.com/home/projects/KHO/edit', kho && kho.script);
     const tile = p.locator('#list .item', { hasText: 'Quản lý kho' }).first();
     ok('ô app có nút Script đúng link', (await tile.locator('a.btn.script').count()) === 1 && (await tile.locator('a.btn.script').getAttribute('href')) === 'https://script.google.com/home/projects/KHO/edit'); }
+    const items = await p.locator('#list .item').count(), scripts = await p.locator('#list .item .btn.script').count();
+    ok('mọi ô app đều có nút Script', items > 0 && items === scripts, items + ' ô / ' + scripts + ' nút');
+    const empty = p.locator('#list .item button.btn.script.nolink').first();
+    if (await empty.count()) {
+      await empty.click(); await p.waitForTimeout(500);
+      ok('bấm Script chưa có link: mở form, con trỏ ở ô Script', await p.isVisible('#sheet') && await p.evaluate(() => document.activeElement && document.activeElement.id === 'f-script'));
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    }
   // bố cục màu
   ok('mặc định: bộ màu Xanh dương', G.readConfig_().theme === 'xanh_duong');
   await p.click('#sideSys'); await p.waitForTimeout(150);

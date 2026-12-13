@@ -282,6 +282,8 @@ tbody tr:hover td{background:var(--hover)}
 .btn.script{color:var(--s-pause);border-color:color-mix(in srgb,var(--s-pause) 45%,transparent);background:var(--s-pause-soft)}
 .btn.datas{color:var(--s-live);border-color:color-mix(in srgb,var(--s-live) 45%,transparent);background:var(--s-live-soft)}
 .btn.locked{color:var(--faint);border-style:dashed}
+.btn.script.nolink{opacity:.6;border-style:dashed;background:transparent}
+span.btn.script.nolink{cursor:default}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
 .btn.danger.solid{background:var(--danger);color:#fff}
 .btn.sm{height:30px;padding:0 10px;font-size:12px}
@@ -592,7 +594,7 @@ body.gated .app{display:none}
   .tile .t-actions .spacer{display:none}
   .tile .t-actions .btn{justify-content:center;min-width:0;padding:0 6px}
   .tile .t-actions .btn.primary{grid-column:1/-1}
-  .tile .t-actions .btn:last-of-type:nth-of-type(2){grid-column:1/-1}
+  .tile .t-actions.one .btn:not(.primary){grid-column:1/-1}
   .tile .iconbtn[data-edit]{position:absolute;top:34px;right:8px}
 }
 @media (orientation:landscape) and (max-width:1024px) and (max-height:500px){
@@ -631,7 +633,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 30 · Cập nhật 13/12/2026</span>
+    <span id="verLine">Phiên bản 31 · Cập nhật 13/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -793,7 +795,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 30 · Cập nhật ngày 13/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 31 · Cập nhật ngày 13/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -996,9 +998,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="30", APP_DATE="13/12/2026";
+const APP_VERSION="31", APP_DATE="13/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Các nút ghi đủ chữ \"Mở app\", \"Datas\", \"Script\" cả trên điện thoại; nút Script phân quyền giống Datas.";
+const WHATS_NEW="Nút Script luôn hiện ở mỗi app; app chưa có link thì nút mờ, quản trị viên bấm vào để dán link.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1185,9 +1187,13 @@ function datasBtn(a,sm){
 }
 /* Nút Script: phân quyền giống nút Datas (chỉ người đã đăng nhập, nhân viên chỉ thấy app được giao) */
 function scriptBtn(a,sm){
-  const s=safeUrl(a.script);
-  if(a.hasScript&&!a.assigned)return `<span class="btn locked${sm?" sm":""}" title="Bạn chưa được giao app này. Liên hệ quản trị viên để được mở Script.">${I.lock}Script</span>`;
-  return user&&s?`<a class="btn script${sm?" sm":""}" href="${esc(s)}" target="_blank" rel="noopener" title="Mở Script của app">${I.code}Script</a>`:"";
+  const s=safeUrl(a.script), c=sm?" sm":"";
+  if(a.hasScript&&!a.assigned)return `<span class="btn locked${c}" title="Bạn chưa được giao app này. Liên hệ quản trị viên để được mở Script.">${I.lock}Script</span>`;
+  if(!user)return "";
+  if(s)return `<a class="btn script${c}" href="${esc(s)}" target="_blank" rel="noopener" title="Mở Script của app">${I.code}Script</a>`;
+  /* Chưa có link: vẫn hiện nút. Quản trị viên bấm để mở form và dán link; nhân viên thấy nút mờ */
+  if(isAdmin())return `<button class="btn script nolink${c}" type="button" data-edit="${esc(a.id)}" data-focus="f-script" title="Chưa có link Script. Bấm để thêm link">${I.code}Script</button>`;
+  return `<span class="btn script nolink${c}" title="App này chưa có link Script">${I.code}Script</span>`;
 }
 function openBtn(a,sm){const u=safeUrl(a.url);return u?`<a class="btn primary${sm?" sm":""}" href="${esc(u)}" target="_blank" rel="noopener">Mở app ${I.ext}</a>`:""}
 function toolBtns(a,sm){
@@ -1246,7 +1252,7 @@ function renderList(){
         ${logoHtml(a.name,a.logo)}
       </div>
       <div class="t-sub">${esc(sub)}${a.host&&u?" · "+esc(a.host):""}</div>
-      <div class="t-actions">${openBtn(a,true)}${datasBtn(a,true)}${scriptBtn(a,true)}<span class="spacer"></span>${toolBtns(a,true)}</div>
+      <div class="t-actions${datasBtn(a,true)&&scriptBtn(a,true)?"":" one"}">${openBtn(a,true)}${datasBtn(a,true)}${scriptBtn(a,true)}<span class="spacer"></span>${toolBtns(a,true)}</div>
     </article>`}).join("")}</div>`;
   syncSticky();
 }
@@ -1738,7 +1744,7 @@ document.addEventListener("click",e=>{
   if(!$("suggest").hidden&&!t.closest("#gsearch"))closeSuggest();
   if(t.closest("[data-login]")){openLogin();return}
   if(t.closest("[data-reset]")){$("q").value="";setFilter("all",false);return}
-  const ed=t.closest("[data-edit]"); if(ed){openSheet(ed.dataset.edit);return}
+  const ed=t.closest("[data-edit]"); if(ed){openSheet(ed.dataset.edit);if(ed.dataset.focus)setTimeout(()=>{const f=$(ed.dataset.focus);if(f){f.focus();f.scrollIntoView({block:"center"})}},300);return}
   const dt=t.closest("[data-detail]"); if(dt){openDetail(dt.dataset.detail);return}
   const cp=t.closest("[data-copy]");
   if(cp){const v=cp.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>toast("Đã chép link"),()=>toast(v))}catch(err){toast(v)}}
