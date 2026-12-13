@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '29';
+const APP_VERSION = '30';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -242,6 +242,7 @@ function payload_(user) {
     .map(a => {
       const o = Object.assign({}, a);
       o.hasDatas = !!a.repo;
+      o.hasScript = !!a.script;
       o.assigned = true;
       return o;
     });
