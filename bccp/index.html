@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "d6bbf9eae9";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "a8d827f22e";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,7 +425,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1165,10 +1165,10 @@ function viewMe() {
   <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${extCard()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 // Ảnh nền đã chọn: hiện ảnh nhỏ bên cạnh ô link, đánh dấu ảnh của tuần này, bấm × để bỏ
-const anhThumb = u => /images\.unsplash\.com/.test(u) ? u.replace(/([?&])w=\d+/, '$1w=320').replace(/([?&])h=\d+/, '$1h=180').replace(/([?&])q=\d+/, '$1q=60') : u;
+const anhThumb = u => /upload\.wikimedia\.org\/.*\/1920px-/.test(u) ? u.replace('/1920px-', '/330px-') : /images\.unsplash\.com/.test(u) ? u.replace(/([?&])w=\d+/, '$1w=320').replace(/([?&])h=\d+/, '$1h=180').replace(/([?&])q=\d+/, '$1q=60') : u;
 function anhPv(t) {
   const L = bgImgs(t), cur = L.length ? isoWeek() % L.length : -1;
-  if (!L.length) return `<div class="anhe">Chưa có ảnh nào. Dán link vào ô bên cạnh hoặc bấm “Dùng bộ 8 ảnh gợi ý”.</div>`;
+  if (!L.length) return `<div class="anhe">Chưa có ảnh nào. Dán link vào ô bên cạnh hoặc chọn một bộ ảnh gợi ý bên dưới.</div>`;
   return L.map((u, i) => `<figure class="anht${i === cur ? ' on' : ''}"><img src="${esc(anhThumb(u))}" alt="Ảnh nền ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"><figcaption>${i + 1}${i === cur ? ' · tuần này' : ''}</figcaption><span class="anhx" role="button" tabindex="0" data-anhdel="${i}" aria-label="Bỏ ảnh ${i + 1}">×</span><em>Không mở được ảnh</em></figure>`).join('');
 }
 function viewCfg() {
@@ -1178,7 +1178,7 @@ function viewCfg() {
   <div class="sw">${THEME_PRESETS.map(([n, c]) => `<button type="button" class="swb${t.mau.toLowerCase() === c ? ' on' : ''}" data-swatch="${c}" style="--c:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
   <label for="cf_mau">Màu tự chọn</label><div class="row"><input id="cf_mau" type="color" value="${esc(t.mau)}" style="width:64px;height:44px;padding:4px"><input id="cf_mauhex" value="${esc(t.mau)}" style="width:140px" aria-label="Mã màu"></div>
   <label>Nền màn hình đăng nhập</label><div class="bgp">${[['tuan', 'Tự đổi mỗi tuần'], ...BG_NAMES.map((n, i) => [String(i), n])].map(([k, n]) => `<button type="button" class="bgo${String(t.nen || 'tuan') === k ? ' on' : ''}" data-bgpick="${k}"><i class="${k === 'tuan' ? 'bgauto' : 'login2 bgw' + k}"><span class="l2bg"></span></i><span>${n}</span></button>`).join('')}</div>
-  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><div class="anhw"><textarea id="cf_anh" rows="5" wrap="off" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea><div id="cfAnhPv" class="anhpv">${anhPv(t)}</div></div><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-a="bgSuggest">${ic('plus', 'width:16px;height:16px')}Dùng bộ 8 ảnh gợi ý (bưu chính)</button></div>
+  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><div class="anhw"><textarea id="cf_anh" rows="5" wrap="off" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea><div id="cfAnhPv" class="anhpv">${anhPv(t)}</div></div><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-a="bgSuggest" data-set="1">${ic('plus', 'width:16px;height:16px')}Bộ ảnh Bưu điện Việt Nam (8 ảnh)</button><button type="button" class="btn sm" data-a="bgSuggest" data-set="0">${ic('plus', 'width:16px;height:16px')}Bộ ảnh giao hàng (8 ảnh)</button></div><details class="hint" style="margin-top:6px"><summary style="cursor:pointer">Nguồn ảnh Bưu điện Việt Nam</summary>${BG_VN.map((x, i) => `${i + 1}. ${esc(x[1])}: ${esc(x[2])}`).join('<br>')}<br>Ảnh từ Wikimedia Commons, dùng tự do khi ghi tên tác giả.</details>
   <small class="hint">Có ảnh thì dùng ảnh thay cho mẫu nền. Nhiều ảnh thì mỗi tuần hiện 1 ảnh (ảnh viền màu ở bên cạnh là ảnh tuần này, bấm × để bỏ ảnh). Ảnh ngang, cỡ khoảng 1920×1080, có thể tải lên kho docdon rồi dán link.</small>
   <small class="hint">Tuần này (tuần ${isoWeek()}) đang dùng mẫu <b>${BG_NAMES[isoWeek() % BG_NAMES.length]}</b> nếu để tự đổi.</small>
   <label for="cf_ten">Tên app</label><input id="cf_ten" value="${esc(t.ten)}" maxlength="40">
@@ -1279,6 +1279,18 @@ function loadTheme() { api('getTheme').then(t => { const old = JSON.stringify(TH
 // ---- Nền màn hình: mỗi tuần một mẫu (hoặc cố định một mẫu ở Cấu hình) ----
 // Ảnh nền gợi ý (Unsplash, miễn phí): giao hàng, bưu kiện, thư, cảng
 const BG_GOI_Y = ['1566576721346-d4a3b4eaeb55', '1580674285054-bed31e145f59', '1620455800201-7f00aeef12ed', '1543499459-d1460946bdc6', '1766040923580-16ad32fae8b4', '1607130232670-52123ba5be5c', '1559057287-ce0f595679a8', '1578575437130-527eed3abbec'];
+// Bộ 2: ảnh Bưu điện Việt Nam trên Wikimedia Commons (giấy phép mở, ghi tên tác giả)
+const BG_VN = [
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/VNPost_Lam_Dong_01.jpg/1920px-VNPost_Lam_Dong_01.jpg', 'Bưu điện tỉnh Lâm Đồng', 'Diane Selwyn, CC BY-SA 3.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Vietnam_Post%2C_Tr%C3%A0ng_Ti%E1%BB%81n_Street%2C_Hanoi_%282018%29.jpg/1920px-Vietnam_Post%2C_Tr%C3%A0ng_Ti%E1%BB%81n_Street%2C_Hanoi_%282018%29.jpg', 'Bưu điện phố Tràng Tiền, Hà Nội', 'Donald Trung, CC BY-SA 4.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/B%C6%B0u_%C4%91i%E1%BB%87n_H%C3%A0_N%E1%BB%99i_-_2022-09-02_01.jpg/1920px-B%C6%B0u_%C4%91i%E1%BB%87n_H%C3%A0_N%E1%BB%99i_-_2022-09-02_01.jpg', 'Bưu điện Hà Nội', 'The Hanoian, CC BY-SA 4.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/B%C6%B0u_%C4%91i%E1%BB%87n_H%C3%A0_N%E1%BB%99i_-_NKS.jpg/1920px-B%C6%B0u_%C4%91i%E1%BB%87n_H%C3%A0_N%E1%BB%99i_-_NKS.jpg', 'Bưu điện Hà Nội bên hồ Hoàn Kiếm', 'NKSTTSSHNVN, CC BY-SA 4.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Interior_of_the_Saigon_Central_Post_Office_2014.jpg/1920px-Interior_of_the_Saigon_Central_Post_Office_2014.jpg', 'Sảnh Bưu điện Trung tâm Sài Gòn', 'Ekrem Canli, CC BY-SA 3.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/20190923_Saigon_Central_Post_Office_interior-2.jpg/1920px-20190923_Saigon_Central_Post_Office_interior-2.jpg', 'Quầy giao dịch Bưu điện Trung tâm Sài Gòn', 'Balon Greyjoy, CC0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Saigon_Central_Post_Office_%2814585530306%29.jpg/1920px-Saigon_Central_Post_Office_%2814585530306%29.jpg', 'Bưu điện Trung tâm Sài Gòn', 'Erwin Verbruggen, CC BY-SA 2.0'],
+  ['https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Post_office_in_Hoi_An%2CVietnam.jpg/1920px-Post_office_in_Hoi_An%2CVietnam.jpg', 'Bưu điện Hội An', 'Pauloleong2002, CC BY-SA 4.0']
+];
+const BG_SETS = [BG_GOI_Y.map(x => `https://images.unsplash.com/photo-${x}?w=1920&h=1080&fit=crop&q=80`), BG_VN.map(x => x[0])];
 const BG_NAMES = ['Ánh sáng', 'Sọc chéo', 'Chấm bi', 'Sóng tròn', 'Lưới', 'Cực quang'];
 const isoWeek = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7) };
 const bgImgs = (t = TH()) => String(t.anh || '').split(/[\s,]+/).filter(x => /^https:\/\//.test(x));
@@ -1735,7 +1747,7 @@ document.addEventListener('click', async e => {
     case 'a2Copy': { const ok = await copyText(location.href.split('#')[0]); toast(ok ? 'Đã chép link. Dán vào Safari/Chrome để mở.' : 'Không chép được, hãy chép link trên thanh địa chỉ.', !ok); break }
     case 'a2Install': { const ev = A2.ev; if (!ev) { a2Show(true); break } A2.ev = null; a2Hide(); try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') ls.set('dd_a2hs_done', true); else ls.set('dd_a2hs_until', Date.now() + 3 * 864e5) } catch (x) { a2Show(true) } break }
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
-    case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; el.value = BG_GOI_Y.map(x => `https://images.unsplash.com/photo-${x}?w=1920&h=1080&fit=crop&q=80`).join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền 8 ảnh gợi ý. Bấm Lưu cấu hình để áp dụng.'); break }
+    case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
     case 'saveCfg': { readCfg(); try { setTheme(await api('saveTheme', S.token, S.cfgDraft)); S.cfgDraft = null; render(); toast('Đã lưu cấu hình giao diện cho mọi máy') } catch (x) { const m = String(x.message || x); toast(/không hợp lệ: *saveTheme/i.test(m) ? 'Máy chủ Apps Script chưa có bản Code.gs mới (' + APP_VERSION + '). Hãy dán Code.gs mới và triển khai Phiên bản mới rồi lưu lại.' : m.replace(/^Error:\s*/, ''), 1) } break }

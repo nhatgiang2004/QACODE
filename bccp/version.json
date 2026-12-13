@@ -1,9 +1,10 @@
 {
  "version": "2026.12.13-5",
- "build": "d6bbf9eae9",
+ "build": "a8d827f22e",
  "date": "13/12/2026",
- "time": "cập nhật 21:04 13/12/2026",
+ "time": "cập nhật 21:15 13/12/2026",
  "notes": [
+  "Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)",
   "Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)",
   "Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ",
   "Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình",
