@@ -1,7 +1,10 @@
 {
- "version": "2026.12.13-4",
+ "version": "2026.12.13-5",
+ "build": "d6bbf9eae9",
  "date": "13/12/2026",
+ "time": "cập nhật 21:04 13/12/2026",
  "notes": [
+  "Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)",
   "Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ",
   "Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình",
   "Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)",

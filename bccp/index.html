@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "d6bbf9eae9";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -422,10 +422,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.13-4';
+const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1293,22 +1293,24 @@ function sysNotice() {
 }
 // ---- Phiên bản mới: đọc version.json cạnh index.html (GitHub), báo khi có bản mới hơn bản đang chạy ----
 function newVerBanner() {
-  const nv = S.newVer; if (!nv || nv.version.localeCompare(APP_VERSION, undefined, { numeric: true }) <= 0) return '';
-  return `<div class="nver">${ic('down')}<div><b>Đã có phiên bản mới ${esc(nv.version)}</b>${nv.date ? ` <small>(ngày ${esc(nv.date)})</small>` : ''}${(nv.notes || []).length ? `<ul>${nv.notes.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><button class="btn sm acc" data-a="reload">Cập nhật ngay</button></div>`;
+  const nv = S.newVer; if (!isNewer(nv)) return '';
+  return `<div class="nver">${ic('down')}<div><b>Đã có phiên bản mới ${esc(nv.version)}</b>${nv.time || nv.date ? ` <small>(${esc(nv.time || 'ngày ' + nv.date)})</small>` : ''}${(nv.notes || []).length ? `<ul>${nv.notes.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><button class="btn sm acc" data-a="reload">Cập nhật ngay</button></div>`;
 }
+// Có bản mới khi số phiên bản lớn hơn, hoặc cùng số phiên bản nhưng mã bản dựng (build) khác: mọi lần đẩy lên GitHub đều được báo
+const BUILD = window.DD_BUILD || '';
+const isNewer = v => !!v && !!v.version && (v.version.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0 || (v.version === APP_VERSION && !!v.build && !!BUILD && v.build !== BUILD));
 async function checkNewVersion() {
   if (!API_URL || !/^https?:/.test(location.protocol)) return;
   try {
     const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const v = await r.json(); if (!v || !v.version) return;
-    const had = S.newVer && S.newVer.version; S.newVer = v;
-    if (v.version.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0 && had !== v.version) { render(); toast('Đã có phiên bản mới ' + v.version + '. Bấm Cập nhật ngay.') }
+    const key = v.version + '|' + (v.build || ''), had = S.newVer && S.newVer._key; v._key = key; S.newVer = v;
+    if (isNewer(v) && had !== key) { render(); toast('Đã có phiên bản mới ' + v.version + '. Bấm Cập nhật ngay.') }
   } catch (e) {}
 }
-// Định kỳ: kiểm tra bản mới và thông báo hệ thống (10 phút/lần và mỗi khi quay lại app)
 let lastPoll = 0;
 function poll() { if (Date.now() - lastPoll < 60000) return; lastPoll = Date.now(); checkNewVersion(); if (LIVE) api('getTheme').then(t => { const o = JSON.stringify(TH()); setTheme(t); if (JSON.stringify(TH()) !== o && S.view !== 'cfg') render() }).catch(() => {}) }
-setInterval(poll, 10 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) poll() });
+setInterval(() => { if (!document.hidden) poll() }, 3 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) poll() }); window.addEventListener('focus', poll); window.addEventListener('online', poll);
 // Mở bản mới lần đầu: hiện "Có gì mới" một lần
 function whatsNew() {
   const seen = ls.get('dd_seen_ver'); ls.set('dd_seen_ver', APP_VERSION);
@@ -1380,6 +1382,7 @@ function verLine() {
 function verBanner() {
   const sv = S.serverVersion; if (!sv || sv === APP_VERSION) return '';
   const old = sv.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0;
+  if (!old && !(S.user && S.user.VaiTro === 'admin')) return ''; // máy chủ chậm hơn: chỉ quản trị viên cần biết
   // Đã bấm Tải lại mà vẫn bản cũ: file giao diện trên GitHub/Apps Script chưa được thay
   const stuck = old && ss.get('dd_reload_for') === sv, where = GAS ? 'file <b>Index</b> trong Apps Script' : 'file <b>index.html</b> trên GitHub';
   return `<div class="note ${old ? 'bad' : 'info'} verb">${ic(old ? 'alert' : 'info')}<span>${old
