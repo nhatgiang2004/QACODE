@@ -12,12 +12,12 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '28';
+const APP_VERSION = '29';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
   'id', 'name', 'url', 'repo', 'status', 'host', 'stack', 'desc',
-  'domainExpiry', 'version', 'notes', 'pinned', 'createdAt', 'updatedAt', 'logo'
+  'domainExpiry', 'version', 'notes', 'pinned', 'createdAt', 'updatedAt', 'logo', 'script'
 ];
 // Tên cột hiển thị trong Google Sheet (thứ tự giống HEADERS)
 const HEADER_LABELS = HEADERS.map(h => (h === 'repo' ? 'datas' : h));
@@ -513,6 +513,7 @@ function saveRecord_(input) {
       name: clean(input.name).slice(0, 80),
       url: clean(input.url),
       repo: clean(input.repo),
+      script: clean(input.script),
       status: STATUSES.indexOf(input.status) >= 0 ? input.status : 'dev',
       host: clean(input.host),
       stack: (input.stack || []).map(clean).filter(Boolean).slice(0, 12).join(', '),

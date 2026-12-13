@@ -188,9 +188,14 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('logo hiện ở thanh bên', (await p.locator('#brandMark img').count()) === 1);
 
   // admin vẫn thêm app được
-  await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO');
+  await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO'); await p.fill('#f-script', 'script.google.com/home/projects/KHO/edit');
   await p.click('#saveBtn'); await p.waitForTimeout(300);
   ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'), (await p.isVisible('#sheet')) ? 'form vẫn mở: ' + (await p.textContent('#formErr')) : 'form đã đóng');
+  { await p.waitForTimeout(300);
+    const kho = G.readAll_().find(a => a.name === 'Quản lý kho');
+    ok('lưu link Script vào sheet', !!kho && kho.script === 'https://script.google.com/home/projects/KHO/edit', kho && kho.script);
+    const tile = p.locator('#list .item', { hasText: 'Quản lý kho' }).first();
+    ok('ô app có nút Script đúng link', (await tile.locator('a.btn.script').count()) === 1 && (await tile.locator('a.btn.script').getAttribute('href')) === 'https://script.google.com/home/projects/KHO/edit'); }
   // bố cục màu
   ok('mặc định: bộ màu Xanh dương', G.readConfig_().theme === 'xanh_duong');
   await p.click('#sideSys'); await p.waitForTimeout(150);
