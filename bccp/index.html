@@ -298,13 +298,13 @@ tr.tot td{background:var(--soft);font-weight:600}
  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border:1px solid var(--line);border-radius:22px;z-index:20;padding:6px 4px;box-shadow:0 10px 30px rgba(16,27,42,.18),0 2px 6px rgba(16,27,42,.08)}
  .bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);padding:4px 0 2px;min-height:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
  .bnav .bi{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:99px;transition:background .2s,color .2s}
- .bnav .bi svg{width:22px;height:22px;stroke-width:2}
+ .bnav .bi svg{width:24px;height:24px;stroke-width:1.8}.bnav .bi .df{fill:currentColor;stroke:none;opacity:0;transition:opacity .2s}
  .bnav .bl{font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.1;white-space:nowrap;color:var(--ink);opacity:.7}
- .bnav button.on .bi{background:var(--priSoft);color:var(--pri)}.bnav button.on .bi svg{stroke-width:2.4}
+ .bnav button.on .bi{background:var(--priSoft);color:var(--pri)}.bnav button.on .bi svg{stroke-width:2}.bnav button.on .bi .df{opacity:.22}
  .bnav button.on .bl{color:var(--pri);opacity:1}
  .bnav .bdg{position:absolute;top:-3px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}
  .bnav .fab .bi{width:54px;height:54px;margin-top:-26px;border-radius:18px;background:linear-gradient(135deg,#f5b800,#ffcf3f);color:var(--nav);box-shadow:0 8px 18px rgba(245,184,0,.45),0 0 0 4px var(--card)}
- .bnav .fab .bi svg{width:26px;height:26px;stroke-width:2.6}
+ .bnav .fab .bi svg{width:26px;height:26px;stroke-width:2.2}
  .bnav .fab.on .bi{background:linear-gradient(135deg,var(--nav),var(--priBg));color:#fff;box-shadow:0 8px 18px rgba(11,47,87,.4),0 0 0 4px var(--card)}
  .bnav .fab .bl{opacity:1}
  /* Thẻ, chỉ số, bộ lọc */
@@ -1190,6 +1190,16 @@ function setTheme(t) { if (!t) return; S.theme = Object.assign({}, THEME_DEF, t)
 function loadTheme() { api('getTheme').then(t => { const old = JSON.stringify(TH()); setTheme(t); if (JSON.stringify(TH()) !== old && !S.user) render() }).catch(() => {}) }
 const logoHtml = () => { const t = TH(); return `<span class="logo">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ic('mail')}</span>` };
 applyTheme(TH());
+/* Bộ icon riêng cho dock điện thoại: nét mảnh, bo tròn; mục đang chọn có lớp nền tô màu (duotone) */
+const DOCK_IC = {
+  dash: '<path class="df" d="M4 13.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 10 13.5v5A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5z"/><rect x="4" y="4" width="6" height="5" rx="1.5"/><rect x="14" y="4" width="6" height="9" rx="1.5" class="df"/><rect x="14" y="16" width="6" height="4" rx="1.5"/><path d="M4 13.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 10 13.5v5A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5z"/><rect x="14" y="4" width="6" height="9" rx="1.5"/>',
+  mine: '<path class="df" d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/><path d="m8 5.2 8 4.6"/>',
+  compose: '<path d="M12 20h8"/><path d="M16.4 4.6a2 2 0 0 1 2.9 2.9L8 18.8 4 20l1.2-4z"/>',
+  contacts: '<rect class="df" x="5" y="3" width="15" height="18" rx="2.5"/><rect x="5" y="3" width="15" height="18" rx="2.5"/><circle cx="12.5" cy="10" r="2.6"/><path d="M8.5 17c.6-2 2.2-3 4-3s3.4 1 4 3M3 7.5h3M3 12h3M3 16.5h3"/>',
+  more: '<rect class="df" x="4" y="4" width="7" height="7" rx="2"/><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><circle cx="16.5" cy="16.5" r="3.5" class="df"/><circle cx="16.5" cy="16.5" r="3.5"/>',
+  me: '<circle class="df" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.6 18.4c1.2-2.2 3.1-3.3 5.4-3.3s4.2 1.1 5.4 3.3"/>'
+};
+const dockIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DOCK_IC[k] || ''}</svg>`;
 /* ============ KHUNG & ĐIỀU HƯỚNG ============ */
 const NAV = [
   { k: 'dash', l: 'Tổng quan', i: 'chart' },
@@ -1219,7 +1229,7 @@ function render() {
   <p class="ver side-ver" title="Ngày tạo ${APP_DATE}">v${APP_VERSION}<br>${APP_DATE}</p><div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${ROLE_NAME[S.user.VaiTro] || 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
   <div><header class="mtop">${logoHtml()}<div class="mt-t"><small>${esc(TH().ten)}${S.user.DonViNgan ? ' · ' + esc(S.user.DonViNgan) : ''}</small><b>${TITLES[S.view] || 'Đốc đơn hàng'}</b></div>${LIVE ? '' : '<span class="mt-demo">Xem thử</span>'}<button class="mt-av" data-view="me" aria-label="Tài khoản của tôi">${avatar(S.user.HoTen, S.user.TenDangNhap)}</button></header>
   <main class="content" id="app">${verBanner()}${VIEWS[S.view]()}</main></div>
-  <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${ic(n.k === 'compose' ? 'plus' : n.i)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
+  <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${dockIc(n.k)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
   if (S.view === 'compose') renderMsgs();
 }
 async function go(v) {
