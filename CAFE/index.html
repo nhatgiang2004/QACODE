@@ -140,6 +140,9 @@ input,textarea{font:inherit;font-size:16px;color:inherit}
 .xoay{width:36px;height:36px;border:4px solid var(--vien);border-top-color:var(--nau);border-radius:50%;margin:0 auto 14px;animation:x .8s linear infinite}
 @keyframes x{to{transform:rotate(360deg)}}
 .ghi{font-size:12px;color:var(--mo);text-align:center;margin:20px 16px 0}
+.pb-moi{position:fixed;top:0;left:0;right:0;z-index:45;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px);background:#1F6FB2;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.pb-moi span{flex:1}
+.pb-moi button{border:0;background:#fff;color:#1F6FB2;font-weight:700;border-radius:10px;padding:8px 12px}
 @media (min-width:700px){body{max-width:560px;margin:0 auto}.thanh,.ngan{max-width:560px;margin:0 auto}}
 </style>
 </head>
@@ -184,7 +187,7 @@ window.addEventListener('load', function () {
     hoaDon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
   };
   const KHO = 'goimon_' + B;
-  const PHIEN_BAN_TRANG = '2026.11.26-42';
+  const PHIEN_BAN_TRANG = '2026.12.13-44';
 
   let toastT;
   function toast(m, loai) { const t = $('#toast'); t.textContent = m; t.className = 'hien ' + (loai || ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, loai === 'loi' ? 5000 : 3000); }
@@ -519,6 +522,7 @@ window.addEventListener('load', function () {
     else if (a === 'themG') { const g = S.gio[+id]; if (g.sl < 20) g.sl++; veNgan(); renderMenu(); renderThanh(); }
     else if (a === 'botG') { const g = S.gio[+id]; if (--g.sl <= 0) S.gio.splice(+id, 1); veNgan(); renderMenu(); renderThanh(); }
     else if (a === 'gui') guiMon();
+    else if (a === 'taiLaiTrang') taiLaiTrang(id);
     else if (a === 'goiNV') moNgan('nv');
     else if (a === 'nvNhanh') { const o = $('#nv-gc'); o.value = (o.value ? o.value + ', ' : '') + id; }
     else if (a === 'guiNV') guiNV($('#nv-gc').value.trim());
@@ -526,7 +530,31 @@ window.addEventListener('load', function () {
     else if (a === 'xinTT') xinTT(id);
     else if (a === 'goiThem') { const l = $('.loc'); if (l) window.scrollTo({top: l.offsetTop, behavior: 'smooth'}); toast('Chọn món muốn gọi thêm rồi bấm "Gọi thêm" ở dưới cùng.', ''); }
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.dm) capNhat(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.dm) { capNhat(true); kiemPBTrang(); } });
+
+  /* ---------- Phiên bản mới của trang ----------
+     Mỗi 5 phút (và khi mở lại màn hình) đọc file phien-ban.json cạnh trang. Quán vừa cập nhật trang trên GitHub thì
+     hiện thanh "Đã có bản mới – Tải lại"; món đang chọn trong giỏ được giữ lại sau khi tải lại. */
+  let tKiemPB = 0;
+  const KHO_GIO = 'goimon_gio_' + B;
+  async function kiemPBTrang() {
+    if (Date.now() - tKiemPB < 300000) return;
+    tKiemPB = Date.now();
+    try {
+      const r = await fetch('phien-ban.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) return;
+      const v = String((await r.json()).phienBan || '');
+      if (!v || v === PHIEN_BAN_TRANG || $('#pb-moi')) return;
+      const d = document.createElement('div'); d.id = 'pb-moi'; d.className = 'pb-moi';
+      d.innerHTML = `<span>🆕 Trang gọi món đã có bản mới.</span><button data-act="taiLaiTrang" data-id="${esc(v)}">Tải lại</button>`;
+      document.body.appendChild(d);
+    } catch (e) { /* không đọc được: bỏ qua */ }
+  }
+  function taiLaiTrang(v) {
+    try { if (S.gio.length) sessionStorage.setItem(KHO_GIO, JSON.stringify(S.gio)); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('pb', v || Date.now()); location.replace(u.toString());
+  }
+  setInterval(() => { if (!document.hidden && S.dm) kiemPBTrang(); }, 60000);
 
   /* ---------- Khởi động ---------- */
   (async function () {
@@ -536,6 +564,10 @@ window.addEventListener('load', function () {
       try { S.dm = await goi({api: 'menu'}); } finally { clearTimeout(cham); }
       /* Mở lại trang (khách mới quét mã): không hiện các yêu cầu đã kết thúc của lượt khách trước */
       S.don = S.dm.don; S.yc = docYC().filter(y => !KET_THUC.test(y.TRANG_THAI)); donCu(S.don); luuYC();
+      /* Vừa tải lại để lấy bản mới: trả lại các món đang chọn (chỉ món còn bán) */
+      try { const g = JSON.parse(sessionStorage.getItem(KHO_GIO) || 'null'); sessionStorage.removeItem(KHO_GIO);
+        if (Array.isArray(g)) S.gio = g.filter(x => S.dm.sanPham.some(sp => sp.MA_SAN_PHAM === x.ma)); } catch (e) {}
+      setTimeout(kiemPBTrang, 15000);
       render(); if (S.yc.length) capNhat(); lich();
     } catch (e) { loiMan(e.message, e.kyThuat); }
   })();
