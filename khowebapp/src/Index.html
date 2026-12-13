@@ -282,6 +282,25 @@ tbody tr:hover td{background:var(--hover)}
 .btn.script{color:var(--s-pause);border-color:color-mix(in srgb,var(--s-pause) 45%,transparent);background:var(--s-pause-soft)}
 .btn.datas{color:var(--s-live);border-color:color-mix(in srgb,var(--s-live) 45%,transparent);background:var(--s-live-soft)}
 .btn.locked{color:var(--faint);border-style:dashed}
+.scan-row{display:flex;gap:10px;align-items:flex-start}
+.scan-row .btn{flex:none}
+.scan-row .hint{margin:0}
+.scan-box{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.scan-head{padding:10px 12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.scan-head b{color:var(--fg)}
+.scan-list{max-height:260px;overflow:auto}
+.scan-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.scan-item:last-child{border-bottom:0}
+.scan-item input{width:16px;height:16px;accent-color:var(--btn)}
+.scan-item .s-name{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scan-item .s-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scan-item .s-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.s-exact{background:var(--s-live-soft);color:var(--s-live)}
+.s-partial{background:var(--s-dev-soft);color:var(--s-dev)}
+.s-same{background:var(--sunk);color:var(--muted)}
+.scan-foot{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.scan-foot .spacer{flex:1}
+@media (max-width:640px){.scan-row{flex-direction:column}}
 .btn.script.nolink{opacity:.6;border-style:dashed;background:transparent}
 span.btn.script.nolink{cursor:default}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
@@ -633,7 +652,7 @@ body.gated .app{display:none}
     <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
     </a>
-    <span id="verLine">Phiên bản 31 · Cập nhật 13/12/2026</span>
+    <span id="verLine">Phiên bản 32 · Cập nhật 13/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -795,7 +814,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 31 · Cập nhật ngày 13/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 32 · Cập nhật ngày 13/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -913,6 +932,12 @@ body.gated .app{display:none}
     <div class="bg-prev" id="sysBgPrev"><div class="mini-card"><i style="width:40%;margin:0 auto"></i><i></i><i></i><i class="b"></i></div><span class="bg-note">Xem trước</span></div>
     <span class="hint">Ảnh phủ kín màn hình, khung đăng nhập nằm ở giữa. Chỉ hiện trên máy tính; điện thoại dùng nền trơn. Link Google Drive cần chia sẻ “Bất kỳ ai có đường liên kết”. Nên dùng ảnh ngang, rộng từ 1920px.</span>
   </div>
+  <div class="field">
+    <label class="flbl">Link Script của các app</label>
+    <div class="scan-row"><button class="btn script" type="button" id="scanBtn">Dò link Script</button>
+      <span class="hint">Tìm trong Google Drive của bạn các dự án Apps Script độc lập có tên trùng tên app, rồi gợi ý link để điền. Script tạo từ trong Google Sheet (Tiện ích mở rộng → Apps Script) không dò được, cần dán tay.</span></div>
+    <div class="scan-box" id="scanBox" hidden></div>
+  </div>
   <div class="err" id="sysErr" hidden></div>
   <div class="cfg-foot">
     <span class="spacer"></span>
@@ -998,9 +1023,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="31", APP_DATE="13/12/2026";
+const APP_VERSION="32", APP_DATE="13/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Nút Script luôn hiện ở mỗi app; app chưa có link thì nút mờ, quản trị viên bấm vào để dán link.";
+const WHATS_NEW="Cấu hình hệ thống có nút \"Dò link Script\": tự tìm dự án Apps Script trùng tên app trong Google Drive và điền link.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1942,7 +1967,7 @@ function openSys(){
   $("sys-logo").value=sysDraft.logo.indexOf("data:")===0?"":sysDraft.logo;
   $("sys-logo").placeholder=sysDraft.logo.indexOf("data:")===0?"Đang dùng ảnh đã tải lên":"Hoặc dán link ảnh logo (https:"+SL+"…, Google Drive)";
   $("sys-bg").value=sysDraft.loginBg;
-  $("sysErr").hidden=true;
+  $("sysErr").hidden=true; $("scanBox").hidden=true; $("scanBox").innerHTML=""; scanData=null;
   renderSysPreview(); renderSysColors();
   $("sysBg").hidden=false; $("sysDlg").hidden=false;
 }
@@ -1973,6 +1998,50 @@ async function saveSys(){
   finally{$("sysSave").disabled=false}
 }
 $("menuSys").onclick=openSys;
+/* ---------- Dò link Script (Cấu hình hệ thống) ---------- */
+let scanData=null;
+async function runScan(){
+  const box=$("scanBox"), btn=$("scanBtn");
+  btn.disabled=true; box.hidden=false; box.innerHTML=`<div class="scan-head">Đang tìm trong Google Drive…</div>`;
+  try{scanData=await server("scanScripts",getToken());renderScan()}
+  catch(e){
+    if(errMsg(e).indexOf("SESSION_EXPIRED")>=0){closeSys();sessionLost();return}
+    box.innerHTML=`<div class="scan-head">${I.lock} ${esc(explain(e))}</div>`;
+  }
+  finally{btn.disabled=false}
+}
+function renderScan(){
+  const d=scanData, box=$("scanBox");
+  const fresh=d.matches.filter(m=>!m.same);
+  let html=`<div class="scan-head">Tìm thấy <b>${d.projects}</b> dự án Apps Script độc lập · khớp <b>${d.matches.length}</b>/${d.apps} app`+(d.matches.length&&!fresh.length?" · tất cả đã có đúng link":"")+`</div>`;
+  if(!d.matches.length){
+    html+=`<div class="scan-head" style="border:0">Không có app nào trùng tên với dự án Apps Script độc lập. Các app tạo script từ trong Google Sheet cần dán link tay: mở file Datas → Tiện ích mở rộng → Apps Script → chép địa chỉ.</div>`;
+    box.innerHTML=html; return;
+  }
+  html+=`<div class="scan-list">`+d.matches.map((m,i)=>{
+    const tag=m.same?`<span class="s-tag s-same">Đã có</span>`:m.kind==="exact"?`<span class="s-tag s-exact">Trùng tên</span>`:`<span class="s-tag s-partial">Gần giống</span>`;
+    const checked=!m.same&&m.kind==="exact"&&!m.current;
+    const note=m.current&&!m.same?" · thay link đang có":"";
+    return `<label class="scan-item"><input type="checkbox" data-scan="${i}"${checked?" checked":""}${m.same?" disabled":""}>
+      <div style="min-width:0"><div class="s-name">${esc(m.name)}</div><div class="s-sub">Script: ${esc(m.scriptName)}${note}</div></div>${tag}</label>`;
+  }).join("")+`</div>`;
+  html+=`<div class="scan-foot"><span class="hint" style="margin:0">Kiểm tra lại rồi bấm điền. "Gần giống" chưa được chọn sẵn.</span><span class="spacer"></span><button class="btn primary sm" type="button" id="scanApply">Điền link đã chọn</button></div>`;
+  box.innerHTML=html;
+  $("scanApply").onclick=applyScan;
+}
+async function applyScan(){
+  const items=[...document.querySelectorAll("#scanBox [data-scan]:checked")].map(c=>{const m=scanData.matches[Number(c.dataset.scan)];return {id:m.id,url:m.url}});
+  if(!items.length){toast("Chưa chọn app nào");return}
+  $("scanApply").disabled=true;
+  try{
+    const r=await server("applyScripts",getToken(),items);
+    apply(r);
+    scanData.matches.forEach(m=>{if(items.some(x=>x.id===m.id)){m.same=true;m.current=m.url}});
+    renderScan(); toast("Đã điền link Script cho "+r.applied+" app");
+  }
+  catch(e){if(errMsg(e).indexOf("SESSION_EXPIRED")>=0){closeSys();sessionLost()}else toast("Không lưu được: "+explain(e))}
+}
+$("scanBtn").onclick=runScan;
 $("sideSys").onclick=e=>{e.preventDefault();openSys()};
 $("sysClose").onclick=closeSys; $("sysCancel").onclick=closeSys; $("sysBg").onclick=closeSys;
 $("sysSave").onclick=saveSys;

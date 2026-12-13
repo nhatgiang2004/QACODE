@@ -38,10 +38,13 @@ const props = new Map();
 global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: k => props.delete(k), getProperties: () => Object.fromEntries(props) }) };
 global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
 global.Utilities = { getUuid: () => crypto.randomUUID() };
+// Drive: 3 dự án Apps Script độc lập giả lập cho nút "Dò link Script"
+const fakeScripts = [['SCR_HR', 'Cong thong tin nhan su', 3], ['SCR_KHO2', 'Quản lý kho - bản 2', 2], ['SCR_X', 'Không liên quan', 1]];
+global.DriveApp = { searchFiles: q => { const l = fakeScripts.map(([id, name, t]) => ({ getId: () => id, getName: () => name, getLastUpdated: () => new Date(t * 1e12) })); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; } };
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, normalizeImage_, userFromToken_, getVersion, markSeen};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen};')();
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -60,11 +63,12 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   // ---------- máy chủ: chưa đăng nhập ----------
   const pub = G.payload_(null);
   ok('chưa đăng nhập: không có app nào', pub.apps.length === 0 && pub.requireLogin === true);
-  for (const [fn, args] of [['saveApp', ['', { name: 'x' }]], ['listStaff', ['']], ['saveStaff', ['', {}]], ['deleteStaff', ['', 'lan']]]) {
+  for (const [fn, args] of [['saveApp', ['', { name: 'x' }]], ['listStaff', ['']], ['saveStaff', ['', {}]], ['deleteStaff', ['', 'lan']], ['scanScripts', ['']], ['applyScripts', ['', [{ id: 'x', url: 'https://script.google.com/home/projects/X/edit' }]]]]) {
     try { G[fn](...args); ok(fn + ' khi chưa đăng nhập bị từ chối', false); } catch (e) { ok(fn + ' khi chưa đăng nhập bị từ chối', /SESSION_EXPIRED/.test(e.message)); }
   }
   // nhân viên không có quyền quản lý
   const lanTok = G.login('lan', 'nv1234').token;
+  try { G.scanScripts(lanTok); ok('nhân viên gọi scanScripts bị từ chối', false); } catch (e) { ok('nhân viên gọi scanScripts bị từ chối', /không có quyền/.test(e.message)); }
   try { G.listStaff(lanTok); ok('nhân viên gọi listStaff bị từ chối', false); } catch (e) { ok('nhân viên gọi listStaff bị từ chối', /không có quyền/.test(e.message)); }
   const lanP = G.getApps(lanTok);
   ok('máy chủ: nhân viên chưa được giao không nhận app nào', lanP.apps.length === 0, 'tổng app: ' + G.readAll_().length);
@@ -204,6 +208,20 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
       ok('bấm Script chưa có link: mở form, con trỏ ở ô Script', await p.isVisible('#sheet') && await p.evaluate(() => document.activeElement && document.activeElement.id === 'f-script'));
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     }
+  // Dò link Script trong Cấu hình hệ thống
+  await p.click('#sideSys'); await p.waitForTimeout(150);
+  await p.click('#scanBtn'); await p.waitForTimeout(400);
+  const scanItems = await p.locator('#scanBox .scan-item').count();
+  const hrRow = p.locator('#scanBox .scan-item', { hasText: 'Cổng thông tin nhân sự' });
+  const khoRow = p.locator('#scanBox .scan-item', { hasText: 'Quản lý kho' });
+  ok('dò Script: tìm thấy app trùng tên (bỏ dấu) và gần giống', scanItems === 2 && await hrRow.locator('.s-exact').count() === 1 && await khoRow.locator('.s-partial').count() === 1, scanItems + ' dòng');
+  ok('dò Script: trùng tên được chọn sẵn, gần giống thì không', await hrRow.locator('input').isChecked() && !(await khoRow.locator('input').isChecked()));
+  await p.click('#scanApply'); await p.waitForTimeout(400);
+  const hrApp = G.readAll_().find(a => a.name === 'Cổng thông tin nhân sự');
+  ok('dò Script: điền link vào sheet', hrApp && hrApp.script === 'https://script.google.com/home/projects/SCR_HR/edit', hrApp && hrApp.script);
+  ok('dò Script: không đụng app không được chọn', G.readAll_().find(a => a.name === 'Quản lý kho').script === 'https://script.google.com/home/projects/KHO/edit');
+  ok('dò Script: dòng đã điền chuyển sang "Đã có"', await hrRow.locator('.s-same').count() === 1);
+  await p.click('#sysCancel'); await p.waitForTimeout(200);
   // bố cục màu
   ok('mặc định: bộ màu Xanh dương', G.readConfig_().theme === 'xanh_duong');
   await p.click('#sideSys'); await p.waitForTimeout(150);

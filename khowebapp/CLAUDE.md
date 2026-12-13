@@ -42,6 +42,11 @@ python3 -c "import re;s=open('khowebapp/src/Index.html').read();print('<?',s.cou
 - **Menu** mở bảng trượt `#moreSheet` (`openMore`) chứa phần còn lại: lọc trạng thái, tên miền sắp hết hạn, Bộ màu giao diện, Cấu hình hệ thống, Quản lý nhân viên, Google Sheet, tải lại, đăng xuất. Chức năng mới cho điện thoại thêm vào đây, không thêm nút vào dock.
 - Chữ đậm hơn trên điện thoại (body 500, tiêu đề 800).
 
+## Nút Script và "Dò link Script"
+
+- Cột `script` (link mã nguồn) trong trang tính Apps. Nút Script luôn hiện với người đã đăng nhập; phân quyền như Datas. Chưa có link: nút mờ (admin bấm để mở form, con trỏ ở ô Script).
+- "Dò link Script" (Cấu hình hệ thống, chỉ admin): `scanScripts` tìm dự án Apps Script **độc lập** trong Drive (`DriveApp.searchFiles`) khớp tên app (bỏ dấu), chỉ trả gợi ý; `applyScripts` ghi link admin chọn. Script gắn vào Google Sheet không hiện trong Drive nên không dò được (giới hạn của Google). Lần đầu cần chạy `capQuyenDrive` trong trình soạn thảo để cấp quyền Drive.
+
 ## Trang tính
 
 `Apps` (cột `repo` hiển thị là `datas`), `NHAN_VIEN` (`tai_khoan, mat_khau, ho_ten, vai_tro, trang_thai, app_duoc_giao`), `CAU_HINH` (`bo_mau` — 7 bộ màu: xanh_duong (mặc định), xanh_la, cam, tim, do_buu_dien, xanh_ngoc, than_chi; `che_do_mau`, `logo` — link hoặc data:image ≤48k ký tự, `anh_nen_dang_nhap` — chỉ link, chỉ hiện trên máy tính).

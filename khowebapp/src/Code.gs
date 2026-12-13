@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '31';
+const APP_VERSION = '32';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -565,6 +565,84 @@ function normalizeImage_(v, driveSize, allowData) {
   return v;
 }
 
+/* ============================ Dò link Script ============================ */
+/*
+ * Google chỉ cho tìm các dự án Apps Script ĐỘC LẬP (tạo trên script.google.com) qua Drive.
+ * Script gắn vào Google Sheet (Tiện ích mở rộng → Apps Script) không hiện trong Drive nên không dò được.
+ * Lần đầu dùng: chạy hàm capQuyenDrive trong trình soạn thảo để cấp quyền đọc Drive.
+ */
+const SCRIPT_MIME = 'application/vnd.google-apps.script';
+const SCRIPT_EDIT_URL = 'https://script.google.com/home/projects/';
+
+/** Chuẩn hoá tên để so: bỏ dấu, chữ thường, bỏ ký tự đặc biệt */
+function normName_(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Danh sách dự án Apps Script độc lập trong Drive (tối đa 500, mới sửa trước) */
+function listScriptProjects_() {
+  const out = [];
+  let it;
+  try {
+    it = DriveApp.searchFiles('mimeType = "' + SCRIPT_MIME + '" and trashed = false');
+  } catch (e) {
+    throw new Error('Chưa cấp quyền đọc Google Drive. Mở trình soạn thảo Apps Script, chọn hàm capQuyenDrive rồi bấm Chạy và cho phép.');
+  }
+  while (it.hasNext() && out.length < 500) {
+    const f = it.next();
+    out.push({ id: f.getId(), name: f.getName(), updated: f.getLastUpdated().getTime() });
+  }
+  return out.sort((a, b) => b.updated - a.updated);
+}
+
+/**
+ * Dò link Script cho các app theo tên (chỉ admin). Không ghi gì: trả danh sách gợi ý để admin chọn.
+ * kind: 'exact' (trùng tên sau khi bỏ dấu) hoặc 'partial' (tên này chứa tên kia).
+ */
+function scanScripts(token) {
+  requireAdmin_(token);
+  const projects = listScriptProjects_().map(p => Object.assign(p, { key: normName_(p.name) }));
+  const matches = [];
+  readAll_().forEach(a => {
+    const key = normName_(a.name);
+    if (!key) return;
+    let best = projects.find(p => p.key === key), kind = 'exact';
+    if (!best) {
+      kind = 'partial';
+      best = projects.find(p => p.key.length >= 4 && key.length >= 4 && (p.key.indexOf(key) >= 0 || key.indexOf(p.key) >= 0));
+    }
+    if (!best) return;
+    const url = SCRIPT_EDIT_URL + best.id + '/edit';
+    matches.push({ id: a.id, name: a.name, scriptName: best.name, url: url, kind: kind,
+      current: a.script || '', same: a.script === url });
+  });
+  return { projects: projects.length, apps: readAll_().length, matches: matches };
+}
+
+/** Ghi các link Script admin đã chọn. items: [{id, url}] */
+function applyScripts(token, items) {
+  const user = requireAdmin_(token);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getSheet_();
+    const col = HEADERS.indexOf('script') + 1;
+    let n = 0;
+    (items || []).slice(0, 500).forEach(it => {
+      const url = String((it && it.url) || '');
+      if (url.indexOf(SCRIPT_EDIT_URL) !== 0) return;
+      const row = findRow_(sh, String(it.id || ''));
+      if (row > 0) { sh.getRange(row, col).setValue(url); n++; }
+    });
+    const out = payload_(user);
+    out.applied = n;
+    return out;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /** Tìm số dòng (1-based) theo id, trả 0 nếu không có */
 function findRow_(sh, id) {
   if (!id) return 0;
@@ -585,6 +663,14 @@ function kiemTra() {
   Logger.log('Số app: ' + apps.length);
   Logger.log('Cấu hình giao diện: ' + JSON.stringify(readConfig_()));
   Logger.log('Số tài khoản NHAN_VIEN: ' + staff.length + ' (admin: ' + staff.filter(s => s.role === 'admin').length + ')');
+}
+
+/** Chạy 1 lần trong trình soạn thảo để cấp quyền đọc Google Drive (cho nút "Dò link Script") */
+function capQuyenDrive() {
+  const it = DriveApp.searchFiles('mimeType = "' + SCRIPT_MIME + '" and trashed = false');
+  let n = 0;
+  while (it.hasNext() && n < 500) { it.next(); n++; }
+  Logger.log('Đã cấp quyền Drive. Tìm thấy ' + n + ' dự án Apps Script độc lập.');
 }
 
 /** Tạo 3 app ví dụ (chỉ khi trang tính Apps đang trống) */
