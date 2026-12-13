@@ -2,6 +2,7 @@
  "version": "2026.12.13-4",
  "date": "13/12/2026",
  "notes": [
+  "Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ",
   "Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình",
   "Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)",
   "Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới",

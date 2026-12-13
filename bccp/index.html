@@ -260,6 +260,14 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .bgo{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;color:var(--ink);text-align:center}
 .bgo i{display:block;position:relative;height:46px;border-radius:9px;overflow:hidden;min-height:0;padding:0}.bgo i .l2bg{position:absolute;inset:0}
 .bgo i.bgauto{background:linear-gradient(90deg,var(--nav) 0 33%,var(--priBg) 33% 66%,var(--pri2) 66%)}.bgo.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}
+.anhw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:start}.anhw textarea{min-height:150px;font-size:12px}
+.anhpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow:auto}
+.anht{position:relative;margin:0;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:var(--line,#e3e8ef);border:2px solid transparent}.anht.on{border-color:var(--priBg)}
+.anht img{width:100%;height:100%;object-fit:cover;display:block}.anht figcaption{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.anht.on figcaption{background:var(--priBg)}.anhx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer}
+.anht em{display:none}.anht.err img{display:none}.anht.err em{display:grid;place-items:center;position:absolute;inset:0;font-size:11px;font-style:normal;color:#b42318;text-align:center;padding:4px}
+.anhe{font-size:13px;color:var(--mut,#667085);border:1px dashed var(--line,#d0d5dd);border-radius:10px;padding:12px;height:100%;display:grid;place-items:center;text-align:center}
+@media(max-width:560px){.anhw{grid-template-columns:1fr}.anhw textarea{min-height:110px}}
 .cfprev{position:relative;overflow:hidden;min-height:0}.cfprev .l2bg{position:absolute;inset:0}
 .sysn{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:14px;margin:0 0 12px;font-size:14.5px;line-height:1.45;position:relative}
 .sysn svg{flex:none;width:20px;height:20px;margin-top:1px}.sysn .sx{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:inherit;opacity:.7;padding:0 4px}
@@ -417,7 +425,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-4';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1156,6 +1164,13 @@ function viewMe() {
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${extCard()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
+// Ảnh nền đã chọn: hiện ảnh nhỏ bên cạnh ô link, đánh dấu ảnh của tuần này, bấm × để bỏ
+const anhThumb = u => /images\.unsplash\.com/.test(u) ? u.replace(/([?&])w=\d+/, '$1w=320').replace(/([?&])h=\d+/, '$1h=180').replace(/([?&])q=\d+/, '$1q=60') : u;
+function anhPv(t) {
+  const L = bgImgs(t), cur = L.length ? isoWeek() % L.length : -1;
+  if (!L.length) return `<div class="anhe">Chưa có ảnh nào. Dán link vào ô bên cạnh hoặc bấm “Dùng bộ 8 ảnh gợi ý”.</div>`;
+  return L.map((u, i) => `<figure class="anht${i === cur ? ' on' : ''}"><img src="${esc(anhThumb(u))}" alt="Ảnh nền ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"><figcaption>${i + 1}${i === cur ? ' · tuần này' : ''}</figcaption><span class="anhx" role="button" tabindex="0" data-anhdel="${i}" aria-label="Bỏ ảnh ${i + 1}">×</span><em>Không mở được ảnh</em></figure>`).join('');
+}
 function viewCfg() {
   const t = S.cfgDraft || (S.cfgDraft = TH());
   return `${head('Cấu hình hệ thống', 'Màu giao diện, logo và tên app. Áp dụng cho mọi máy, kể cả màn hình đăng nhập.')}
@@ -1163,8 +1178,8 @@ function viewCfg() {
   <div class="sw">${THEME_PRESETS.map(([n, c]) => `<button type="button" class="swb${t.mau.toLowerCase() === c ? ' on' : ''}" data-swatch="${c}" style="--c:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
   <label for="cf_mau">Màu tự chọn</label><div class="row"><input id="cf_mau" type="color" value="${esc(t.mau)}" style="width:64px;height:44px;padding:4px"><input id="cf_mauhex" value="${esc(t.mau)}" style="width:140px" aria-label="Mã màu"></div>
   <label>Nền màn hình đăng nhập</label><div class="bgp">${[['tuan', 'Tự đổi mỗi tuần'], ...BG_NAMES.map((n, i) => [String(i), n])].map(([k, n]) => `<button type="button" class="bgo${String(t.nen || 'tuan') === k ? ' on' : ''}" data-bgpick="${k}"><i class="${k === 'tuan' ? 'bgauto' : 'login2 bgw' + k}"><span class="l2bg"></span></i><span>${n}</span></button>`).join('')}</div>
-  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><textarea id="cf_anh" rows="3" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-a="bgSuggest">${ic('plus', 'width:16px;height:16px')}Dùng bộ 8 ảnh gợi ý (bưu chính)</button></div>
-  <small class="hint">Có ảnh thì dùng ảnh thay cho mẫu nền. Nhiều ảnh thì mỗi tuần hiện 1 ảnh (tuần này: ảnh số ${bgImgs(t).length ? isoWeek() % bgImgs(t).length + 1 : '–'}). Ảnh ngang, cỡ khoảng 1920×1080, có thể tải lên kho docdon rồi dán link.</small>
+  <label for="cf_anh">Link ảnh nền (tuỳ chọn, mỗi dòng 1 link)</label><div class="anhw"><textarea id="cf_anh" rows="5" wrap="off" placeholder="https://…/nen1.jpg&#10;https://…/nen2.jpg">${esc(t.anh || '')}</textarea><div id="cfAnhPv" class="anhpv">${anhPv(t)}</div></div><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-a="bgSuggest">${ic('plus', 'width:16px;height:16px')}Dùng bộ 8 ảnh gợi ý (bưu chính)</button></div>
+  <small class="hint">Có ảnh thì dùng ảnh thay cho mẫu nền. Nhiều ảnh thì mỗi tuần hiện 1 ảnh (ảnh viền màu ở bên cạnh là ảnh tuần này, bấm × để bỏ ảnh). Ảnh ngang, cỡ khoảng 1920×1080, có thể tải lên kho docdon rồi dán link.</small>
   <small class="hint">Tuần này (tuần ${isoWeek()}) đang dùng mẫu <b>${BG_NAMES[isoWeek() % BG_NAMES.length]}</b> nếu để tự đổi.</small>
   <label for="cf_ten">Tên app</label><input id="cf_ten" value="${esc(t.ten)}" maxlength="40">
   <label for="cf_phu">Dòng phụ (tên đơn vị)</label><input id="cf_phu" value="${esc(t.phu)}" maxlength="60">
@@ -1577,7 +1592,7 @@ document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'cf_mau' || id === 'cf_mauhex') { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { (id === 'cf_mau' ? $('cf_mauhex') : $('cf_mau')).value = v.toLowerCase(); readCfg(); S.cfgDraft.mau = v.toLowerCase(); applyTheme(S.cfgDraft); document.querySelectorAll('.swb').forEach(b => b.classList.toggle('on', b.dataset.swatch === v.toLowerCase())) } return }
   if (/^cf_(ten|phu|logo|tbtext|tbmuc)$/.test(id)) { readCfg(); return }
-  if (id === 'cf_anh') { readCfg(); const pv = document.querySelector('.cfprev .l2bg'); if (pv) pv.outerHTML = `<div class="l2bg" aria-hidden="true"${bgStyle(S.cfgDraft)}></div>`; return }
+  if (id === 'cf_anh') { readCfg(); const pv = document.querySelector('.cfprev .l2bg'); if (pv) pv.outerHTML = `<div class="l2bg" aria-hidden="true"${bgStyle(S.cfgDraft)}></div>`; const ap = $('cfAnhPv'); if (ap) ap.innerHTML = anhPv(S.cfgDraft); return }
   if (/^m_\d$/.test(id) && S.draft) { const i = +id.slice(2); (S.draft._edit = S.draft._edit || {})[i] = e.target.value; autoGrow(e.target); if (!e.target.closest('.msg').querySelector('.edn')) keepFocus(id, renderMsgs); return }
   if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
   if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
@@ -1607,6 +1622,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('click', async e => {
+  { const dx = e.target.closest('[data-anhdel]'); if (dx) { const el = $('cf_anh'), L = bgImgs({ anh: el.value }); L.splice(+dx.dataset.anhdel, 1); el.value = L.join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); return } }
   if (e.target.closest('a[data-bm]')) { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang, rồi bấm nó khi đang mở vận đơn trên bccp'); return }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
