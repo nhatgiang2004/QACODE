@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "6cafa73bce";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "eb59129333";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,7 +278,7 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .nver>svg{flex:none;width:22px;height:22px;margin-top:2px}.nver>div{flex:1 1 200px}.nver ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;opacity:.92}.nver small{opacity:.8}.nver .btn{flex:none;align-self:center;margin-left:auto}
 .l2card .sysn,.l2card .nver{margin:-8px 0 16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#101b2a;color:#fff;padding:12px 18px;border-radius:12px;transition:.25s;pointer-events:none;font-size:14.5px;max-width:92vw;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-.toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}
+.toast.show{transform:translate(-50%,0);opacity:1}.toast.err{background:#b71c1c}.toast.info{background:var(--priBg);color:#fff}
 @media(prefers-reduced-motion:reduce){.toast,.btn,input{transition:none}}
 
 .dbl{margin:8px 0 10px;padding-left:22px;color:var(--ink);font-size:14px}.dbl li{margin:2px 0}
@@ -463,7 +463,8 @@ const STAT_CLASS = {'Đang đốc':'b-wait','Đã phát thành công':'b-ok','Ch
 const ss = {get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 let S = { token: ls.get('dd_token') || ss.get('dd_token'), user: null, templates: null, statuses: [], orders: [], view: 'dash', draft: null, stats: null, users: null, allOrders: null };
 
-let tt; function toast(s, err) { const t = $('toast'); t.textContent = s; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', err ? 7000 : 2600) }
+// toast(s): thông báo ngắn; toast(s, 1): lỗi (đỏ); toast(s, 'info'): thông báo kết quả (xanh, để lâu hơn)
+let tt; function toast(s, err) { const t = $('toast'), info = err === 'info'; t.textContent = s; t.className = 'toast show' + (info ? ' info' : err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', info ? 6500 : err ? 7000 : 2600) }
 async function call(fn, ...args) {
   try { return await api(fn, S.token, ...args) }
   catch (e) {
@@ -713,7 +714,7 @@ function renderMsgs() {
   const v = vars(o);
   $('days').innerHTML = o.NgayDenBCP ? `<div class="days"><b>${esc(v.songay)}</b><span>ngày kể từ khi đến BCP (${esc(v.ngayden)})<br>${(o.DienBienSau || '').trim() ? 'có diễn biến mới, xem danh sách bên dưới' : 'chưa có trạng thái phát mới'}</span></div>` : '';
   const db = (o.DienBienSau || '').split(/;\s*/).filter(Boolean);
-  $('dienbien').innerHTML = db.length ? `<div class="note bad" style="display:block"><b>${ic('alert', 'width:16px;height:16px;vertical-align:-3px')} Có ${db.length} trạng thái mới sau mốc ngày đến:</b><ol class="dbl">${db.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="btn sm" data-a="addDB">Đưa diễn biến vào nội dung hỗ trợ</button></div>` : '';
+  $('dienbien').innerHTML = db.length ? `<div class="note info" style="display:block"><b>${ic('info', 'width:16px;height:16px;vertical-align:-3px')} Có ${db.length} trạng thái mới sau mốc ngày đến:</b><ol class="dbl">${db.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="btn sm" data-a="addDB">Đưa diễn biến vào nội dung hỗ trợ</button></div>` : '';
   const sug = contactsFor(o.DiaChi);
   $('ctSug').innerHTML = sug.length ? `<h3 class="grp">Danh bạ ${esc(sug[0]['Tên tỉnh'])} <span>${sug.length}</span></h3>${sug.slice(0, 6).map(c => { const p = phoneOf(c); return `<div class="crow">${avatar(c['Họ và tên'], c['Họ và tên'] + c['Tên tỉnh'])}<div><b>${esc(c['Họ và tên'])}</b><small>${esc(c['Chức danh'] || '')}${p ? ' · ' + esc(phoneFmt(p)) : ''}</small></div>${p ? `<button class="btn sm pri" data-call="${esc(p)}" aria-label="Gọi ${esc(c['Họ và tên'])}">${ic('phone', 'width:16px;height:16px')}</button><button class="btn sm zalo" data-zalo="${esc(zaloPhone(p))}" aria-label="Zalo ${esc(c['Họ và tên'])}">${ZALO_IC}</button><button class="btn sm viber" data-viber="${esc(p)}" aria-label="Viber ${esc(c['Họ và tên'])}">${VIBER_IC}</button>` : ''}</div>` }).join('')}` : '';
   for (const k in FIXED) { const el = $('f_' + k); if (el) el.classList.toggle('miss', !String(o[k] || '').trim()) }
@@ -1530,7 +1531,7 @@ function doParse(raw) {
 
       if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
       Object.assign(S.draft, r); const n = Object.keys(r).length;
-      S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
+      S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
       render(); $('raw').value = raw;
 }
 /* ============ NÚT "GỬI SANG ĐỐC ĐƠN" TRÊN TRANG BCCP ============
@@ -1661,7 +1662,7 @@ async function traceFallback(o) {
   const ok = await copyText(o.MaVanDon);
   window.open(TRACE_URL, 'bccp');
   S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; if (S.view !== 'compose') go('compose'); else render();
-  toast((!extVer() && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Máy này chưa cài tiện ích bccp nên app chưa tự tra được (cài ở mục Tôi). ' : '') + `${ok ? 'Đã chép mã ' + o.MaVanDon + ' và mở' : 'Đã mở'} trang Định vị bccp. Dán mã vào ô tra cứu, bấm tra cứu, rồi quay lại bấm “Lấy dữ liệu” để cập nhật.` + (extVer() && !canTrace() ? ' Cập nhật tiện ích lên bản 1.1 (mục Tôi) để app tự tra.' : ''), 1);
+  toast((!extVer() && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Máy này chưa cài tiện ích bccp nên app chưa tự tra được (cài ở mục Tôi). ' : '') + `${ok ? 'Đã chép mã ' + o.MaVanDon + ' và mở' : 'Đã mở'} trang Định vị bccp. Dán mã vào ô tra cứu, bấm tra cứu, rồi quay lại bấm “Lấy dữ liệu” để cập nhật.` + (extVer() && !canTrace() ? ' Cập nhật tiện ích lên bản 1.1 (mục Tôi) để app tự tra.' : ''), 'info');
 }
 function busyBtn(b, on, label) { if (!b) return; b.disabled = on; if (on) { b.dataset.l = b.innerHTML; b.innerHTML = `${ic('clock', 'width:16px;height:16px')}${label}` } else if (b.dataset.l) b.innerHTML = b.dataset.l }
 async function traceOrder(o, b) {
@@ -1672,7 +1673,7 @@ async function traceOrder(o, b) {
     const r = await extTrace(o.MaVanDon);
     if (!r.ok) return traceFail(r, o.MaVanDon);
     const x = await applyTrace(o, r.text);
-    toast(traceMsg(o, x), x.moi ? 0 : 0); render();
+    toast(traceMsg(o, x), 'info'); render();
   } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
   finally { busyBtn(b, false) }
 }
@@ -1688,7 +1689,7 @@ async function traceDraft(b) {
   fillFrom(r.text);
   const moi = (S.draft.TrangThaiBCCP && S.draft.TrangThaiBCCP !== truoc.bccp) || S.draft.TrangThai !== truoc.tt;
   if (S.draft.ID && moi) { try { await saveDraft(true); render() } catch (e) { return toast(String(e.message || e), 1) } }
-  toast(traceMsg(S.draft, { moi, bccp: S.draft.TrangThaiBCCP, tu: truoc.tt, sang: S.draft.TrangThai }) + (moi && S.draft.ID ? ' Đã lưu.' : ''));
+  toast(traceMsg(S.draft, { moi, bccp: S.draft.TrangThaiBCCP, tu: truoc.tt, sang: S.draft.TrangThai }) + (moi && S.draft.ID ? ' Đã lưu.' : ''), 'info');
 }
 // Tra lại lần lượt các đơn đang đốc trong danh sách đang xem
 function traceAllBtn(list) {
@@ -1710,7 +1711,7 @@ async function traceAll() {
     try { const x = await applyTrace(o, r.text); if (x.moi) S.tracing.moi.push(traceMsg(o, x)) } catch (e) { S.tracing.loi++ }
   }
   const t = S.tracing; S.tracing = null; render(); if (t && t.fail && t.fail[0].diag) traceFail(...t.fail);
-  if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), !!t.err);
+  if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), t.err ? 1 : 'info');
 }
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
