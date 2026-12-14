@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "fca51956f7";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "b1d542b992";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -260,6 +260,7 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .bgo{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;color:var(--ink);text-align:center}
 .bgo i{display:block;position:relative;height:46px;border-radius:9px;overflow:hidden;min-height:0;padding:0}.bgo i .l2bg{position:absolute;inset:0}
 .bgo i.bgauto{background:linear-gradient(90deg,var(--nav) 0 33%,var(--priBg) 33% 66%,var(--pri2) 66%)}.bgo.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}
+.trdp{max-height:220px;overflow:auto;font-size:11px;background:var(--bg2,#f2f4f7);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
 .anhw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:start}.anhw textarea{min-height:150px;font-size:12px}
 .anhpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow:auto}
 .anht{position:relative;margin:0;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:var(--line,#e3e8ef);border:2px solid transparent}.anht.on{border-color:var(--priBg)}
@@ -1619,8 +1620,20 @@ const TRACE_ERR = {
   NEED_LOGIN: 'Trang bccp đang yêu cầu đăng nhập. Đã mở tab bccp: hãy đăng nhập, rồi bấm Tra bccp lại.',
   NO_INPUT: 'Không thấy ô nhập mã trên trang Định vị bccp. Đã mở tab bccp để bạn kiểm tra.',
   NO_RESULT: 'bccp không trả kết quả cho vận đơn này.', TIMEOUT_BCCP: 'bccp phản hồi quá lâu, hãy thử lại sau.',
+  EXT_ERR: 'Tiện ích gặp lỗi khi tra cứu.',
   RELOAD: 'Tiện ích vừa được cập nhật, hãy tải lại trang Đốc đơn (F5) rồi bấm lại.', TIMEOUT: 'Tiện ích không phản hồi, hãy tải lại trang Đốc đơn (F5) rồi bấm lại.'
 };
+// Tra không được: hiện hộp báo lỗi kèm thông tin trang bccp (không có mật khẩu) để chép gửi quản trị viên
+function traceFail(r, code) {
+  const msg = TRACE_ERR[r.error] || ('Không tra được trên bccp: ' + r.error);
+  if (!r.diag) return toast(msg, 1);
+  S.traceDiag = `Đốc đơn ${APP_VERSION} · vận đơn ${code} · lỗi ${r.error}\n${msg}\n${r.diag}`;
+  const old = $('trd'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'trd';
+  el.innerHTML = `<div class="a2bg" data-trdoff="1"></div><div class="a2" role="dialog" aria-modal="true"><button class="a2x" data-trdoff="1" aria-label="Đóng">×</button><div class="a2h"><span class="a2i">${ic('alert')}</span><div><h2>Chưa tự tra được trên bccp</h2><p>${esc(msg)}</p></div></div><p class="hint">Bấm <b>Chép thông tin lỗi</b> rồi dán gửi quản trị viên. Nội dung chỉ mô tả các ô và nút trên trang bccp, không có mật khẩu.</p><pre class="trdp">${esc(r.diag.slice(0, 1500))}</pre><div class="a2b"><button class="btn pri" data-a="copyDiag">${ic('copy')}Chép thông tin lỗi</button><button class="btn" data-trdoff="1">Đóng</button></div></div>`;
+  document.body.appendChild(el);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-trdoff]')) { const w = $('trd'); if (w) w.remove() } });
 // Gộp kết quả tra cứu mới vào đơn đã lưu; có thay đổi thì lưu lên máy chủ
 async function applyTrace(o, text) {
   const { r } = parsePaste(text);
@@ -1641,7 +1654,7 @@ async function traceFallback(o) {
   const ok = await copyText(o.MaVanDon);
   window.open(TRACE_URL, 'bccp');
   S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; if (S.view !== 'compose') go('compose'); else render();
-  toast(`${ok ? 'Đã chép mã ' + o.MaVanDon + ' và mở' : 'Đã mở'} trang Định vị bccp. Dán mã vào ô tra cứu, bấm tra cứu, rồi quay lại bấm “Lấy dữ liệu” để cập nhật.` + (extVer() && !canTrace() ? ' Cập nhật tiện ích lên bản 1.1 (mục Tôi) để app tự tra.' : ''), 1);
+  toast((!extVer() && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Máy này chưa cài tiện ích bccp nên app chưa tự tra được (cài ở mục Tôi). ' : '') + `${ok ? 'Đã chép mã ' + o.MaVanDon + ' và mở' : 'Đã mở'} trang Định vị bccp. Dán mã vào ô tra cứu, bấm tra cứu, rồi quay lại bấm “Lấy dữ liệu” để cập nhật.` + (extVer() && !canTrace() ? ' Cập nhật tiện ích lên bản 1.1 (mục Tôi) để app tự tra.' : ''), 1);
 }
 function busyBtn(b, on, label) { if (!b) return; b.disabled = on; if (on) { b.dataset.l = b.innerHTML; b.innerHTML = `${ic('clock', 'width:16px;height:16px')}${label}` } else if (b.dataset.l) b.innerHTML = b.dataset.l }
 async function traceOrder(o, b) {
@@ -1650,7 +1663,7 @@ async function traceOrder(o, b) {
   busyBtn(b, true, 'Đang tra…');
   try {
     const r = await extTrace(o.MaVanDon);
-    if (!r.ok) return toast(TRACE_ERR[r.error] || ('Không tra được trên bccp: ' + r.error), 1);
+    if (!r.ok) return traceFail(r, o.MaVanDon);
     const x = await applyTrace(o, r.text);
     toast(traceMsg(o, x), x.moi ? 0 : 0); render();
   } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
@@ -1663,7 +1676,7 @@ async function traceDraft(b) {
   busyBtn(b, true, 'Đang tra…');
   const r = await extTrace(o.MaVanDon).catch(e => ({ ok: false, error: String(e) }));
   busyBtn(b, false);
-  if (!r.ok) return toast(TRACE_ERR[r.error] || ('Không tra được trên bccp: ' + r.error), 1);
+  if (!r.ok) return traceFail(r, o.MaVanDon);
   const truoc = { tt: o.TrangThai, bccp: o.TrangThaiBCCP };
   fillFrom(r.text);
   const moi = S.draft.TrangThaiBCCP && S.draft.TrangThaiBCCP !== truoc.bccp;
@@ -1686,10 +1699,10 @@ async function traceAll() {
     S.tracing.i++; render();
     const o = (S.allOrders || []).find(x => x.ID === o0.ID) || S.orders.find(x => x.ID === o0.ID) || o0;
     const r = await extTrace(o.MaVanDon);
-    if (!r.ok) { if (r.error === 'NEED_LOGIN' || r.error === 'NO_INPUT' || r.error === 'RELOAD' || r.error === 'TIMEOUT') { S.tracing.err = TRACE_ERR[r.error]; S.tracing.i--; break } S.tracing.loi++; continue }
+    if (!r.ok) { if (r.error === 'NEED_LOGIN' || r.error === 'NO_INPUT' || r.error === 'RELOAD' || r.error === 'TIMEOUT') { S.tracing.err = TRACE_ERR[r.error]; S.tracing.i--; S.tracing.fail = [r, o.MaVanDon]; break } S.tracing.loi++; continue }
     try { const x = await applyTrace(o, r.text); if (x.moi) S.tracing.moi.push(traceMsg(o, x)) } catch (e) { S.tracing.loi++ }
   }
-  const t = S.tracing; S.tracing = null; render();
+  const t = S.tracing; S.tracing = null; render(); if (t && t.fail && t.fail[0].diag) traceFail(...t.fail);
   if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), !!t.err);
 }
 /* ============ SỰ KIỆN ============ */
@@ -1848,6 +1861,7 @@ document.addEventListener('click', async e => {
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
     case 'traceDraft': traceDraft(e.target.closest('button')); break;
     case 'traceAll': traceAll(); break;
+    case 'copyDiag': { const ok = await copyText(S.traceDiag || ''); toast(ok ? 'Đã chép thông tin lỗi. Dán gửi quản trị viên (Zalo, Viber).' : 'Không chép được, hãy chụp màn hình gửi quản trị viên', !ok); break }
     case 'traceStop': if (S.tracing) S.tracing.stop = true; break;
     case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
