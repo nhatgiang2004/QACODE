@@ -1,0 +1,20 @@
+{
+ "version": "2026.12.13-5",
+ "build": "fca51956f7",
+ "date": "13/12/2026",
+ "time": "cập nhật 16:45 14/12/2026",
+ "notes": [
+  "Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)",
+  "Nút tra lại cùng lúc tất cả đơn đang đốc",
+  "Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)",
+  "Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)",
+  "Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ",
+  "Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình",
+  "Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)",
+  "Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới",
+  "Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)",
+  "Thông báo khi có phiên bản mới, kèm nội dung thay đổi",
+  "Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản",
+  "App chuyển sang kho GitHub docdon"
+ ]
+}
