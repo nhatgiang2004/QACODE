@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "eb59129333";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "3b7ebf8c03";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -260,6 +260,10 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 .bgo{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;color:var(--ink);text-align:center}
 .bgo i{display:block;position:relative;height:46px;border-radius:9px;overflow:hidden;min-height:0;padding:0}.bgo i .l2bg{position:absolute;inset:0}
 .bgo i.bgauto{background:linear-gradient(90deg,var(--nav) 0 33%,var(--priBg) 33% 66%,var(--pri2) 66%)}.bgo.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}
+#trp{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:45;width:min(440px,92vw);background:var(--priBg);color:#fff;border-radius:14px;padding:10px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#trp .trph{display:flex;align-items:center;gap:8px}#trp .trph{gap:12px}#trp .trph b{flex:1;font-size:14.5px;line-height:1.3}#trp .trph b small{font-weight:500;opacity:.9;font-size:12.5px}#trp .trpp{font-size:26px;font-weight:800;min-width:72px;font-variant-numeric:tabular-nums}#trp .btn{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
+#trp .trpb{height:6px;background:rgba(255,255,255,.25);border-radius:4px;margin:8px 0 6px;overflow:hidden}#trp .trpb i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .3s}#trp small{font-size:12.5px;opacity:.92}
+@media(min-width:900px){#trp{bottom:24px;left:auto;right:24px;transform:none}}
 .trdp{max-height:220px;overflow:auto;font-size:11px;background:var(--bg2,#f2f4f7);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
 .anhw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:start}.anhw textarea{min-height:150px;font-size:12px}
 .anhpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow:auto}
@@ -426,7 +430,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1695,22 +1699,31 @@ async function traceDraft(b) {
 function traceAllBtn(list) {
   if (!canTrace()) return '';
   const n = (list || []).filter(o => o.TrangThai === 'Đang đốc' && o.MaVanDon).length; if (!n) return '';
-  return S.tracing ? `<button class="btn" data-a="traceStop">${ic('clock')}Đang tra ${S.tracing.i}/${S.tracing.n} · Dừng</button>` : `<button class="btn acc" data-a="traceAll" title="Tra lại trên bccp tất cả đơn đang đốc trong danh sách">${ic('search')}Tra bccp ${n} đơn đang đốc</button>`;
+  return S.tracing ? `<button class="btn" data-a="traceStop">${ic('clock')}Đã tra ${S.tracing.n ? Math.floor((S.tracing.xong || 0) / S.tracing.n * 100) : 0}% · Dừng</button>` : `<button class="btn acc" data-a="traceAll" title="Tra lại trên bccp tất cả đơn đang đốc trong danh sách">${ic('search')}Tra bccp ${n} đơn đang đốc</button>`;
+}
+// Thanh tiến độ khi tra nhiều đơn: đang tra x/n, mã đang tra, số đơn có thông tin mới, nút Dừng (hiện ở mọi trang)
+function traceProg() {
+  const t = S.tracing; let el = $('trp');
+  if (!t) { if (el) el.remove(); return }
+  if (!el) { el = document.createElement('div'); el.id = 'trp'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el) }
+  const xong = t.xong || 0, pct = t.n ? Math.floor(xong / t.n * 100) : 0;
+  el.innerHTML = `<div class="trph"><span class="trpp">${pct}%</span><b>Hoàn thành tra bccp<br><small>Đã tra ${xong}/${t.n} đơn</small></b><button class="btn sm" data-a="traceStop"${t.stop ? ' disabled' : ''}>${t.stop ? 'Đang dừng…' : 'Dừng'}</button></div><div class="trpb"><i style="width:${pct}%"></i></div><small>${t.ma ? 'Đang tra ' + esc(t.ma) + ' · ' : ''}${t.moi.length} đơn có thông tin mới${t.loi ? ' · ' + t.loi + ' đơn không tra được' : ''}</small>`;
 }
 async function traceAll() {
   if (S.tracing || !canTrace()) return;
   const src = S.view === 'mine' && !isMgr() ? S.orders.filter(o => match(o, S.filter || {})) : (S.allOrders || S.orders);
   const list = src.filter(o => o.TrangThai === 'Đang đốc' && o.MaVanDon);
-  S.tracing = { i: 0, n: list.length, moi: [], loi: 0 }; render();
+  S.tracing = { i: 0, xong: 0, n: list.length, moi: [], loi: 0 }; traceProg(); render();
   for (const o0 of list) {
     if (!S.tracing || S.tracing.stop) break;
-    S.tracing.i++; render();
+    S.tracing.i++; S.tracing.ma = o0.MaVanDon; traceProg(); render();
     const o = (S.allOrders || []).find(x => x.ID === o0.ID) || S.orders.find(x => x.ID === o0.ID) || o0;
     const r = await extTrace(o.MaVanDon);
-    if (!r.ok) { if (r.error === 'NEED_LOGIN' || r.error === 'NO_INPUT' || r.error === 'RELOAD' || r.error === 'TIMEOUT') { S.tracing.err = TRACE_ERR[r.error]; S.tracing.i--; S.tracing.fail = [r, o.MaVanDon]; break } S.tracing.loi++; continue }
+    if (!r.ok) { if (r.error === 'NEED_LOGIN' || r.error === 'NO_INPUT' || r.error === 'RELOAD' || r.error === 'TIMEOUT') { S.tracing.err = TRACE_ERR[r.error]; S.tracing.i--; S.tracing.fail = [r, o.MaVanDon]; break } S.tracing.loi++; S.tracing.xong++; traceProg(); continue }
     try { const x = await applyTrace(o, r.text); if (x.moi) S.tracing.moi.push(traceMsg(o, x)) } catch (e) { S.tracing.loi++ }
+    S.tracing.xong++; traceProg();
   }
-  const t = S.tracing; S.tracing = null; render(); if (t && t.fail && t.fail[0].diag) traceFail(...t.fail);
+  const t = S.tracing; S.tracing = null; traceProg(); render(); if (t && t.fail && t.fail[0].diag) traceFail(...t.fail);
   if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), t.err ? 1 : 'info');
 }
 /* ============ SỰ KIỆN ============ */
@@ -1870,7 +1883,7 @@ document.addEventListener('click', async e => {
     case 'traceDraft': traceDraft(e.target.closest('button')); break;
     case 'traceAll': traceAll(); break;
     case 'copyDiag': { const ok = await copyText(S.traceDiag || ''); toast(ok ? 'Đã chép thông tin lỗi. Dán gửi quản trị viên (Zalo, Viber).' : 'Không chép được, hãy chụp màn hình gửi quản trị viên', !ok); break }
-    case 'traceStop': if (S.tracing) S.tracing.stop = true; break;
+    case 'traceStop': if (S.tracing) { S.tracing.stop = true; traceProg() } break;
     case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
