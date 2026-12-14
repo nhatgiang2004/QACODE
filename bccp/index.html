@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "b1d542b992";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "6cafa73bce";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,7 +426,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -481,6 +481,8 @@ const DATE_RE = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/;
 const toIso = m => `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
 // Trạng thái đơn theo hành trình bccp: lấy sự kiện kết thúc MỚI NHẤT.
 // Phát thành công → "Đã phát thành công"; chuyển/phát hoàn → "Chuyển hoàn"; còn lại (kể cả "Phát không thành công", "Vu hồi") → "Đang đốc".
+// Trạng thái đơn theo bccp: bccp đổi trạng thái thì theo bccp; bccp đã báo phát thành công/chuyển hoàn thì luôn theo bccp
+const ttTheoBccp = (cur, r, doi) => r._ttMoi && r._ttMoi !== cur && (doi || r._ttMoi !== 'Đang đốc') ? r._ttMoi : cur;
 function journeyStatus(rows) {
   let st = 'Đang đốc', ts = '';
   rows.forEach(x => {
@@ -561,7 +563,10 @@ function parsePaste(raw) {
       after = rows.filter(x => x.ts > mk.ts);
       r.DienBienSau = after.map(x => `${vn(x.d)} ${x.t.slice(0, 5)} ${x.st}`).join('; ');
     }
-    const last = rows[rows.length - 1];
+    // Trạng thái bưu gửi mới nhất: bỏ qua các dòng tiền/phí ([COD] thu tiền, trả tiền, [PHU]...) vì không phải trạng thái phát
+    const isMoney = x => /^\s*\[(cod|phu|ppa|tien)\]/i.test(x.st) || /thu\s*tiền|trả\s*tiền|phiếu\s*nhờ\s*thu/i.test(x.st);
+    const byTime = rows.slice().sort((a, b) => a.ts.localeCompare(b.ts)), real = byTime.filter(x => !isMoney(x));
+    const last = real[real.length - 1] || byTime[byTime.length - 1];
     info.push(`Trạng thái cuối: “${last.st}” ngày ${vn(last.d)} ${last.t.slice(0, 5)} tại ${last.bcName}.`);
     // Trạng thái bccp mới nhất (để biết lần truy vấn sau có thay đổi không) và trạng thái đơn suy ra từ hành trình
     r.TrangThaiBCCP = `${last.st} · ${vn(last.d)} ${last.t.slice(0, 5)}`;
@@ -1510,17 +1515,19 @@ function doParse(raw) {
         if (ex) {
           S.draft = Object.assign(blankDraft(), ex, { _ndCustom: !!ex.NoiDung });
           const changed = r.TrangThaiBCCP && r.TrangThaiBCCP !== ex.TrangThaiBCCP;
-          if (changed && r._ttMoi) S.draft.TrangThai = r._ttMoi;
+          S.draft.TrangThai = ttTheoBccp(ex.TrangThai, r, changed);
           info.unshift(changed
             ? `Đơn này đã đốc trước đó (${ex.HoTenNV || ex.NhanVien}, trạng thái “${ex.TrangThai}”${ex.TrangThaiBCCP ? ', bccp lần trước: “' + ex.TrangThaiBCCP + '”' : ''}). bccp có trạng thái mới “${r.TrangThaiBCCP}”: bấm Lưu đơn để cập nhật trạng thái thành “${r._ttMoi}” và diễn biến mới.`
             : `Đơn này đã đốc trước đó, trạng thái “${ex.TrangThai}”. bccp chưa có trạng thái mới so với lần trước.`);
         }
       }
       // Đang mở đúng đơn đã lưu (bấm Soạn tin rồi Lấy dữ liệu / Tra lại): bccp có trạng thái mới thì đổi trạng thái đơn
-      if (r.MaVanDon && S.draft.ID && S.draft.MaVanDon === r.MaVanDon && r.TrangThaiBCCP && r.TrangThaiBCCP !== S.draft.TrangThaiBCCP) {
-        const cu = S.draft.TrangThai; if (r._ttMoi) S.draft.TrangThai = r._ttMoi;
-        info.unshift(`bccp có trạng thái mới “${r.TrangThaiBCCP}”${r._ttMoi && r._ttMoi !== cu ? `: đơn chuyển từ “${cu}” sang “${r._ttMoi}”` : ''}. Bấm Lưu để ghi lại.`);
-      }
+      if (r.MaVanDon && S.draft.ID && S.draft.MaVanDon === r.MaVanDon) {
+        const cu = S.draft.TrangThai, doi = !!r.TrangThaiBCCP && r.TrangThaiBCCP !== S.draft.TrangThaiBCCP, moi = ttTheoBccp(cu, r, doi);
+        S.draft.TrangThai = moi;
+        if (doi || moi !== cu) info.unshift(`bccp: “${r.TrangThaiBCCP}”${moi !== cu ? `: đơn chuyển từ “${cu}” sang “${moi}”` : ''}. Bấm Lưu để ghi lại.`);
+      } else if (r.MaVanDon && !S.draft.ID && r._ttMoi && r._ttMoi !== 'Đang đốc') S.draft.TrangThai = r._ttMoi; // đơn mới mà bccp đã phát/hoàn
+
       if (r.MaVanDon) { S.draft.BuuTaPhat = ''; S.draft.SdtBuuTa = '' } // dán đơn mới: bỏ bưu tá của lần dán trước
       Object.assign(S.draft, r); const n = Object.keys(r).length;
       S.parseInfo = `<div class="note ${n ? 'ok' : 'bad'}">${ic(n ? 'check' : 'alert')}<span>${n ? `Đã điền ${n} ô. Hãy kiểm tra lại trước khi gửi.` : 'Không nhận ra thông tin nào, hãy nhập tay.'}</span></div>` + info.map(s => `<div class="note ${/Lưu ý|Sau mốc|Không thấy/.test(s) ? 'bad' : 'info'}">${ic('info')}<span>${esc(s)}</span></div>`).join('');
@@ -1641,14 +1648,14 @@ async function applyTrace(o, text) {
   const m = Object.assign({}, o);
   for (const k in r) if (r[k] !== '' && r[k] != null && k !== '_ttMoi') m[k] = r[k];
   const moiBccp = !!r.TrangThaiBCCP && r.TrangThaiBCCP !== (o.TrangThaiBCCP || '');
-  if (moiBccp && r._ttMoi) { m.TrangThai = r._ttMoi; m._ttMoi = r._ttMoi }
+  m.TrangThai = ttTheoBccp(o.TrangThai, r, moiBccp); if (m.TrangThai !== o.TrangThai) m._ttMoi = m.TrangThai;
   const keys = ['TrangThaiBCCP', 'DienBienSau', 'BuuTaPhat', 'SdtBuuTa', 'TrangThai'];
   if (!keys.some(k => String(m[k] || '') !== String(o[k] || ''))) return { moi: false, o };
   const saved = await call('saveOrder', m); upsert(saved);
-  return { moi: moiBccp, tu: o.TrangThai, sang: saved.TrangThai, bccp: r.TrangThaiBCCP, o: saved };
+  return { moi: moiBccp || saved.TrangThai !== o.TrangThai, tu: o.TrangThai, sang: saved.TrangThai, bccp: r.TrangThaiBCCP, o: saved };
 }
 const traceMsg = (o, x) => x.moi
-  ? `${o.MaVanDon}: bccp có trạng thái mới “${x.bccp}”` + (x.sang !== x.tu ? `, đơn chuyển từ “${x.tu}” sang “${x.sang}”.` : '.')
+  ? `${o.MaVanDon}: bccp “${x.bccp}”` + (x.sang !== x.tu ? `, đơn chuyển từ “${x.tu}” sang “${x.sang}”.` : '.')
   : `${o.MaVanDon}: bccp chưa có trạng thái mới${o.TrangThaiBCCP ? ' (vẫn là “' + o.TrangThaiBCCP + '”)' : ''}.`;
 async function traceFallback(o) {
   const ok = await copyText(o.MaVanDon);
@@ -1679,7 +1686,7 @@ async function traceDraft(b) {
   if (!r.ok) return traceFail(r, o.MaVanDon);
   const truoc = { tt: o.TrangThai, bccp: o.TrangThaiBCCP };
   fillFrom(r.text);
-  const moi = S.draft.TrangThaiBCCP && S.draft.TrangThaiBCCP !== truoc.bccp;
+  const moi = (S.draft.TrangThaiBCCP && S.draft.TrangThaiBCCP !== truoc.bccp) || S.draft.TrangThai !== truoc.tt;
   if (S.draft.ID && moi) { try { await saveDraft(true); render() } catch (e) { return toast(String(e.message || e), 1) } }
   toast(traceMsg(S.draft, { moi, bccp: S.draft.TrangThaiBCCP, tu: truoc.tt, sang: S.draft.TrangThai }) + (moi && S.draft.ID ? ' Đã lưu.' : ''));
 }
@@ -1922,7 +1929,7 @@ const Mock = (() => {
       const miss = missingFixed(o); if (miss.length) throw new Error('Còn thiếu: ' + miss.join(', ') + '.');
       const data = { MaVanDon: ma, TenKhachHang: o.TenKhachHang.trim(), DiaChi: o.DiaChi.trim(), MaBC: (o.MaBC || '').trim(), NgayDenBCP: o.NgayDenBCP, NgayXacNhanDen: o.NgayXacNhanDen || '', NgayPhanTuyen: o.NgayPhanTuyen || '', NgayGiaoBuuTa: o.NgayGiaoBuuTa || '', DienBienSau: o.DienBienSau || '', BuuTaPhat: (o.BuuTaPhat || '').trim(), SdtBuuTa: normPhone(o.SdtBuuTa), NoiDung: o.NoiDung || '', GhiChu: o.GhiChu || '', CapNhat: now() };
       let ex = (o.ID && db.orders.find(x => x.ID === o.ID)) || db.orders.filter(x => x.MaVanDon === ma).sort((a, b) => String(b.CapNhat).localeCompare(String(a.CapNhat)))[0];
-      if (o.TrangThai && S.statuses.includes(o.TrangThai) && ex) data.TrangThai = o.TrangThai;
+      if (o.TrangThai && S.statuses.includes(o.TrangThai)) data.TrangThai = o.TrangThai;
       if (o.TrangThaiBCCP) { data.TrangThaiBCCP = o.TrangThaiBCCP; if (ex && o.TrangThaiBCCP !== ex.TrangThaiBCCP && S.statuses.includes(o._ttMoi)) data.TrangThai = o._ttMoi }
       if (ex) { if (ex.NhanVien !== u.TenDangNhap && u.VaiTro !== 'admin' && u.VaiTro !== 'lanhdao') throw new Error('Đơn ' + ma + ' đang do ' + ex.HoTenNV + ' theo dõi.'); Object.assign(ex, data) }
       else { ex = Object.assign({ ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), DonVi: unitName(u), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, TrangThai: 'Đang đốc', GuiDonViBan: '', GuiBDTinh: '', GuiTCT: '', SoLanGui: '0' }, data); db.orders.push(ex) }

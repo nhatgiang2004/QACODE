@@ -1,9 +1,10 @@
 {
  "version": "2026.12.13-5",
- "build": "b1d542b992",
+ "build": "6cafa73bce",
  "date": "13/12/2026",
- "time": "cập nhật 17:08 14/12/2026",
+ "time": "cập nhật 18:04 14/12/2026",
  "notes": [
+  "Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công",
   "Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)",
   "Nút tra lại cùng lúc tất cả đơn đang đốc",
   "Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)",
