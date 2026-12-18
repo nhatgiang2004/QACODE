@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzpGeOQenMq3oCS6WBN1BbcR2fpmPZ0al4u_ow-03WcjpEH1OPIb8XJd8SwGiYyqJ-B/exec";window.DD_BUILD = "a2d0cbe9d8";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzpGeOQenMq3oCS6WBN1BbcR2fpmPZ0al4u_ow-03WcjpEH1OPIb8XJd8SwGiYyqJ-B/exec";window.DD_BUILD = "5528f4803b";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -438,10 +438,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.18-6';
+const APP_VERSION = '2026.12.18-7';
 const APP_DATE = '18/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1795,7 +1795,7 @@ function viewKh() {
   <label for="k_GhiChu">Ghi chú</label><input id="k_GhiChu" value="${esc(e.GhiChu)}" placeholder="VD: hàng COD, gửi hằng ngày">
   <label for="k_HienThi">Trạng thái link</label><select id="k_HienThi"><option value="TRUE">Đang dùng (hiển thị)</option><option value="FALSE"${e.HienThi === false ? ' selected' : ''}>Ngừng</option></select>
   <div class="row mt"><button class="btn pri" data-a="khSave">${ic('check')}Lưu khách hàng</button>${e._new ? '' : '<button class="btn ghost" data-a="khNew">Huỷ</button>'}</div></section>`;
-  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}${LIVE && S.serverVersion && S.serverVersion < '2026.12.18-6' ? `<div class="note bad" style="margin:0 0 14px">${ic('info')}<span><b>Máy chủ Apps Script đang chạy bản ${esc(S.serverVersion)}</b>, chưa ghi được dữ liệu vào Google Sheet theo link (Import excel chỉ lưu trong app). Hãy dán Code.gs bản ${APP_VERSION} vào đúng dự án Apps Script của link /exec, bấm Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai, rồi tải lại trang.</span></div>` : ''}
+  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}${LIVE && S.serverVersion && S.serverVersion < '2026.12.18-7' ? `<div class="note bad" style="margin:0 0 14px">${ic('info')}<span><b>Máy chủ Apps Script đang chạy bản ${esc(S.serverVersion)}</b>, chưa ghi được dữ liệu vào Google Sheet theo link (Import excel chỉ lưu trong app). Hãy dán Code.gs bản ${APP_VERSION} vào đúng dự án Apps Script của link /exec, bấm Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai, rồi tải lại trang.</span></div>` : ''}
   <div class="grid2 g31"><section><div class="toolbar"><div class="search">${ic('search')}<input id="khq" value="${esc(S.khq || '')}" placeholder="Tìm tên, mã khách hàng, link…" aria-label="Tìm khách hàng"></div></div>
   <div class="seg" style="margin:0 0 12px">${[['all', 'Tất cả', all.length], ['on', 'Đang dùng', nOn], ['off', 'Ngừng', all.length - nOn]].map(([k, l, n]) => `<button class="${f === k ? 'on' : ''}" data-khf="${k}">${l} ${n}</button>`).join('')}</div>
   ${list.length ? `<div class="khlist">${list.map(khRow).join('')}</div>` : emptyBox(all.length ? 'Không có khách hàng nào khớp.' : 'Chưa có khách hàng nào. Bấm “Thêm khách hàng” để bắt đầu.')}</section>${form}</div>${khDataCard()}`;
@@ -1843,6 +1843,60 @@ function tableFrom(aoa) {
   const headers = Array.from({ length: w }, (_, j) => (rows[h] || [])[j] || 'Cột ' + (j + 1));
   return { headers, rows: body.map(r => headers.map((_, j) => r[j] || '')), headerRow: h + 1 };
 }
+/* ===== CHUẨN HÓA ĐỊA CHỈ NGƯỜI NHẬN =====
+ * Dạng chuẩn: Số nhà/ngõ/ngách, Đường/Phố, Phường/Xã, Quận/Huyện, Tỉnh/Thành (ngăn bằng dấu phẩy, viết hoa chữ đầu).
+ * Bỏ lời dẫn ("Đc", "Dạ", "Gửi về địa chỉ"…), số điện thoại, chữ "sđt"; sửa viết tắt (tp, q, p, hn, hcm…); thêm dấu phẩy trước cấp hành chính và tên tỉnh. */
+const DC_TINH = ['An Giang','Bà Rịa - Vũng Tàu','Bạc Liêu','Bắc Giang','Bắc Kạn','Bắc Ninh','Bến Tre','Bình Dương','Bình Định','Bình Phước','Bình Thuận','Cà Mau','Cao Bằng','Cần Thơ','Đà Nẵng','Đắk Lắk','Đắk Nông','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Giang','Hà Nam','Hà Nội','Hà Tĩnh','Hải Dương','Hải Phòng','Hậu Giang','Hòa Bình','Hưng Yên','Khánh Hòa','Kiên Giang','Kon Tum','Lai Châu','Lạng Sơn','Lào Cai','Lâm Đồng','Long An','Nam Định','Nghệ An','Ninh Bình','Ninh Thuận','Phú Thọ','Phú Yên','Quảng Bình','Quảng Nam','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sóc Trăng','Sơn La','Tây Ninh','Thái Bình','Thái Nguyên','Thanh Hóa','Thừa Thiên Huế','Huế','Tiền Giang','TP. Hồ Chí Minh','Trà Vinh','Tuyên Quang','Vĩnh Long','Vĩnh Phúc','Yên Bái'];
+const DC_TAT = [[/\b(?:tp\.?\s*hcm|tphcm|hcm|sài gòn|sai gon|tp\.?\s*hồ chí minh|thành phố hồ chí minh|hồ chí minh)\b/gi, 'TP. Hồ Chí Minh'], [/\b(?:tp\.?\s*hn|hn)\b/g, 'Hà Nội'], [/\bHN\b/g, 'Hà Nội'], [/\bhp\b/gi, 'Hải Phòng'], [/\bđ(?:ắ|ă|a)k\s*l(?:ắ|ă|a)k\b/gi, 'Đắk Lắk'], [/\bđ(?:ắ|ă|a)k\s*nông\b/gi, 'Đắk Nông'], [/\bthừa thiên\s*-?\s*huế\b/gi, 'Thừa Thiên Huế'], [/\bkh\s*$/i, 'Khánh Hòa']];
+function dcKhongDau_(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+function dcHoaChu_(w) {
+  if (!w) return w;
+  if (/\d/.test(w) || /^(TP\.|TX\.|TT\.|KCN|KDC|CN|KP|CC)$/.test(w)) return w.toUpperCase() === w ? w : w.charAt(0).toUpperCase() + w.slice(1);
+  if (/^(tp|tx|tt|kcn|kdc|kp)\.?$/i.test(w)) return w.toUpperCase();
+  return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+}
+function chuanHoaDiaChi_(s) {
+  s = String(s === null || s === undefined ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  // bỏ số điện thoại và chữ "sđt"
+  s = s.replace(/(?:\b(?:sđt|sdt|số đt|đt|dt)\s*[:.]?\s*)?(?:\+?84|0)\d(?:[ .]?\d){7,9}\b/gi, ' ');
+  s = s.replace(/[\s,.;:]*\b(?:sđt|sdt)\b[\s.:]*\d*\s*$/i, '').replace(/\s+0\s*$/, '');
+  // bỏ lời dẫn ở đầu
+  var dan = /^(?:(?:em|e|chị|anh|c|a)\s+\S+\s+(?=số|sn|thôn|xóm|tổ|khu|ngõ)|dạ\s+|đ\/c\s*:?\s*|đc\s*:?\s*|dc\s*:?\s*|(?:địa|dia)\s*chi?ỉ?\s*(?:mới|moi|cũ|cu)?\s*:?\s*|gửi về\s*(?:địa chỉ)?\s*:?\s*|giao về\s*:?\s*|ship về\s*:?\s*|nhận tại\s*:?\s*)/i;
+  for (var i = 0; i < 3; i++) s = s.replace(dan, '').trim();
+  s = s.replace(/\(\s*(?:cũ|cu)\s*\)/gi, '').replace(/\(\s*$/, '').replace(/[!:]+/g, ' ');
+  // viết tắt
+  s = s.replace(/\bsn\s*(?=\d)/gi, 'Số nhà ').replace(/\bso\s+(?=\d)/gi, 'Số ').replace(/\bkp\s*(?=\d)/gi, 'Khu phố ').replace(/\bkhu pho\b/gi, 'Khu phố')
+    .replace(/t[ổỗô]\s*dân\s*ph[ốô](?=[\s,.]|$)|\btdp\b/gi, 'Tổ dân phố').replace(/\btô\s+(?=\d)/gi, 'Tổ ').replace(/\bap\s+(?=\d)/gi, 'Ấp ').replace(/(^|\s)zã(?=[\s,]|$)/gi, '$1Xã')
+    .replace(/\bdường\b/gi, 'Đường').replace(/\bthi xa\b/gi, 'Thị xã').replace(/\btinh\b(?=\s)/gi, 'Tỉnh').replace(/\bkdc\b/gi, 'KDC').replace(/\bkcn\b/gi, 'KCN')
+    .replace(/\bq\.?\s*(?=\d)/gi, 'Quận ').replace(/\bp\.\s*(?=\d)/gi, 'Phường ').replace(/(^|[\s,.])[pP]\s+(?=[A-Za-zÀ-ỹĐđ]{2})/g, '$1Phường ')
+    .replace(/\btp\.?\s+(?=[A-Za-zĐđÀ-ỹ])/gi, 'TP. ').replace(/\btx\.?\s+(?=[A-Za-zĐđÀ-ỹ])/gi, 'TX. ').replace(/\btt\.?\s+(?=[A-Za-zĐđÀ-ỹ])/gi, 'TT. ');
+  DC_TAT.forEach(function (t) { s = s.replace(t[0], t[1]); });
+  // dấu ngăn: " - ", "/", ";", "|", "." giữa chữ → dấu phẩy (giữ 35/1, 90/1/42)
+  s = s.replace(/\s*[;|]\s*/g, ', ').replace(/\s+[-–]\s*|\s*[-–]\s+/g, ', ')
+    .replace(/([^\d\s])\s*\/\s*(?=[^\d\s])/g, '$1, ').replace(/(\d)\s*\/\s*(?=[^\d\s])/g, '$1, ').replace(/(\d)\.\s+(?=[^\d\s])/g, '$1, ').replace(/\s+\.\s*(?=[^\d\s])/g, ', ')
+    .replace(/([^\d\sA-Z])\.\s*(?=\S)/g, '$1, ').replace(/(\d)([A-Za-zÀ-ỹĐđ]{3,})/g, '$1 $2');
+  // thêm dấu phẩy trước cấp hành chính
+  s = s.replace(/(\S*)\s+(?=(phường|xã|thị trấn|quận|huyện|thị xã|thành phố|TP\.|TX\.|TT\.|tỉnh|thôn|xóm|ấp|khóm|tổ dân phố|tổ|khu phố|ngõ|ngách|hẻm|đường|phố)\s)/gi, function (m, truoc, sau) {
+    var a = dcKhongDau_(truoc), b = dcKhongDau_(sau);
+    if ((b === 'pho' && /^(khu|thanh|to dan)$/.test(a)) || (b === 'xa' && a === 'thi') || (b === 'tran' && a === 'thi') || (/^(so|duong)$/.test(a) && b === 'duong') || a === 'dan' || (/^[\d\/]+[a-z]?$/.test(a) && /^(duong|pho|ngo|ngach|hem)$/.test(b)) || /,$/.test(truoc)) return truoc + ' ';
+    return truoc + ', ';
+  });
+  // thêm dấu phẩy trước tên tỉnh/thành ở cuối
+  var kd = dcKhongDau_(s);
+  for (var k = 0; k < DC_TINH.length; k++) {
+    var t = DC_TINH[k], tk = dcKhongDau_(t).replace(/^tp\. /, ''), re = new RegExp('(?:^|[\\s,])(?:(?:tinh|thanh pho|tp\\.?)\\s+)?' + tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*') + '\\s*[,.]?\\s*$');
+    var m = kd.match(re);
+    if (m) { var at = m.index + (/^[\s,]/.test(m[0]) ? 1 : 0); var truoc = s.slice(0, at).replace(/[\s,]+$/, ''); s = (truoc ? truoc + ', ' : '') + t; break; }
+  }
+  // viết hoa chữ đầu mỗi từ, dọn dấu phẩy
+  s = s.split(' ').map(function (w) { return w.split(',').map(dcHoaChu_).join(','); }).join(' ');
+  s = s.replace(/\s+,/g, ',').replace(/,(?=\S)/g, ', ').replace(/(,\s*){2,}/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,.:;(-]+$/g, '');
+  // bỏ đoạn trùng liền nhau
+  var ps = s.split(', '), out = [];
+  ps.forEach(function (p) { if (!out.length || dcKhongDau_(out[out.length - 1]) !== dcKhongDau_(p)) out.push(p); });
+  return out.join(', ');
+}
 const isGSheet = l => /docs\.google\.com\/spreadsheets\/d\/[\w-]{20,}/.test(l || '');
 const colName = j => (j >= 26 ? String.fromCharCode(64 + Math.floor(j / 26)) : '') + String.fromCharCode(65 + j % 26);
 // Link là Google Sheet: lấy nguyên các dòng dữ liệu (giữ số), bỏ dòng ngày/tiêu đề ở đầu, cột đặt tên A, B, C…
@@ -1852,7 +1906,7 @@ function linkTable(aoa) {
   const r0 = rows[0];
   if (r0 && (/^(stt|tt|số\s*tt)$/i.test(String(r0[0]).trim()) || (/tên|họ/i.test(String(r0[1])) && !r0.some(v => typeof v === 'number')))) rows = rows.slice(1);
   let w = Math.max(0, ...rows.slice(0, 500).map(r => r.length)); while (w > 0 && !rows.some(r => String(r[w - 1] ?? '').trim() !== '')) w--;
-  return { headers: Array.from({ length: w }, (_, j) => colName(j)), rows: rows.map(r => Array.from({ length: w }, (_, j) => r[j] ?? '')), link: true };
+  return { headers: Array.from({ length: w }, (_, j) => colName(j)), rows: rows.map(r => Array.from({ length: w }, (_, j) => j === 3 ? chuanHoaDiaChi_(r[j] ?? '') : r[j] ?? '')), link: true };
 }
 const khTable = m => m.link ? linkTable((m.raws || m.sheets)[m.sheet]) : tableFrom(m.sheets[m.sheet]);
 async function khReadFile(id, file) {
@@ -1880,7 +1934,7 @@ function khImpShow() {
   el.innerHTML = `<div class="a2bg" data-khimpoff="1"></div><div class="a2 khimp" role="dialog" aria-modal="true" aria-label="Import excel"><button class="a2x" data-khimpoff="1" aria-label="Đóng">×</button>
   <div class="a2h"><span class="a2i">${ic('down')}</span><div><h2>Import excel cho ${esc(c.TenKH || '')}</h2><p>File <b>${esc(m.fileName)}</b>${m.names.length > 1 ? '' : ' · trang ' + esc(m.sheet)}</p></div></div>
   ${m.names.length > 1 ? `<label for="khsheet">Trang tính trong file</label><select id="khsheet">${m.names.map(n => `<option${n === m.sheet ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
-  ${m.link ? `<div class="note info" style="margin:10px 0">${ic('info')}<span>Ghi vào <b>Google Sheet theo link</b> của khách hàng (tab theo link, mặc định DAU_VAO), từ cột A dòng 2. Cột công thức như “Xử lý sđt” và các tab KET_QUA, COD giữ nguyên. Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (${esc(t.headers[0] || 'A')}–${esc(t.headers[t.headers.length - 1] || 'A')}). Xem trước 8 dòng đầu:</span></div>` : `<div class="note info" style="margin:10px 0">${ic('info')}<span>Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (dòng tiêu đề: ${esc(t.headers.slice(0, 4).join(', '))}${t.headers.length > 4 ? '…' : ''}). Xem trước 8 dòng đầu:</span></div>`}
+  ${m.link ? `<div class="note info" style="margin:10px 0">${ic('info')}<span>Ghi vào <b>Google Sheet theo link</b> của khách hàng (tab theo link, mặc định DAU_VAO), từ cột A dòng 2. Địa chỉ cột D được chuẩn hóa. Cột công thức như “Xử lý sđt” và các tab KET_QUA, COD giữ nguyên. Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (${esc(t.headers[0] || 'A')}–${esc(t.headers[t.headers.length - 1] || 'A')}). Xem trước 8 dòng đầu:</span></div>` : `<div class="note info" style="margin:10px 0">${ic('info')}<span>Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (dòng tiêu đề: ${esc(t.headers.slice(0, 4).join(', '))}${t.headers.length > 4 ? '…' : ''}). Xem trước 8 dòng đầu:</span></div>`}
   <div class="tw"><table class="kht"><thead><tr>${show.map(h => `<th>${esc(h)}</th>`).join('')}${t.headers.length > 8 ? `<th>+${t.headers.length - 8} cột</th>` : ''}</tr></thead><tbody>${t.rows.slice(0, 8).map(r => `<tr>${show.map((_, j) => `<td>${esc(r[j])}</td>`).join('')}${t.headers.length > 8 ? '<td>…</td>' : ''}</tr>`).join('')}</tbody></table></div>
   <fieldset class="khmode"><legend>Cách nhập</legend><label class="chk"><input type="radio" name="khmode" value="replace"${m.mode !== 'append' ? ' checked' : ''}> Thay toàn bộ dữ liệu cũ${c.SoDong ? ` (${fmtN(c.SoDong)} dòng)` : ''}</label>${m.link ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm tiếp vào cuối sheet</label>` : c.SoDong ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm vào sau dữ liệu cũ (file phải cùng cột)</label>` : ''}</fieldset>
   <p class="hint" id="khprog"></p>

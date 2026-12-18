@@ -1,9 +1,10 @@
 {
- "version": "2026.12.18-6",
- "build": "a2d0cbe9d8",
+ "version": "2026.12.18-7",
+ "build": "5528f4803b",
  "date": "18/12/2026",
- "time": "cập nhật 21:36 18/12/2026",
+ "time": "cập nhật 21:40 18/12/2026",
  "notes": [
+  "Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)",
   "Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA",
   "Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng",
   "Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng",
