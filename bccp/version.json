@@ -1,8 +1,8 @@
 {
  "version": "2026.12.18-4",
- "build": "104182aa87",
+ "build": "05db603477",
  "date": "18/12/2026",
- "time": "cập nhật 21:04 18/12/2026",
+ "time": "cập nhật 21:05 18/12/2026",
  "notes": [
   "Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng",
   "Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng",
