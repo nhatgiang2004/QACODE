@@ -1,9 +1,10 @@
 {
- "version": "2026.12.18-8",
- "build": "212bdb8aa6",
+ "version": "2026.12.18-9",
+ "build": "5dd552d026",
  "date": "18/12/2026",
- "time": "cập nhật 21:47 18/12/2026",
+ "time": "cập nhật 22:02 18/12/2026",
  "notes": [
+  "Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức",
   "Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT",
   "Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)",
   "Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA",
