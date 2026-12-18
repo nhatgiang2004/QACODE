@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "c845dbfbeb";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "87ace3f395";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -438,10 +438,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.18-2';
+const APP_VERSION = '2026.12.18-3';
 const APP_DATE = '18/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -616,6 +616,7 @@ const P = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   down:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  up:'<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 20h14"/>',
   clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
@@ -1776,7 +1777,7 @@ function khRow(c) {
   return `<article class="khr${on ? '' : ' off'}"><div class="khh"><div><b>${esc(c.TenKH)}</b>${c.MaKH ? ` <span class="pill">${esc(c.MaKH)}</span>` : ''}${c.GhiChu ? `<small>${esc(c.GhiChu)}</small>` : ''}</div>
   <button class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-khtoggle="${esc(c.ID)}" title="${on ? 'Đang dùng: bấm để ngừng' : 'Đã ngừng: bấm để dùng lại'}"><i></i><span>${on ? 'Đang dùng' : 'Ngừng'}</span></button></div>
   <div class="khl">${link}</div>
-  <div class="khf"><label class="btn sm acc khfile">${ic('down', 'width:16px;height:16px')}Import excel<input type="file" accept=".xlsx,.xls,.csv,.ods" data-khfile="${esc(c.ID)}" hidden></label>
+  <div class="khf"><label class="btn sm acc khfile">${ic('down', 'width:16px;height:16px')}Import excel<input type="file" accept=".xlsx,.xls,.csv,.ods" data-khfile="${esc(c.ID)}" hidden></label>${isGSheet(c.Link) ? `<button class="btn sm" data-khexp="${esc(c.ID)}">${ic('up', 'width:16px;height:16px')}Export excel</button>` : ''}
   ${c.SoDong ? `<button class="btn sm" data-khview="${esc(c.ID)}">${ic('list', 'width:16px;height:16px')}Xem dữ liệu (${fmtN(c.SoDong)} dòng)</button>` : ''}
   <button class="btn sm ghost" data-khedit="${esc(c.ID)}">Sửa</button><button class="btn sm ghost danger" data-khdel="${esc(c.ID)}">Xoá</button></div>
   ${c.NhapLuc ? `<small class="hint khmeta">Nhập lần cuối ${esc(c.NhapLuc)}${c.NguoiNhap ? ' · ' + esc(c.NguoiNhap) : ''}${c.TenFile ? ' · file ' + esc(c.TenFile) : ''}</small>` : '<small class="hint khmeta">Chưa nhập dữ liệu</small>'}</article>`;
@@ -1794,7 +1795,7 @@ function viewKh() {
   <label for="k_GhiChu">Ghi chú</label><input id="k_GhiChu" value="${esc(e.GhiChu)}" placeholder="VD: hàng COD, gửi hằng ngày">
   <label for="k_HienThi">Trạng thái link</label><select id="k_HienThi"><option value="TRUE">Đang dùng (hiển thị)</option><option value="FALSE"${e.HienThi === false ? ' selected' : ''}>Ngừng</option></select>
   <div class="row mt"><button class="btn pri" data-a="khSave">${ic('check')}Lưu khách hàng</button>${e._new ? '' : '<button class="btn ghost" data-a="khNew">Huỷ</button>'}</div></section>`;
-  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}${LIVE && S.serverVersion && S.serverVersion < '2026.12.18-2' ? `<div class="note bad" style="margin:0 0 14px">${ic('info')}<span><b>Máy chủ Apps Script đang chạy bản ${esc(S.serverVersion)}</b>, chưa ghi được dữ liệu vào Google Sheet theo link (Import excel chỉ lưu trong app). Hãy dán Code.gs bản ${APP_VERSION} vào đúng dự án Apps Script của link /exec, bấm Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai, rồi tải lại trang.</span></div>` : ''}
+  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}${LIVE && S.serverVersion && S.serverVersion < APP_VERSION ? `<div class="note bad" style="margin:0 0 14px">${ic('info')}<span><b>Máy chủ Apps Script đang chạy bản ${esc(S.serverVersion)}</b>, chưa ghi được dữ liệu vào Google Sheet theo link (Import excel chỉ lưu trong app). Hãy dán Code.gs bản ${APP_VERSION} vào đúng dự án Apps Script của link /exec, bấm Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai, rồi tải lại trang.</span></div>` : ''}
   <div class="grid2 g31"><section><div class="toolbar"><div class="search">${ic('search')}<input id="khq" value="${esc(S.khq || '')}" placeholder="Tìm tên, mã khách hàng, link…" aria-label="Tìm khách hàng"></div></div>
   <div class="seg" style="margin:0 0 12px">${[['all', 'Tất cả', all.length], ['on', 'Đang dùng', nOn], ['off', 'Ngừng', all.length - nOn]].map(([k, l, n]) => `<button class="${f === k ? 'on' : ''}" data-khf="${k}">${l} ${n}</button>`).join('')}</div>
   ${list.length ? `<div class="khlist">${list.map(khRow).join('')}</div>` : emptyBox(all.length ? 'Không có khách hàng nào khớp.' : 'Chưa có khách hàng nào. Bấm “Thêm khách hàng” để bắt đầu.')}</section>${form}</div>${khDataCard()}`;
@@ -1885,6 +1886,23 @@ function khImpShow() {
   <div class="a2b"><button class="btn pri" data-a="khImport"${t.rows.length ? '' : ' disabled'}>${ic('check')}Import ${fmtN(t.rows.length)} dòng</button><button class="btn" data-khimpoff="1">Huỷ</button></div></div>`;
   document.body.appendChild(el);
 }
+// Export excel: tải tab KET_QUA của Google Sheet khách hàng về thành file .xlsx
+async function khExport(id, btn) {
+  const c = (S.kh || []).find(x => x.ID === id); if (!c) return;
+  if (btn) btn.disabled = true;
+  try {
+    const [X, r] = await Promise.all([loadXlsx(), call('exportCustomerResult', id)]);
+    if (!r.rows.length) return toast(`Tab ${r.tab} chưa có dòng dữ liệu nào. Hãy Import excel vào DAU_VAO trước.`, 1);
+    const ws = X.utils.aoa_to_sheet([r.headers, ...r.rows]);
+    ws['!cols'] = r.headers.map((h, j) => ({ wch: Math.min(40, Math.max(8, String(h).split('\n')[0].length, ...r.rows.slice(0, 200).map(x => String(x[j] ?? '').length))) }));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, String(r.tab || 'KET_QUA').slice(0, 31));
+    const d = new Date(), stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    const name = `KET_QUA_${noMark(c.MaKH || c.TenKH).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 40)}_${stamp}.xlsx`;
+    X.writeFile(wb, name);
+    toast(`Đã xuất ${fmtN(r.rows.length)} dòng từ tab ${r.tab} ra file ${name}`, 'info');
+  } catch (e) { if (!/Chức năng không hợp lệ|chưa có bản Code/i.test(String(e.message))) toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+  finally { if (btn) btn.disabled = false }
+}
 async function khImport(btn) {
   const m = S.khImp; if (!m) return;
   const mode = (document.querySelector('input[name=khmode]:checked') || {}).value || 'replace', rows = m.t.rows, N = 2000;
@@ -1960,6 +1978,7 @@ document.addEventListener('click', async e => {
   if (d.khf) { S.khf = d.khf; return render() }
   if (d.khtoggle) { const c = S.kh.find(x => x.ID === d.khtoggle); if (!c) return; b.disabled = true; try { const x = await call('saveCustomer', Object.assign({}, c, { HienThi: c.HienThi === false })); S.kh = S.kh.map(y => y.ID === x.ID ? x : y); toast(`${x.TenKH}: ${x.HienThi ? 'đã bật lại link' : 'đã ngừng link'}`, 'info'); render() } catch (er) { b.disabled = false; toast(String(er.message || er), 1) } return }
   if (d.khedit) { S.khEdit = Object.assign({}, S.kh.find(x => x.ID === d.khedit)); render(); const el = $('k_TenKH'); if (el) el.focus(); return }
+  if (d.khexp) { khExport(d.khexp, b); return }
   if (d.khview) return khOpenData(d.khview);
   if (d.khpg !== undefined && S.khData) return khOpenData(S.khData.id, S.khData.q, +d.khpg * 100);
   if (d.khdel) { const c = S.kh.find(x => x.ID === d.khdel); if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost'); return } await call('deleteCustomer', d.khdel); S.kh = S.kh.filter(x => x.ID !== d.khdel); if (S.khData && S.khData.id === d.khdel) S.khData = null; toast('Đã xoá ' + (c ? c.TenKH : 'khách hàng') + ' và dữ liệu đã nhập'); return render() }
@@ -2173,6 +2192,7 @@ const Mock = (() => {
       if (/docs\.google\.com\/spreadsheets\/d\//.test(c.Link || '')) { const H = ['STT', 'Tên Khách hàng', 'Điện thoại', 'Địa chỉ', 'Chủng loại', 'Giá', 'Ghi chú', 'Xử lý sđt'], w = 7, fix = r => { const o = H.map((_, j) => j < w ? String(r[j] ?? '') : ''); o[7] = o[2] ? '0' + o[2].replace(/^0+/, '') : ''; return o }; const d = db.custData[id] && db.custData[id].link ? db.custData[id] : { headers: H, rows: [], link: 1 }; if (x.mode !== 'append') d.rows = []; d.rows.push(...x.rows.map(fix)); db.custData[id] = d; Object.assign(c, { SoDong: d.rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'Link: DAU_VAO' }); save(); return Object.assign({ TabLink: 'DAU_VAO' }, c) }
       const cur = db.custData[id]; if (x.mode === 'append' && cur && cur.rows.length) { if (cur.headers.join('|') !== x.headers.join('|')) throw new Error('Cột của file khác với dữ liệu đã nhập trước. Hãy chọn "Thay toàn bộ".'); cur.rows.push(...x.rows) } else db.custData[id] = { headers: x.headers, rows: x.rows.slice() };
       Object.assign(c, { SoDong: db.custData[id].rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'DL_' + id }); save(); return Object.assign({}, c) },
+    exportCustomerResult(t, id) { adm(auth(t)); const c = (db.customers || []).find(y => y.ID === id); if (!c || !/docs\.google\.com\/spreadsheets\/d\//.test(c.Link || '')) throw new Error('Link của khách hàng này không phải Google Sheet nên không có tab KET_QUA để xuất.'); const d = (db.custData || {})[id] || { rows: [] }; return { tab: 'KET_QUA', headers: ['STT', 'Tên người nhận (*)', 'Số điện thoại người nhận (*)', 'Địa chỉ nhận chi tiết (*)', 'Danh sách hàng hóa (*)', 'Tổng khối lượng (gram) (*)', 'Số tiền thu hộ (VNĐ)'], rows: d.rows.map((r, i) => [i + 1, r[1], r[7] || r[2], r[3], r[4] + '^' + (parseInt(r[6]) || 1), 1500, +r[5] || 0]) } },
     listCustomerData(t, id, f) { adm(auth(t)); f = f || {}; const d = (db.custData || {})[id] || { headers: [], rows: [] }, q = String(f.q || '').toLowerCase().trim(); const list = q ? d.rows.filter(r => r.join(' ').toLowerCase().includes(q)) : d.rows; const off = +f.offset || 0; return { headers: d.headers, rows: list.slice(off, off + (f.limit || 100)), total: list.length, all: d.rows.length } },
     saveUser(t, x) {
       const a = auth(t); adm(a); const un = String(x.TenDangNhap).trim().toLowerCase();
