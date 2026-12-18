@@ -106,13 +106,38 @@
     }
 
     /*
-      Cốc Cốc (và trình duyệt chặn cookie bên thứ ba) không cho Google chạy trong khung
-      → báo lỗi "Rất tiếc, không thể mở tệp". Với các trình duyệt này: mở thẳng app.
-      Muốn ép mở trong khung để thử: thêm ?khung=1 vào cuối link main.html
+      Mặc định mở app trong khung (mọi trình duyệt, kể cả Cốc Cốc) để "Ghi nhớ đăng nhập" hoạt động.
+      Nếu trình duyệt nào báo "Rất tiếc, không thể mở tệp": thêm ?truc_tiep=1 vào cuối link main.html để mở thẳng app.
     */
-    const ua = navigator.userAgent || "";
-    const forceFrame = location.search.indexOf("khung=1") >= 0;
-    const openDirect = /coc_coc_browser|CocCoc/i.test(ua) && !forceFrame;
+    const openDirect = location.search.indexOf("truc_tiep=1") >= 0;
+
+    /*
+      Ghi nhớ đăng nhập: app chạy trong khung của Google (bên thứ ba) nên Cốc Cốc, Safari, ẩn danh… không cho app
+      tự lưu. Trang này (trang chính) cất mã phiên giúp app và trả lại khi app hỏi. Chỉ nói chuyện với khung Google Apps Script.
+    */
+    const REMEMBER_DAYS = 30;
+    const fromAppsScript = (o) => /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o || "");
+    const store = {
+      get: (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+      set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+    };
+    window.addEventListener("message", function (e) {
+      const d = e.data;
+      if (!d || !fromAppsScript(e.origin)) return;
+      if (d.kwa === "hello") {
+        const exp = Number(store.get("kwa_launch_exp")) || 0;
+        if (exp && exp < Date.now()) { store.set("kwa_launch_token", ""); store.set("kwa_launch_exp", ""); }
+        e.source.postMessage({ kwa: "token", token: store.get("kwa_launch_token"), user: store.get("kwa_launch_user"),
+          remember: store.get("kwa_launch_remember") === "1" }, e.origin);
+      } else if (d.kwa === "remember") {
+        store.set("kwa_launch_token", d.token ? String(d.token) : "");
+        store.set("kwa_launch_exp", d.token ? String(Date.now() + REMEMBER_DAYS * 864e5) : "");
+        store.set("kwa_launch_user", d.user ? String(d.user).slice(0, 60) : "");
+        store.set("kwa_launch_remember", d.remember ? "1" : "");
+      } else if (d.kwa === "forget") {
+        store.set("kwa_launch_token", ""); store.set("kwa_launch_exp", "");
+      }
+    });
 
     if (!isExec(APP_URL)) {
       msg.textContent = "Chưa có link Apps Script. Mở main.html trên GitHub, dán link /exec của Kho Web App vào APP_URL rồi lưu.";

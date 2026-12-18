@@ -641,7 +641,7 @@ body.gated .app{display:none}
     <div class="brand-mark" id="brandMark" aria-hidden="true">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
-    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 34 · 18/12/2026</div></div>
+    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 35 · 18/12/2026</div></div>
   </div>
   <nav class="nav-group" id="navMain" aria-label="Danh sách"></nav>
   <nav class="nav-group" id="navStatus" aria-label="Trạng thái"></nav>
@@ -811,7 +811,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 34 · Cập nhật ngày 18/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 35 · Cập nhật ngày 18/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -1024,9 +1024,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="34", APP_DATE="18/12/2026";
+const APP_VERSION="35", APP_DATE="18/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="App tự cập nhật từ GitHub: có code mới là trong khoảng 10 phút link app chạy bản mới, không cần dán code tay.";
+const WHATS_NEW="Sửa lỗi \"Ghi nhớ đăng nhập\" không giữ được trên Cốc Cốc, Safari, ẩn danh; nhớ sẵn tên tài khoản lần trước.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1445,16 +1445,17 @@ async function doLogin(){
     const remember=$("l-remember").checked;
     const r=await server("login",u,p,remember);
     setToken(r.token,remember); apply(r); closeLogin(); $("l-pass").value=""; toast("Xin chào "+r.user.name);
+    toLauncher({kwa:"remember",token:remember?r.token:"",user:u,remember:remember});
   }catch(e){$("loginErr").textContent=explain(e);$("loginErr").hidden=false}
   finally{$("loginSubmit").disabled=false;$("loginSubmitTxt").textContent="Đăng nhập"}
 }
 async function doLogout(){
-  const t=getToken(); setToken("");
+  const t=getToken(); setToken(""); toLauncher({kwa:"forget"});
   user=null; sheetUrl=""; apps=[]; filter="all"; renderUser(); renderAll(); enterGate();
   toast("Đã đăng xuất");
   try{await server("logout",t)}catch(e){}
 }
-function sessionLost(){setToken("");user=null;apps=[];renderUser();renderAll();enterGate("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.")}
+function sessionLost(){setToken("");toLauncher({kwa:"forget"});user=null;apps=[];renderUser();renderAll();enterGate("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.")}
 
 /* ---------- Thêm / sửa ---------- */
 function setLogo(v){
@@ -1533,7 +1534,7 @@ async function del(){
   finally{$("delBtn").disabled=false}
 }
 async function reload(){
-  try{const r=await server("getApps",getToken());if(getToken()&&!r.user)setToken("");apply(r)}
+  try{const r=await server("getApps",getToken());if(getToken()&&!r.user){setToken("");toLauncher({kwa:"forget"})}apply(r)}
   catch(e){if(!user)enterGate("Không kết nối được: "+explain(e));else toast("Không tải lại được: "+explain(e))}
 }
 
@@ -2097,6 +2098,23 @@ function announceUpdated(serverSeen){
   if(String(serverSeen||"")!==APP_VERSION)server("markSeen",getToken()).catch(()=>{});
 }
 /* Báo phiên bản đang chạy cho trang mở app (main.html) để trang đó nhắc khi GitHub có bản mới hơn */
+/*
+  Ghi nhớ đăng nhập qua trang mở app (main.html trên github.io).
+  App chạy trong khung của Google (bên thứ ba): Cốc Cốc, Safari, ẩn danh… chặn bộ nhớ trình duyệt của khung này
+  nên "Ghi nhớ 30 ngày" bị mất. main.html là trang chính nên giữ được: app gửi mã phiên sang đó cất giữ,
+  lần sau mở app thì xin lại. Chỉ gửi tới đúng địa chỉ github.io của main.html.
+*/
+const LAUNCHER_ORIGIN="https:"+SL+"nhatgiang2004.github.io";
+function toLauncher(msg){try{if(window.top!==window)window.top.postMessage(msg,LAUNCHER_ORIGIN)}catch(e){}}
+let askedLauncher=false;
+window.addEventListener("message",e=>{
+  const d=e.data;
+  if(e.origin!==LAUNCHER_ORIGIN||!d||d.kwa!=="token")return;
+  if(d.user&&!$("l-user").value){$("l-user").value=String(d.user).slice(0,60)}
+  if(d.remember)$("l-remember").checked=true;
+  if(d.token&&!user&&!getToken()){setToken(String(d.token),true);gateWaiting();reload()}
+});
+function askLauncher(){if(askedLauncher)return;askedLauncher=true;toLauncher({kwa:"hello"})}
 function tellLauncher(){
   try{window.top.postMessage({kwa:"version",version:APP_VERSION,admin:!!(user&&user.role==="admin")},"*")}catch(e){}
 }
@@ -2111,6 +2129,7 @@ if(B&&B.error){enterGate("Không đọc được Google Sheet: "+B.error)}
 else if(getToken()){gateWaiting();reload()}
 else if(B&&B.apps){apply(B)}
 else{gateWaiting();reload()}
+if(!getToken())askLauncher();
 })();
 </script>
 </body>

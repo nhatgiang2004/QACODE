@@ -46,6 +46,7 @@ global.UrlFetchApp = { fetch: (url, opt = {}) => {
     if (url.indexOf('Code.gs') >= 0) return res(200, "const APP_VERSION = '" + ghState.ver + "';\nfunction x(){}");
     if (url.indexOf('Index.html') >= 0) return res(200, '<script>window.BOOT=<?!= bootJson ?>;</script>');
     if (url.indexOf('appsscript.json') >= 0) return res(200, '{"timeZone":"Asia/Ho_Chi_Minh"}');
+    if (url.indexOf('main.html') >= 0) return res(200, '<script>const APP_URL =\n      "https://script.google.com/macros/s/DEP_TU_MAIN_HTML/exec";</script>');
   }
   ghState.calls.push({ url, method: opt.method, body: opt.payload ? JSON.parse(opt.payload) : null, auth: opt.headers && opt.headers.Authorization });
   if (url.endsWith('/content') && opt.method === 'get') return res(200, { files: [{ name: 'appsscript', type: 'JSON', source: '{}' }, { name: 'Code', type: 'SERVER_JS', source: 'old' }, { name: 'Index', type: 'HTML', source: 'old' }, { name: 'GhiChu', type: 'SERVER_JS', source: 'giu nguyen' }] });
@@ -85,7 +86,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     const put = ghState.calls.find(c => c.url.endsWith('/content') && c.method === 'put');
     const dep = ghState.calls.find(c => c.url.indexOf('/deployments/') >= 0);
     ok('tự cập nhật: chép 3 file mới, giữ file khác', put && put.body.files.length === 4 && put.body.files.some(f => f.name === 'GhiChu' && f.source === 'giu nguyen') && put.body.files.find(f => f.name === 'Code').source.indexOf(ghState.ver) >= 0, msg);
-    ok('tự cập nhật: cập nhật đúng bản triển khai bằng phiên bản mới', dep && dep.method === 'put' && dep.url.indexOf('AKfycbzggl9') >= 0 && dep.body.deploymentConfig.versionNumber === 7 && dep.auth === 'Bearer TOKEN');
+    ok('tự cập nhật: cập nhật đúng link main.html đang mở, bằng phiên bản mới', dep && dep.method === 'put' && dep.url.indexOf('/deployments/DEP_TU_MAIN_HTML') >= 0 && dep.body.deploymentConfig.versionNumber === 7 && dep.auth === 'Bearer TOKEN');
     ok('tự cập nhật: ghi nhật ký', /Đã cập nhật lên phiên bản/.test(props.get('kwa_auto_update') || ''));
     ghState.calls.length = 0;
   }

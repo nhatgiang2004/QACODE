@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '34';
+const APP_VERSION = '35';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -683,8 +683,21 @@ function capQuyenDrive() {
  */
 const GH_RAW = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/khowebapp/src/';
 const SCRIPT_API = 'https://script.googleapis.com/v1/projects/';
-/** Bản triển khai mà main.html đang mở. Đổi bằng thuộc tính tập lệnh KWA_DEPLOYMENT_ID nếu tạo link mới. */
-const DEFAULT_DEPLOYMENT_ID = 'AKfycbzggl9JVLAhVkUMFO76B3niWDnjov5Week2DtbgT2yV51PR-lsDDrR6F9OIvwQ0GJEJ';
+const GH_MAIN_HTML = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/main.html';
+/** Dự phòng khi không đọc được APP_URL trong main.html (thuộc tính tập lệnh KWA_DEPLOYMENT_ID được ưu tiên) */
+const DEFAULT_DEPLOYMENT_ID = 'AKfycbzJFSJjtoi0W77OZcG4d1HrIxkVoGoiOmefutZuOPKkSo_tFV5KCLR6qwBwQpXi2WVw';
+
+/** Bản triển khai cần cập nhật = link mà main.html đang mở (APP_URL), để đổi link không phải sửa Code.gs */
+function targetDeploymentId_() {
+  const p = PropertiesService.getScriptProperties().getProperty('KWA_DEPLOYMENT_ID');
+  if (p) return p;
+  try {
+    const r = UrlFetchApp.fetch(GH_MAIN_HTML + '?t=' + Date.now(), { muteHttpExceptions: true });
+    const m = r.getResponseCode() === 200 && r.getContentText().match(/const APP_URL\s*=\s*"https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec"/);
+    if (m) return m[1];
+  } catch (e) {}
+  return DEFAULT_DEPLOYMENT_ID;
+}
 
 function ghFetch_(name) {
   const r = UrlFetchApp.fetch(GH_RAW + name + '?t=' + Date.now(), { muteHttpExceptions: true, headers: { 'Cache-Control': 'no-cache' } });
@@ -735,7 +748,7 @@ function tuDongCapNhat(force) {
 
     const desc = 'Tự cập nhật từ GitHub: phiên bản ' + ghVer;
     const ver = scriptApi_('post', '/versions', { description: desc });
-    const depId = props.getProperty('KWA_DEPLOYMENT_ID') || DEFAULT_DEPLOYMENT_ID;
+    const depId = targetDeploymentId_();
     scriptApi_('put', '/deployments/' + depId, { deploymentConfig: {
       scriptId: ScriptApp.getScriptId(), versionNumber: ver.versionNumber, manifestFileName: 'appsscript', description: desc } });
 
