@@ -36,7 +36,22 @@ global.SpreadsheetApp = { getActiveSpreadsheet: () => ss };
 global.CacheService = { getScriptCache: () => ({ get: k => (cache.has(k) ? cache.get(k) : null), put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) };
 const props = new Map();
 global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: k => props.delete(k), getProperties: () => Object.fromEntries(props) }) };
-global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+global.LockService = { getScriptLock: () => ({ waitLock() {}, tryLock() { return true; }, releaseLock() {} }) };
+// Tự cập nhật từ GitHub: giả lập GitHub raw + Apps Script API
+const ghState = { ver: '99', calls: [] };
+global.ScriptApp = { getScriptId: () => 'SCRIPT1', getOAuthToken: () => 'TOKEN' };
+global.UrlFetchApp = { fetch: (url, opt = {}) => {
+  const res = (code, body) => ({ getResponseCode: () => code, getContentText: () => (typeof body === 'string' ? body : JSON.stringify(body)) });
+  if (url.indexOf('raw.githubusercontent.com') >= 0) {
+    if (url.indexOf('Code.gs') >= 0) return res(200, "const APP_VERSION = '" + ghState.ver + "';\nfunction x(){}");
+    if (url.indexOf('Index.html') >= 0) return res(200, '<script>window.BOOT=<?!= bootJson ?>;</script>');
+    if (url.indexOf('appsscript.json') >= 0) return res(200, '{"timeZone":"Asia/Ho_Chi_Minh"}');
+  }
+  ghState.calls.push({ url, method: opt.method, body: opt.payload ? JSON.parse(opt.payload) : null, auth: opt.headers && opt.headers.Authorization });
+  if (url.endsWith('/content') && opt.method === 'get') return res(200, { files: [{ name: 'appsscript', type: 'JSON', source: '{}' }, { name: 'Code', type: 'SERVER_JS', source: 'old' }, { name: 'Index', type: 'HTML', source: 'old' }, { name: 'GhiChu', type: 'SERVER_JS', source: 'giu nguyen' }] });
+  if (url.endsWith('/versions')) return res(200, { versionNumber: 7 });
+  return res(200, {});
+} };
 global.Utilities = { getUuid: () => crypto.randomUUID() };
 // Drive: 3 dự án Apps Script độc lập giả lập cho nút "Dò link Script"
 const fakeScripts = [['SCR_HR', 'Cong thong tin nhan su', 3], ['SCR_KHO2', 'Quản lý kho - bản 2', 2], ['SCR_X', 'Không liên quan', 1]];
@@ -44,7 +59,7 @@ global.DriveApp = { searchFiles: q => { const l = fakeScripts.map(([id, name, t]
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen, tuDongCapNhat};')();
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -60,6 +75,20 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('admin mặc định được giao tất cả', sheets.NHAN_VIEN.data[1][5] === '*');
   sheets.NHAN_VIEN.appendRow(['lan', 'nv1234', 'Nguyễn Thị Lan', 'nhan_vien', 'hoat_dong', '']);
 
+  // ---------- tự cập nhật từ GitHub ----------
+  {
+    ghState.ver = G.getVersion();
+    const same = G.tuDongCapNhat(false);
+    ok('tự cập nhật: GitHub cùng phiên bản thì không làm gì', /mới nhất/.test(same) && ghState.calls.length === 0, same);
+    ghState.ver = String(Number(G.getVersion()) + 1);
+    const msg = G.tuDongCapNhat(false);
+    const put = ghState.calls.find(c => c.url.endsWith('/content') && c.method === 'put');
+    const dep = ghState.calls.find(c => c.url.indexOf('/deployments/') >= 0);
+    ok('tự cập nhật: chép 3 file mới, giữ file khác', put && put.body.files.length === 4 && put.body.files.some(f => f.name === 'GhiChu' && f.source === 'giu nguyen') && put.body.files.find(f => f.name === 'Code').source.indexOf(ghState.ver) >= 0, msg);
+    ok('tự cập nhật: cập nhật đúng bản triển khai bằng phiên bản mới', dep && dep.method === 'put' && dep.url.indexOf('AKfycbzggl9') >= 0 && dep.body.deploymentConfig.versionNumber === 7 && dep.auth === 'Bearer TOKEN');
+    ok('tự cập nhật: ghi nhật ký', /Đã cập nhật lên phiên bản/.test(props.get('kwa_auto_update') || ''));
+    ghState.calls.length = 0;
+  }
   // ---------- máy chủ: chưa đăng nhập ----------
   const pub = G.payload_(null);
   ok('chưa đăng nhập: không có app nào', pub.apps.length === 0 && pub.requireLogin === true);
@@ -336,7 +365,9 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await m.click('[data-dock="add"]'); await m.waitForTimeout(200);
   ok('nút giữa mở form Thêm app', await m.isVisible('#sheet'));
   await m.click('#cancelBtn');
-  await m.click('[data-dock="more"]'); await m.click('#moreSheet [data-act="staff"]'); await m.waitForTimeout(300);
+  await m.click('[data-dock="more"]'); await m.click('#moreSheet [data-act="sys"]'); await m.waitForTimeout(300);
+  await m.click('#sysStaff'); await m.waitForTimeout(300);
+  ok('điện thoại: Menu → Cấu hình hệ thống → Quản lý nhân viên', await m.isVisible('#staffDrawer'));
   await m.click('[data-staff="lan"]'); await m.waitForTimeout(100);
   await m.screenshot({ path: OUT + '6-mobile-staff.png' });
   ok('điện thoại: không tràn ngang', (await m.evaluate(() => document.documentElement.scrollWidth - innerWidth)) === 0);

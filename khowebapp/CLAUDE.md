@@ -12,6 +12,10 @@ Nằm trong repo dùng chung **QACODE** (nhiều app khác ở thư mục gốc 
 4. **Commit và push thẳng lên nhánh `main`** (người dùng yêu cầu tự động đẩy code). GitHub Actions (`.github/workflows/khowebapp-apps-script.yml`, secrets `KWA_SCRIPT_ID`, `KWA_DEPLOYMENT_ID`, `CLASPRC_JSON`) sẽ tự `clasp push` + `clasp deploy` lên bản triển khai hiện có.
 5. Báo người dùng: đã đẩy commit nào, và kiểm tra tab Actions nếu cần.
 
+## Tự cập nhật từ GitHub (không cần clasp)
+
+`Code.gs` có `tuDongCapNhat`: trình kích hoạt 10 phút/lần đọc `APP_VERSION` của `khowebapp/src/Code.gs` trên GitHub (raw). Nếu lớn hơn bản đang chạy: chép `Code`, `Index`, `appsscript` vào dự án (giữ file khác) qua Apps Script API, tạo phiên bản mới, cập nhật bản triển khai `DEFAULT_DEPLOYMENT_ID` (hoặc thuộc tính `KWA_DEPLOYMENT_ID`). Vì vậy **luôn tăng APP_VERSION** khi sửa code, nếu không app sẽ không tự lên bản mới. Cài 1 lần: bật Apps Script API (script.google.com/home/usersettings), chạy `caiTuDongCapNhat`. Nhật ký: thuộc tính tập lệnh `kwa_auto_update`. `appsscript.json` khai báo `oauthScopes` (thêm dịch vụ mới phải thêm scope).
+
 ## Ràng buộc kỹ thuật của Apps Script HtmlService (đã gây lỗi thật)
 
 Trong mọi thẻ `<script>` của `khowebapp/src/Index.html`:

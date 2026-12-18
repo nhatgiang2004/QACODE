@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '33';
+const APP_VERSION = '34';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -671,6 +671,105 @@ function capQuyenDrive() {
   let n = 0;
   while (it.hasNext() && n < 500) { it.next(); n++; }
   Logger.log('Đã cấp quyền Drive. Tìm thấy ' + n + ' dự án Apps Script độc lập.');
+}
+
+/* ============================ Tự cập nhật từ GitHub ============================ */
+/*
+ * Mỗi 10 phút, script tự xem code trên GitHub (QACODE/khowebapp/src). Nếu GitHub có APP_VERSION lớn hơn:
+ *   1. Chép Code.gs, Index.html, appsscript.json mới vào dự án này (giữ nguyên các file khác)
+ *   2. Tạo phiên bản mới và cập nhật bản triển khai → link /exec chạy code mới, không đổi link
+ * Cài 1 lần: bật "Google Apps Script API" tại https://script.google.com/home/usersettings,
+ * rồi chạy hàm caiTuDongCapNhat trong trình soạn thảo và cho phép.
+ */
+const GH_RAW = 'https://raw.githubusercontent.com/nhatgiang2004/QACODE/main/khowebapp/src/';
+const SCRIPT_API = 'https://script.googleapis.com/v1/projects/';
+/** Bản triển khai mà main.html đang mở. Đổi bằng thuộc tính tập lệnh KWA_DEPLOYMENT_ID nếu tạo link mới. */
+const DEFAULT_DEPLOYMENT_ID = 'AKfycbzggl9JVLAhVkUMFO76B3niWDnjov5Week2DtbgT2yV51PR-lsDDrR6F9OIvwQ0GJEJ';
+
+function ghFetch_(name) {
+  const r = UrlFetchApp.fetch(GH_RAW + name + '?t=' + Date.now(), { muteHttpExceptions: true, headers: { 'Cache-Control': 'no-cache' } });
+  if (r.getResponseCode() !== 200) throw new Error('Không tải được ' + name + ' từ GitHub (mã ' + r.getResponseCode() + ')');
+  return r.getContentText();
+}
+
+function scriptApi_(method, path, body) {
+  const opt = { method: method, muteHttpExceptions: true, contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
+  if (body) opt.payload = JSON.stringify(body);
+  const r = UrlFetchApp.fetch(SCRIPT_API + ScriptApp.getScriptId() + path, opt);
+  const code = r.getResponseCode(), text = r.getContentText();
+  if (code >= 300) {
+    if (code === 403 && text.indexOf('Apps Script API') >= 0)
+      throw new Error('Chưa bật Google Apps Script API. Mở https://script.google.com/home/usersettings và bật lên.');
+    throw new Error('Apps Script API lỗi ' + code + ': ' + text.slice(0, 300));
+  }
+  return text ? JSON.parse(text) : {};
+}
+
+/** Chạy theo lịch: cập nhật nếu GitHub có phiên bản mới hơn. force=true để chép lại dù cùng phiên bản. */
+function tuDongCapNhat(force) {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return 'Đang có lượt cập nhật khác';
+  try {
+    const code = ghFetch_('Code.gs');
+    const m = code.match(/const APP_VERSION = '(\d+)'/);
+    const ghVer = m ? Number(m[1]) : 0;
+    if (!ghVer) throw new Error('Không đọc được APP_VERSION trên GitHub');
+    if (ghVer <= Number(APP_VERSION) && force !== true) return 'Đang chạy bản mới nhất (' + APP_VERSION + ')';
+
+    const html = ghFetch_('Index.html');
+    const manifest = ghFetch_('appsscript.json');
+    JSON.parse(manifest);
+    if (html.indexOf('window.BOOT=') < 0) throw new Error('Index.html trên GitHub không hợp lệ');
+
+    // Giữ các file khác trong dự án, chỉ thay 3 file của Kho Web App
+    const cur = scriptApi_('get', '/content');
+    const keep = (cur.files || []).filter(f => ['Code', 'Index', 'appsscript'].indexOf(f.name) < 0)
+      .map(f => ({ name: f.name, type: f.type, source: f.source }));
+    scriptApi_('put', '/content', { files: keep.concat([
+      { name: 'appsscript', type: 'JSON', source: manifest },
+      { name: 'Code', type: 'SERVER_JS', source: code },
+      { name: 'Index', type: 'HTML', source: html }
+    ]) });
+
+    const desc = 'Tự cập nhật từ GitHub: phiên bản ' + ghVer;
+    const ver = scriptApi_('post', '/versions', { description: desc });
+    const depId = props.getProperty('KWA_DEPLOYMENT_ID') || DEFAULT_DEPLOYMENT_ID;
+    scriptApi_('put', '/deployments/' + depId, { deploymentConfig: {
+      scriptId: ScriptApp.getScriptId(), versionNumber: ver.versionNumber, manifestFileName: 'appsscript', description: desc } });
+
+    const msg = 'Đã cập nhật lên phiên bản ' + ghVer + ' (phiên bản Apps Script ' + ver.versionNumber + ')';
+    props.setProperty('kwa_auto_update', new Date().toISOString() + ' · ' + msg);
+    return msg;
+  } catch (e) {
+    props.setProperty('kwa_auto_update', new Date().toISOString() + ' · LỖI: ' + e.message);
+    throw e;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Trình kích hoạt gọi hàm này (không truyền tham số lạ vào tuDongCapNhat) */
+function tuDongCapNhatTheoLich() { return tuDongCapNhat(false); }
+
+/** Chạy 1 lần trong trình soạn thảo: cấp quyền và đặt lịch kiểm tra GitHub mỗi 10 phút */
+function caiTuDongCapNhat() {
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'tuDongCapNhatTheoLich')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('tuDongCapNhatTheoLich').timeBased().everyMinutes(10).create();
+  scriptApi_('get', '/deployments');
+  Logger.log('Đã bật tự cập nhật: cứ 10 phút kiểm tra GitHub một lần.');
+  Logger.log(tuDongCapNhat(false));
+}
+
+/** Tắt tự cập nhật */
+function tatTuDongCapNhat() {
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'tuDongCapNhatTheoLich')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  Logger.log('Đã tắt tự cập nhật.');
 }
 
 /** Tạo 3 app ví dụ (chỉ khi trang tính Apps đang trống) */
