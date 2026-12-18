@@ -88,6 +88,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--side-line);display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--side-faint)}
 .side-foot a{color:var(--side-muted);text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:500}
 .side-foot a:hover{color:var(--accent)}
+.side-foot:not(:has(a:not([hidden]))){display:none}
+.side .brand-sub{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.sys-tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:-4px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.sys-tools .btn{text-decoration:none}
 
 /* ---------- Thanh trên ---------- */
 .top{position:sticky;top:0;z-index:30;background:var(--top-bg);color:var(--top-fg);border-bottom:1px solid var(--top-line);height:62px;display:flex;align-items:center;gap:12px;padding:0 28px}
@@ -637,7 +641,7 @@ body.gated .app{display:none}
     <div class="brand-mark" id="brandMark" aria-hidden="true">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
-    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub">Trang quản lý</div></div>
+    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 33 · 18/12/2026</div></div>
   </div>
   <nav class="nav-group" id="navMain" aria-label="Danh sách"></nav>
   <nav class="nav-group" id="navStatus" aria-label="Trạng thái"></nav>
@@ -646,13 +650,6 @@ body.gated .app{display:none}
     <a id="sideSys" href="#" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Cấu hình hệ thống
     </a>
-    <a id="sideStaff" href="#" hidden>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>Quản lý nhân viên
-    </a>
-    <a id="sideSheet" href="#" target="_blank" rel="noopener" hidden>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet
-    </a>
-    <span id="verLine">Phiên bản 32 · Cập nhật 13/12/2026</span>
   </div>
 </aside>
 <div class="side-bg" id="sideBg"></div>
@@ -814,7 +811,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 32 · Cập nhật ngày 13/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 33 · Cập nhật ngày 18/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -900,6 +897,10 @@ body.gated .app{display:none}
 <div class="dialog cfg" id="sysDlg" role="dialog" aria-modal="true" aria-labelledby="sysTitle" hidden>
   <button class="iconbtn close" id="sysClose" type="button" aria-label="Đóng">✕</button>
   <div><h2 id="sysTitle">Cấu hình hệ thống</h2><p class="lead">Áp dụng cho tất cả mọi người và cho màn hình đăng nhập. Trang đổi màu ngay để bạn xem trước.</p></div>
+  <div class="sys-tools">
+    <button class="btn" type="button" id="sysStaff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Quản lý nhân viên</button>
+    <a class="btn" id="sysSheet" href="#" target="_blank" rel="noopener" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Mở Google Sheet</a>
+  </div>
   <div class="field">
     <span class="flbl" style="font-size:15px;color:var(--fg);font-weight:700">Bộ màu chung</span>
     <div class="pals" id="sysPals" role="radiogroup" aria-label="Bộ màu chung"></div>
@@ -1023,9 +1024,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="32", APP_DATE="13/12/2026";
+const APP_VERSION="33", APP_DATE="18/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Cấu hình hệ thống có nút \"Dò link Script\": tự tìm dự án Apps Script trùng tên app trong Google Drive và điền link.";
+const WHATS_NEW="Quản lý nhân viên và Mở Google Sheet chuyển vào Cấu hình hệ thống; phiên bản hiện ngay dưới logo.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1147,8 +1148,8 @@ function renderUser(){
   $("loginBtn").hidden=!!user;
   $("userChip").hidden=!user;
   $("addBtn").hidden=!isAdmin();
-  $("sideSheet").hidden=!sheetUrl; if(sheetUrl)$("sideSheet").href=sheetUrl;
-  $("sideStaff").hidden=!isAdmin(); $("menuStaff").hidden=!isAdmin();
+  $("sysSheet").hidden=!sheetUrl; if(sheetUrl)$("sysSheet").href=sheetUrl;
+  $("menuStaff").hidden=!isAdmin();
   $("sideSys").hidden=!isAdmin(); $("menuSys").hidden=!isAdmin();
   if(user){
     $("avatar").textContent=initials(user.name);
@@ -1338,7 +1339,7 @@ function openMore(){
     +mRow("f-all",DI.apps,"Tất cả app",`<span class="cnt">${c.all}</span>`)
     +mRow("f-expiring",DI.alert,"Tên miền sắp hết hạn",`<span class="cnt${c.expiring?" warn":""}">${c.expiring}</span>`)+`</div>`;
   html+=`<div class="m-title">Cài đặt</div><div class="m-list">`+mRow("cfg",DI.palette,"Bộ màu giao diện");
-  if(isAdmin())html+=mRow("sys",DI.gear,"Cấu hình hệ thống")+mRow("staff",DI.users,"Quản lý nhân viên")+(sheetUrl?`<a class="m-row" href="${esc(sheetUrl)}" target="_blank" rel="noopener"><span class="ic">${DI.sheet}</span><span class="lb">Mở Google Sheet</span>${DI.chev}</a>`:"");
+  if(isAdmin())html+=mRow("sys",DI.gear,"Cấu hình hệ thống");
   html+=mRow("reload",DI.reload,"Tải lại dữ liệu")+mRow("logout",DI.out,"Đăng xuất","","danger")+`</div>`;
   html+=`<p class="m-ver">Kho Web App · Phiên bản ${APP_VERSION} · Cập nhật ${APP_DATE}</p>`;
   $("moreBody").innerHTML=html;
@@ -1656,7 +1657,7 @@ async function delStaffForm(){
   finally{$("stDel").disabled=false}
 }
 $("menuStaff").onclick=openStaff;
-$("sideStaff").onclick=e=>{e.preventDefault();openStaff()};
+$("sysStaff").onclick=()=>{closeSys();openStaff()};
 $("stClose").onclick=closeStaff; $("staffBg").onclick=closeStaff;
 $("stBack").onclick=showStaffList; $("stCancel").onclick=showStaffList;
 $("stAdd").onclick=()=>openStaffForm(null);
@@ -2056,7 +2057,7 @@ $("sys-logo-file").onchange=async e=>{
 };
 $("sys-bg").oninput=()=>{sysDraft.loginBg=$("sys-bg").value.trim();$("sysErr").hidden=true;renderSysPreview()};
 $("sysBgClear").onclick=()=>{sysDraft.loginBg="";$("sys-bg").value="";$("sysErr").hidden=true;renderSysPreview()};
-$("verLine").textContent="Phiên bản "+APP_VERSION+" · Cập nhật "+APP_DATE;
+$("verLine").textContent="Phiên bản "+APP_VERSION+" · "+APP_DATE;
 $("loginFoot").textContent="Kho Web App · Phiên bản "+APP_VERSION+" · Cập nhật ngày "+APP_DATE;
 
 /* ---------- Thông báo phiên bản mới ---------- */

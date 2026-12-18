@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '32';
+const APP_VERSION = '33';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [

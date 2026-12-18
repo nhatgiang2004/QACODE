@@ -123,15 +123,20 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   ok('nhân viên chưa được giao: không thấy app nào', await p.isVisible('.app') && (await p.locator('.item').count()) === 0 && (await p.textContent('#list')).includes('chưa được giao app nào'));
   ok('thống kê chỉ tính app được giao (0)', (await p.textContent('.kpi[data-f="all"] .kpi-num')) === '0');
   ok('trang không chứa tên app khác', !(await p.content()).includes('Portfolio cũ') && !(await p.content()).includes('Cổng thông tin'));
-  ok('không thấy Quản lý nhân viên / Thêm app', !(await p.isVisible('#sideStaff')) && !(await p.isVisible('#addBtn')));
+  ok('không thấy Cấu hình hệ thống / Thêm app', !(await p.isVisible('#sideSys')) && !(await p.isVisible('#addBtn')));
   await p.screenshot({ path: OUT + '2-staff-none.png' });
   await logout();
   ok('đăng xuất: quay về màn hình đăng nhập, xoá dữ liệu', await p.isVisible('#loginDlg') && (await p.locator('.item').count()) === 0);
 
   // ---------- admin: quản lý nhân viên ----------
   await login('admin', adminPass);
-  ok('admin thấy Thêm app + Quản lý nhân viên', await p.isVisible('#addBtn') && await p.isVisible('#sideStaff'));
-  await p.click('#sideStaff'); await p.waitForTimeout(300);
+  ok('admin thấy Thêm app + Cấu hình hệ thống', await p.isVisible('#addBtn') && await p.isVisible('#sideSys'));
+  ok('thanh bên không còn Quản lý nhân viên / Mở Google Sheet', !(await p.$('#sideStaff')) && !(await p.$('#sideSheet')));
+  ok('phiên bản hiện dưới logo', (await p.textContent('.side .brand-sub')).startsWith('Phiên bản '));
+  await p.click('#sideSys'); await p.waitForTimeout(200);
+  ok('Cấu hình hệ thống có Quản lý nhân viên + Mở Google Sheet', await p.isVisible('#sysStaff') && await p.isVisible('#sysSheet') && !!(await p.getAttribute('#sysSheet', 'href')));
+  await p.click('#sysStaff'); await p.waitForTimeout(300);
+  ok('bấm Quản lý nhân viên: đóng Cấu hình, mở danh sách nhân viên', !(await p.isVisible('#sysDlg')) && await p.isVisible('#staffDrawer'));
   ok('danh sách nhân viên có 2 tài khoản', (await p.locator('.st-row').count()) === 2, await p.textContent('#stCount'));
   await p.click('[data-staff="lan"]'); await p.waitForTimeout(100);
   ok('form sửa: tài khoản chỉ đọc, có nút xoá', await p.evaluate(() => document.getElementById('st-user').readOnly) && await p.isVisible('#stDel'));
@@ -322,7 +327,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await m.click('[data-dock="apps"]'); await m.waitForTimeout(700);
   ok('dock Ứng dụng: cuộn tới danh sách', (await m.getAttribute('[data-dock="apps"]', 'aria-current')) === 'true');
   await m.click('[data-dock="more"]'); await m.waitForTimeout(200);
-  ok('Menu mở bảng trượt: trạng thái + cài đặt', await m.isVisible('#moreSheet') && (await m.locator('#moreSheet .m-chip').count()) === 4 && (await m.textContent('#moreSheet')).includes('Quản lý nhân viên'));
+  ok('Menu mở bảng trượt: trạng thái + cài đặt', await m.isVisible('#moreSheet') && (await m.locator('#moreSheet .m-chip').count()) === 4 && (await m.textContent('#moreSheet')).includes('Cấu hình hệ thống') && !(await m.textContent('#moreSheet')).includes('Quản lý nhân viên'));
   await m.screenshot({ path: OUT + '11-mobile-menu.png' });
   await m.click('#moreSheet .m-chip.k-live'); await m.waitForTimeout(300);
   ok('lọc trạng thái từ Menu', !(await m.isVisible('#moreSheet')) && (await m.textContent('#filterChipText')) === 'Đang chạy');
