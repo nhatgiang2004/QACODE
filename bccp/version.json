@@ -1,9 +1,11 @@
 {
  "version": "2026.12.13-5",
- "build": "3b7ebf8c03",
+ "build": "36c27aea2e",
  "date": "13/12/2026",
- "time": "cập nhật 22:35 14/12/2026",
+ "time": "cập nhật 09:59 18/12/2026",
  "notes": [
+  "Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước",
+  "Đổi chữ “Soạn tin” thành “Chi tiết”",
   "Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng",
   "Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công",
   "Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)",

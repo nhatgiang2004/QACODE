@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "3b7ebf8c03";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "36c27aea2e";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,7 +430,7 @@ tr.tot td{background:var(--soft);font-weight:600}
 const APP_VERSION = '2026.12.13-5';
 const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -665,7 +665,7 @@ function viewCompose() {
   const o = S.draft || (S.draft = blankDraft());
   const pending = S.orders.filter(x => x.TrangThai === 'Đang đốc').length;
   const todayN = S.orders.filter(x => (x.NgayTao || '').slice(0, 10) === today()).length;
-  return `${head('Soạn tin đốc đơn', `Hôm nay bạn đã đốc ${todayN} đơn · ${pending} đơn đang chờ phát`, `<button class="btn" data-a="new">${ic('plus')}Đơn mới</button>`)}
+  return `${head(S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', `Hôm nay bạn đã đốc ${todayN} đơn · ${pending} đơn đang chờ phát`, `<button class="btn" data-a="new">${ic('plus')}Đơn mới</button>`)}
   ${o.NhanVien && o.NhanVien !== S.user.TenDangNhap ? `<div class="note ${isLD() ? 'ok' : 'info'}" style="margin:0 0 14px">${ic('user')}<span>Đơn của <b>${esc(o.HoTenNV || o.NhanVien)}</b>${o.GuiLanhDao ? ' (đã nhờ lãnh đạo lúc ' + esc(o.GuiLanhDao) + ')' : ''}. Tin gửi đi dùng thông tin người gửi của bạn: <b>${esc(S.user.KyTen || S.user.HoTen)}</b>.</span></div>` : ''}
   <div class="grid2">
   <section>
@@ -742,11 +742,22 @@ async function saveDraft(quiet) {
   return saved;
 }
 function upsert(x) { if (S.allOrders) { const j = S.allOrders.findIndex(o => o.ID === x.ID); if (j >= 0) S.allOrders[j] = x; else S.allOrders.unshift(x) } const i = S.orders.findIndex(o => o.ID === x.ID); if (i >= 0) S.orders[i] = x; else S.orders.unshift(x) }
+// Chép vào bộ nhớ tạm. Cách dự phòng (execCommand) chạy TRƯỚC khi chờ clipboard API để vẫn còn "lượt bấm" của người dùng;
+// chọn chữ đúng cách cho iPhone/Android, nếu không bộ nhớ tạm giữ nội dung cũ mà vẫn báo đã chép.
+function copyFallback(text) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(ta); const act = document.activeElement;
+  ta.focus(); ta.select(); try { ta.setSelectionRange(0, text.length) } catch (e) {}
+  let ok = false; try { ok = document.execCommand('copy') } catch (e) {}
+  ta.remove(); try { act && act.focus && act.focus({ preventScroll: true }) } catch (e) {}
+  return ok;
+}
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true } catch (e) {
-    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy') } catch (e2) {} ta.remove(); return ok;
-  }
+  text = String(text == null ? '' : text);
+  const fb = copyFallback(text); // ghi ngay trong lượt bấm
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true } } catch (e) {}
+  return fb;
 }
 
 
@@ -761,7 +772,7 @@ function orderCard(o, admin) {
   ${o.SdtBuuTa || o.BuuTaPhat ? `<div class="btl">${ic('user', 'width:15px;height:15px')}<span>Bưu tá: <b>${esc(o.BuuTaPhat || 'chưa rõ tên')}</b></span>${o.SdtBuuTa ? `<button class="btn sm pri" data-call="${esc(o.SdtBuuTa)}" aria-label="Gọi bưu tá ${esc(o.BuuTaPhat || '')}">${ic('phone', 'width:15px;height:15px')}${esc(phoneFmt(o.SdtBuuTa))}</button>` : ''}</div>` : ''}
   ${o.GhiChu ? `<div class="hint" style="margin:0">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
   <div class="ft"><select data-status="${esc(o.ID)}" aria-label="Trạng thái đơn ${esc(o.MaVanDon)}">${S.statuses.map(s => `<option${s === o.TrangThai ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
-  <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Soạn tin</button><button class="btn sm acc" data-trace="${esc(o.ID)}" title="Tra lại vận đơn này trên trang Định vị bccp và cập nhật trạng thái">${ic('search', 'width:16px;height:16px')}Tra bccp</button>${S.user.VaiTro === 'admin' ? `<button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button>` : ''}</div></article>`;
+  <button class="btn sm" data-open="${esc(o.ID)}">${ic('send', 'width:16px;height:16px')}Chi tiết</button><button class="btn sm acc" data-trace="${esc(o.ID)}" title="Tra lại vận đơn này trên trang Định vị bccp và cập nhật trạng thái">${ic('search', 'width:16px;height:16px')}Tra bccp</button>${S.user.VaiTro === 'admin' ? `<button class="btn sm ghost danger" data-del="${esc(o.ID)}" aria-label="Xoá đơn">Xoá</button>` : ''}</div></article>`;
 }
 function filterBar(f, src, idq, admin) {
   const cnt = s => src.filter(o => !s || o.TrangThai === s).length;
@@ -807,7 +818,7 @@ function viewAll(title = 'Tất cả đơn') {
   const list = S.allOrders.filter(inUnit).filter(o => f.ld ? isReq(o) && (!f.nv || o.NhanVien === f.nv) && match(Object.assign({}, o, { TrangThai: '' }), Object.assign({}, f, { st: '' })) : match(o, f));
   const unitNote = isLD() ? (unitOfUser(S.user) ? `<div class="note info" style="margin:0 0 12px">${ic('users')}<span>Bạn đang xem đơn của đơn vị <b>${esc(unitName(S.user))}</b> (${new Set(S.allOrders.map(o => o.NhanVien)).size} nhân viên).</span></div>` : `<div class="note bad" style="margin:0 0 12px">${ic('alert')}<span>Tài khoản lãnh đạo chưa có <b>mã đơn vị</b> nên chưa xem được đơn của nhân viên. Nhờ quản trị viên nhập Mã đơn vị ở menu Tài khoản.</span></div>`) : '';
   const unitSel = units.length > 1 ? `<select id="adv" style="width:auto;margin:0 0 12px" aria-label="Lọc theo đơn vị"><option value="">Tất cả đơn vị (${units.length})</option>${units.map(u => `<option${unitKey(u) === unitKey(f.dv) ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : '';
-  const reqBar = isMgr() ? unitNote + unitSel + `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Soạn tin để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
+  const reqBar = isMgr() ? unitNote + unitSel + `<div class="reqbar${f.ld ? ' on' : ''}"><button data-ldreq="1">${ic('alert', 'width:16px;height:16px')}<span>Yêu cầu nhờ lãnh đạo</span><b>${nReq}</b></button>${f.ld ? '<small>Đơn nhân viên đã báo cáo lãnh đạo, đang chờ hỗ trợ. Chọn Chi tiết để gửi tiếp bằng thông tin của bạn.</small>' : ''}</div>` : '';
   return `${head(title, `${S.allOrders.length} đơn của tất cả tài khoản · lọc theo nhân viên và trạng thái`, `${traceAllBtn(list)}<button class="btn pri" data-a="new">${ic('plus')}Đốc đơn mới</button>`)}${reqBar}${filterBar(Object.assign({}, f, f.ld ? { st: null } : {}), S.allOrders.filter(o => !f.nv || o.NhanVien === f.nv), 'aq', true)}${groupedCards(list, f)}${list.length ? '' : emptyBox('Không có đơn nào khớp bộ lọc.')}`;
 }
 
@@ -949,7 +960,7 @@ function viewDash() {
   ${table}${supportCard(admin)}${cards}
   <div class="grid2 g21 mt">
     <div class="card"><div class="ch"><span class="step">${ic('clock', 'width:16px;height:16px')}</span><div><h2>Đơn treo lâu nhất</h2><p>Các đơn đang đốc, xếp theo số ngày từ khi đến BCP</p></div></div>
-    ${a.pending.length ? `<div class="m-only plist vs">${a.pending.slice(0, 50).map(o => `<button class="prow" data-open="${esc(o.ID)}"><span class="pd ${o._d >= 5 ? 'hot' : ''}"><b>${o._d}</b>ngày</span><span class="pm"><b>${esc(o.MaVanDon)}</b><small>${esc(o.TenKhachHang)} · ${esc(province(o.DiaChi))}${admin ? ' · ' + esc(o.HoTenNV) : ''}</small></span>${ic('send', 'width:18px;height:18px')}</button>`).join('')}</div><div class="scroll vs d-only"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 50).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Soạn tin</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
+    ${a.pending.length ? `<div class="m-only plist vs">${a.pending.slice(0, 50).map(o => `<button class="prow" data-open="${esc(o.ID)}"><span class="pd ${o._d >= 5 ? 'hot' : ''}"><b>${o._d}</b>ngày</span><span class="pm"><b>${esc(o.MaVanDon)}</b><small>${esc(o.TenKhachHang)} · ${esc(province(o.DiaChi))}${admin ? ' · ' + esc(o.HoTenNV) : ''}</small></span>${ic('send', 'width:18px;height:18px')}</button>`).join('')}</div><div class="scroll vs d-only"><table class="stack"><thead><tr><th>Mã vận đơn</th><th>Khách hàng</th><th>Tỉnh</th>${admin ? '<th>Nhân viên</th>' : ''}<th class="n">Số ngày</th><th></th></tr></thead><tbody>${a.pending.slice(0, 50).map(o => `<tr><td><b>${esc(o.MaVanDon)}</b></td><td>${esc(o.TenKhachHang)}</td><td>${esc(province(o.DiaChi))}</td>${admin ? `<td>${esc(o.HoTenNV)}</td>` : ''}<td class="n"><span class="pill ${o._d >= 5 ? 'p-back' : 'p-wait'}">${o._d} ngày</span></td><td class="n"><button class="btn sm" data-open="${esc(o.ID)}">Chi tiết</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="hint">Không có đơn nào đang treo.</p>`}</div>
     <div><div class="card"><div class="ch"><div><h2>Điểm nghẽn theo tỉnh</h2><p>Số đơn đang treo theo tỉnh nhận</p></div></div>${a.prov.length ? `<div class="dchart">${a.prov.map(([p, n]) => `<div><span>${esc(p)}</span><span class="bar"><i style="width:${n / maxP * 100}%;background:var(--acc)"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Không có đơn treo.</p>'}</div>
     <div class="card"><div class="ch"><div><h2>Số đơn theo ngày</h2><p>Theo ngày tạo đơn trong kỳ</p></div></div>${a.days.length ? `<div class="dchart">${a.days.map(([d, n]) => `<div><span>${esc(vn(d).replace(/\/\d{4}$/, ''))}</span><span class="bar"><i style="width:${n / maxD * 100}%"></i></span><span class="n" style="text-align:right">${n}</span></div>`).join('')}</div>` : '<p class="hint">Chưa có dữ liệu trong kỳ này.</p>'}</div></div>
   </div>`;
@@ -1355,7 +1366,7 @@ const dockIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 /* ============ KHUNG & ĐIỀU HƯỚNG ============ */
 const NAV = [
   { k: 'dash', l: 'Tổng quan', i: 'chart' },
-  { k: 'compose', l: 'Soạn tin', i: 'send' },
+  { k: 'compose', l: 'Chi tiết', i: 'send' },
   { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
   { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
   { k: 'users', l: 'Tài khoản', i: 'users', admin: 1, d: 'Thêm, sửa, khoá tài khoản nhân viên' },
@@ -1373,7 +1384,7 @@ function render() {
   const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
   const mob = admin ? [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }] : [items[0], items[2], items[1], items[3], { k: 'me', l: 'Tôi', i: 'user' }];
-  const TITLES = { dash: 'Tổng quan', compose: 'Soạn tin đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
   const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand">${logoHtml()}<div><b>${esc(TH().ten)}</b><small>${esc(S.user.DonViNgan || TH().phu)}</small></div></div>
@@ -1381,7 +1392,7 @@ function render() {
   <p class="ver side-ver" title="Ngày tạo ${APP_DATE}">v${APP_VERSION}<br>${APP_DATE}</p><div class="me">${avatar(S.user.HoTen, S.user.TenDangNhap)}<div><b>${esc(S.user.HoTen)}</b><small>${ROLE_NAME[S.user.VaiTro] || 'Nhân viên'}</small></div><button data-view="me" aria-label="Thông tin của tôi" title="Thông tin của tôi">${ic('user')}</button><button data-a="logout" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button></div></aside>
   <div><header class="mtop">${logoHtml()}<div class="mt-t"><small>${esc(TH().ten)}${S.user.DonViNgan ? ' · ' + esc(S.user.DonViNgan) : ''}</small><b>${TITLES[S.view] || 'Đốc đơn hàng'}</b></div>${LIVE ? '' : '<span class="mt-demo">Xem thử</span>'}<button class="mt-av" data-view="me" aria-label="Tài khoản của tôi">${avatar(S.user.HoTen, S.user.TenDangNhap)}</button></header>
   <main class="content" id="app">${sysNotice()}${newVerBanner()}${verBanner()}${VIEWS[S.view]()}</main></div>
-  <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${dockIc(n.k)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Soạn tin' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
+  <nav class="bnav" aria-label="Menu chính">${mob.map(n => `<button class="${onMob(n.k) ? 'on' : ''}${n.k === 'compose' ? ' fab' : ''}" data-view="${n.k}"${onMob(n.k) ? ' aria-current="page"' : ''}><span class="bi">${dockIc(n.k)}${n.k === 'mine' && pending ? `<i class="bdg">${pending > 99 ? '99+' : pending}</i>` : ''}</span><span class="bl">${n.k === 'compose' ? 'Chi tiết' : n.s || n.l}</span></button>`).join('')}</nav></div>`;
   if (S.view === 'compose') renderMsgs();
 }
 async function go(v) {
@@ -1514,6 +1525,8 @@ function a2Card() {
 
 function doParse(raw) {
       const { r, info } = parsePaste(raw);
+      // Dán/lấy dữ liệu của vận đơn KHÁC đơn đang mở: bỏ đơn cũ (kể cả tin đã sửa tay), không để lẫn nội dung hay ghi đè đơn cũ
+      if (r.MaVanDon && S.draft && S.draft.MaVanDon && r.MaVanDon !== String(S.draft.MaVanDon).toUpperCase()) { S.draft = blankDraft(); S.parseInfo = '' }
       // Vận đơn đã đốc trước đó: mở lại đúng đơn cũ để cập nhật (không tạo đơn trùng)
       if (r.MaVanDon && !(S.draft.ID && S.draft.MaVanDon === r.MaVanDon)) {
         const ex = [...(S.allOrders || []), ...S.orders].filter(o => o.MaVanDon === r.MaVanDon).sort((a, b) => String(b.CapNhat).localeCompare(String(a.CapNhat)))[0];
@@ -1815,7 +1828,7 @@ document.addEventListener('click', async e => {
     readDraft(); const o = S.draft, i = +d.copy;
     const miss = missingFixed(o); if (miss.length) return toast('Còn thiếu: ' + miss.join(', '), 1);
     const ok = await copyText(messages(o)[i]);
-    toast(ok ? 'Đã sao chép, dán vào Zalo hoặc Viber' : 'Không chép được, hãy giữ tay lên đoạn tin để chọn và sao chép', !ok);
+    toast(ok ? `Đã sao chép tin vận đơn ${o.MaVanDon}, dán vào Zalo hoặc Viber` : 'Không chép được, hãy giữ tay lên đoạn tin để chọn và sao chép', !ok);
     try { const saved = o.ID ? o : await saveDraft(true); if (saved) { const x = await call('markSent', saved.ID, i, sendInfo(i, 'Sao chép')); Object.assign(o, x); upsert(x); S.stats = null; renderMsgs() } } catch (x) {}
     return;
   }
