@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "96cbac9149";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "faf949c55c";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1897,6 +1897,7 @@ async function khImport(btn) {
       if (!rows.length) break;
     }
     S.kh = S.kh.map(x => x.ID === c.ID ? c : x); S.khImp = null; khImpShow();
+    if (m.link && !c.TabLink) { toast(`Máy chủ Apps Script đang chạy bản ${S.serverVersion || 'cũ'}, chưa có bản ${APP_VERSION} nên ${fmtN(rows.length)} dòng mới chỉ lưu trong app, CHƯA ghi vào Google Sheet. Hãy dán Code.gs ${APP_VERSION}, triển khai Phiên bản mới rồi Import lại.`, 1); await khOpenData(c.ID); return }
     toast(m.link ? `Đã import ${fmtN(rows.length)} dòng vào Google Sheet của ${c.TenKH}${c.TabLink ? ' (tab ' + c.TabLink + ')' : ''}. Tổng ${fmtN(c.SoDong)} dòng.` : `Đã nhập ${fmtN(rows.length)} dòng cho ${c.TenKH}. Tổng ${fmtN(c.SoDong)} dòng.`, 'info');
     await khOpenData(c.ID);
   } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
