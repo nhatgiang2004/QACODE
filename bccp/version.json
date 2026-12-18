@@ -1,9 +1,10 @@
 {
- "version": "2026.12.18-4",
- "build": "05db603477",
+ "version": "2026.12.18-5",
+ "build": "ea7de61a3b",
  "date": "18/12/2026",
- "time": "cập nhật 21:05 18/12/2026",
+ "time": "cập nhật 21:24 18/12/2026",
  "notes": [
+  "Xem dữ liệu khách hàng (link Google Sheet): hiện bảng KET_QUA, chỉ các cột có số liệu; KET_QUA tính bằng code nên nhanh hơn chờ công thức",
   "Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng",
   "Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng",
   "Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD",
