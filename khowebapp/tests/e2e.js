@@ -61,6 +61,10 @@ global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
 const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen, tuDongCapNhat};')();
+// Chờ tới khi điều kiện đúng (tối đa ms) thay vì chờ cố định: máy chậm không làm kiểm thử báo sai
+const until = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await fn()) return true; } catch (e) {} await new Promise(r => setTimeout(r, 100)); } return false; };
+// Chờ máy chủ trả lời xong (biểu tượng đồng bộ #sync tắt) rồi mới làm bước tiếp theo
+const idle = async (pg, min = 120) => { await pg.waitForTimeout(min); await until(async () => !(await pg.isVisible('#sync')), 10000); await pg.waitForTimeout(60); };
 const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + label + (extra !== undefined ? ' | ' + extra : ''));
 
 (async () => {
@@ -133,7 +137,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     const mk = (s, f) => new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? fn => mk(fn, f) : k === 'withFailureHandler' ? fn => mk(s, fn) : (...a) => { window.__gas(k, a).then(r => r.err ? f && f(new Error(r.err)) : s && s(r.ok)); } });
     window.google = { script: { run: mk(null, null) } };
   });
-  const login = async (u, pw) => { await p.fill('#l-user', u); await p.fill('#l-pass', pw); await p.click('#loginSubmit'); await p.waitForTimeout(400); };
+  const login = async (u, pw) => { await p.fill('#l-user', u); await p.fill('#l-pass', pw); await p.click('#loginSubmit'); await idle(p); };
   const logout = async () => { await p.click('#userBtn'); await p.click('#logoutBtn'); await p.waitForTimeout(300); };
 
   // ---------- giao diện: màn hình đăng nhập bắt buộc ----------
@@ -175,40 +179,40 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.click(`#apList [data-app="${HR}"]`);
   ok('đếm app đã chọn', (await p.textContent('#apCount')).includes('Đã chọn 1'));
   await p.screenshot({ path: OUT + '3-staff-form.png' });
-  await p.click('#stSave'); await p.waitForTimeout(300);
+  await p.click('#stSave'); await idle(p);
   ok('lưu giao app vào sheet', sheets.NHAN_VIEN.data[2][5] === HR, sheets.NHAN_VIEN.data[2][5]);
   ok('danh sách hiện "1 app"', (await p.textContent('[data-staff="lan"]')).includes('1 app'));
 
   // thêm nhân viên mới
   await p.click('#stAdd'); await p.fill('#st-name', 'Trần Minh'); await p.fill('#st-user', 'minh có dấu');
-  await p.click('#stSave'); await p.waitForTimeout(150);
+  await p.click('#stSave'); await idle(p);
   ok('tài khoản có dấu/khoảng trắng bị chặn', (await p.textContent('#stErr')).includes('chữ không dấu'));
-  await p.fill('#st-user', 'minh.tran'); await p.click('#stSave'); await p.waitForTimeout(150);
+  await p.fill('#st-user', 'minh.tran'); await p.click('#stSave'); await idle(p);
   ok('tài khoản mới bắt buộc mật khẩu', (await p.textContent('#stErr')).includes('mật khẩu'));
   await p.click('#stGen'); const genPw = await p.inputValue('#st-pass');
   ok('Tạo mật khẩu: 10 ký tự, hiện rõ', genPw.length === 10 && (await p.getAttribute('#st-pass', 'type')) === 'text');
-  await p.check('#st-all'); await p.click('#stSave'); await p.waitForTimeout(300);
+  await p.check('#st-all'); await p.click('#stSave'); await idle(p);
   const minhRow = sheets.NHAN_VIEN.data.find(r => r[0] === 'minh.tran');
   ok('thêm minh.tran: tất cả app, mật khẩu đúng', minhRow && minhRow[5] === '*' && minhRow[1] === genPw && minhRow[3] === 'nhan_vien');
-  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng'); await p.fill('#st-user', 'LAN'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await p.waitForTimeout(200);
+  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng'); await p.fill('#st-user', 'LAN'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await until(async () => (await p.textContent('#stErr')).includes('đã tồn tại'));
   ok('không cho trùng tài khoản', (await p.textContent('#stErr')).includes('đã tồn tại'));
   await p.click('#stCancel');
   // thêm nhân viên dùng số điện thoại, mật khẩu toàn số có số 0 đầu
   await p.click('#stAdd'); await p.fill('#st-name', 'Phạm Hoà'); await p.fill('#st-user', '0987654321'); await p.fill('#st-pass', '001234');
-  await p.click('#stSave'); await p.waitForTimeout(250);
+  await p.click('#stSave'); await until(() => sheets.NHAN_VIEN.data.some(r => r[2] === 'Phạm Hoà'));
   const phoneRow = sheets.NHAN_VIEN.data.find(r => r[2] === 'Phạm Hoà');
   ok('lưu tài khoản số điện thoại giữ số 0', phoneRow && phoneRow[0] === '0987654321' && phoneRow[1] === '001234', phoneRow && phoneRow[0]);
-  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng số'); await p.fill('#st-user', '987654321'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await p.waitForTimeout(200);
+  await p.click('#stAdd'); await p.fill('#st-name', 'Trùng số'); await p.fill('#st-user', '987654321'); await p.fill('#st-pass', 'abcdef'); await p.click('#stSave'); await until(async () => (await p.textContent('#stErr')).includes('đã tồn tại'));
   ok('987654321 bị coi là trùng với 0987654321', (await p.textContent('#stErr')).includes('đã tồn tại'));
   await p.click('#stCancel');
   // không tự khoá admin cuối cùng
   await p.click('[data-staff="admin"]'); await p.waitForTimeout(80);
   ok('không có nút xoá chính mình', !(await p.isVisible('#stDel')));
-  await p.uncheck('#st-active'); await p.click('#stSave'); await p.waitForTimeout(200);
+  await p.uncheck('#st-active'); await p.click('#stSave'); await idle(p);
   ok('không khoá được quản trị viên cuối cùng', (await p.textContent('#stErr')).includes('ít nhất 1 quản trị viên'));
   await p.click('#stCancel');
   // xoá minh
-  await p.click('[data-staff="minh.tran"]'); await p.click('#stDel'); await p.click('#stDel'); await p.waitForTimeout(250);
+  await p.click('[data-staff="minh.tran"]'); await p.click('#stDel'); await p.click('#stDel'); await idle(p);
   ok('xoá tài khoản (bấm 2 lần)', !sheets.NHAN_VIEN.data.some(r => r[0] === 'minh.tran') && (await p.locator('.st-row').count()) === 3);
   await p.click('#stClose');
 
@@ -221,14 +225,14 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.fill('#sys-bg', 'https://bg.test/nen.png'); await p.waitForTimeout(300);
   ok('xem trước logo + ảnh nền', (await p.locator('#sysLogoPrev img').count()) === 1 && (await p.locator('#sysBgPrev .bg-img').count()) === 1);
   await p.screenshot({ path: OUT + '7-system.png' });
-  await p.click('#sysSave'); await p.waitForTimeout(300);
+  await p.click('#sysSave'); await idle(p);
   const cfg = G.readConfig_();
   ok('lưu vào CAU_HINH', cfg.logo.indexOf('data:image/') === 0 && cfg.loginBg === 'https://bg.test/nen.png', 'logo ' + cfg.logo.length + ' ký tự');
   ok('logo hiện ở thanh bên', (await p.locator('#brandMark img').count()) === 1);
 
   // admin vẫn thêm app được
   await p.click('#addBtn'); await p.fill('#f-name', 'Quản lý kho'); await p.fill('#f-url', 'kho.example.com'); await p.fill('#f-repo', 'docs.google.com/spreadsheets/d/KHO'); await p.fill('#f-script', 'script.google.com/home/projects/KHO/edit');
-  await p.click('#saveBtn'); await p.waitForTimeout(300);
+  await p.click('#saveBtn'); await until(async () => G.readAll_().some(a => a.name === 'Quản lý kho') && !(await p.isVisible('#sheet')));
   ok('admin thêm app', G.readAll_().some(a => a.name === 'Quản lý kho'), (await p.isVisible('#sheet')) ? 'form vẫn mở: ' + (await p.textContent('#formErr')) : 'form đã đóng');
   { await p.waitForTimeout(300);
     const kho = G.readAll_().find(a => a.name === 'Quản lý kho');
@@ -245,13 +249,13 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     }
   // Dò link Script trong Cấu hình hệ thống
   await p.click('#sideSys'); await p.waitForTimeout(150);
-  await p.click('#scanBtn'); await p.waitForTimeout(400);
+  await p.click('#scanBtn'); await idle(p);
   const scanItems = await p.locator('#scanBox .scan-item').count();
   const hrRow = p.locator('#scanBox .scan-item', { hasText: 'Cổng thông tin nhân sự' });
   const khoRow = p.locator('#scanBox .scan-item', { hasText: 'Quản lý kho' });
   ok('dò Script: tìm thấy app trùng tên (bỏ dấu) và gần giống', scanItems === 2 && await hrRow.locator('.s-exact').count() === 1 && await khoRow.locator('.s-partial').count() === 1, scanItems + ' dòng');
   ok('dò Script: trùng tên được chọn sẵn, gần giống thì không', await hrRow.locator('input').isChecked() && !(await khoRow.locator('input').isChecked()));
-  await p.click('#scanApply'); await p.waitForTimeout(400);
+  await p.click('#scanApply'); await idle(p);
   const hrApp = G.readAll_().find(a => a.name === 'Cổng thông tin nhân sự');
   ok('dò Script: điền link vào sheet', hrApp && hrApp.script === 'https://script.google.com/home/projects/SCR_HR/edit', hrApp && hrApp.script);
   ok('dò Script: không đụng app không được chọn', G.readAll_().find(a => a.name === 'Quản lý kho').script === 'https://script.google.com/home/projects/KHO/edit');
@@ -264,7 +268,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await p.click('#sysPals [data-theme="do_buu_dien"]'); await p.waitForTimeout(100);
   ok('xem trước đổi màu ngay', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-dark').trim())).toLowerCase() === '#2b0711');
   await p.screenshot({ path: OUT + '9-sys-colors.png' });
-  await p.click('#sysSave'); await p.waitForTimeout(300);
+  await p.click('#sysSave'); await idle(p);
   ok('admin lưu bộ màu chung vào CAU_HINH', G.readConfig_().theme === 'do_buu_dien');
   // màu riêng của admin trên máy này
   await p.click('#cfgBtn'); await p.waitForTimeout(100);
@@ -350,7 +354,7 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
   await m.goto('file://' + OUT + 'page2.html'); await m.waitForTimeout(300);
   ok('điện thoại: không dùng ảnh nền, vẫn có logo', !(await m.evaluate(() => getComputedStyle(document.getElementById('loginBg')).backgroundImage)).includes('bg.test') && (await m.locator('#loginIco img').count()) === 1);
   await m.screenshot({ path: OUT + '5-mobile-gate.png' });
-  await m.fill('#l-user', 'admin'); await m.fill('#l-pass', adminPass); await m.click('#loginSubmit'); await m.waitForTimeout(400);
+  await m.fill('#l-user', 'admin'); await m.fill('#l-pass', adminPass); await m.click('#loginSubmit'); await idle(m);
   ok('điện thoại: dock 5 nút, ẩn thanh bên', (await m.locator('#dock > button').count()) === 5 && !(await m.isVisible('#side')) && (await m.textContent('#dock .fab')).includes('Thêm app'));
   ok('điện thoại: chữ đậm hơn', Number(await m.evaluate(() => getComputedStyle(document.body).fontWeight)) >= 500);
   await m.screenshot({ path: OUT + '10-mobile-home.png' });
