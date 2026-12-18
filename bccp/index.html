@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "42b500c7a5";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "2f859c4408";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -438,10 +438,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.18-1';
+const APP_VERSION = '2026.12.18-2';
 const APP_DATE = '18/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1766,7 +1766,7 @@ async function cfgTabLoad() {
   if (S.cfgTab === 'tpl') { S.tplDraft = null; render() }
 }
 /* ============ DATAS KHÁCH HÀNG BCCP ============
-   Danh sách khách hàng bccp đang sử dụng: mỗi khách có 1 link (bật / ngừng), nút nhập dữ liệu từ file Excel (.xlsx, .xls, .csv).
+   Danh sách khách hàng bccp đang sử dụng: mỗi khách có 1 link (bật / ngừng), nút Import excel (.xlsx, .xls, .csv).
    File Excel đọc ngay trên máy (thư viện SheetJS tải khi cần), xem trước rồi mới gửi lên máy chủ; máy chủ ghi vào trang tính riêng của khách hàng. */
 async function khLoad() { try { S.kh = await call('listCustomers'); } catch (e) { S.kh = []; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) } if (S.view === 'khbccp') render() }
 const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
@@ -1776,7 +1776,7 @@ function khRow(c) {
   return `<article class="khr${on ? '' : ' off'}"><div class="khh"><div><b>${esc(c.TenKH)}</b>${c.MaKH ? ` <span class="pill">${esc(c.MaKH)}</span>` : ''}${c.GhiChu ? `<small>${esc(c.GhiChu)}</small>` : ''}</div>
   <button class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-khtoggle="${esc(c.ID)}" title="${on ? 'Đang dùng: bấm để ngừng' : 'Đã ngừng: bấm để dùng lại'}"><i></i><span>${on ? 'Đang dùng' : 'Ngừng'}</span></button></div>
   <div class="khl">${link}</div>
-  <div class="khf"><label class="btn sm acc khfile">${ic('down', 'width:16px;height:16px')}Nhập Excel<input type="file" accept=".xlsx,.xls,.csv,.ods" data-khfile="${esc(c.ID)}" hidden></label>
+  <div class="khf"><label class="btn sm acc khfile">${ic('down', 'width:16px;height:16px')}Import excel<input type="file" accept=".xlsx,.xls,.csv,.ods" data-khfile="${esc(c.ID)}" hidden></label>
   ${c.SoDong ? `<button class="btn sm" data-khview="${esc(c.ID)}">${ic('list', 'width:16px;height:16px')}Xem dữ liệu (${fmtN(c.SoDong)} dòng)</button>` : ''}
   <button class="btn sm ghost" data-khedit="${esc(c.ID)}">Sửa</button><button class="btn sm ghost danger" data-khdel="${esc(c.ID)}">Xoá</button></div>
   ${c.NhapLuc ? `<small class="hint khmeta">Nhập lần cuối ${esc(c.NhapLuc)}${c.NguoiNhap ? ' · ' + esc(c.NguoiNhap) : ''}${c.TenFile ? ' · file ' + esc(c.TenFile) : ''}</small>` : '<small class="hint khmeta">Chưa nhập dữ liệu</small>'}</article>`;
@@ -1841,20 +1841,33 @@ function tableFrom(aoa) {
   const headers = Array.from({ length: w }, (_, j) => (rows[h] || [])[j] || 'Cột ' + (j + 1));
   return { headers, rows: body.map(r => headers.map((_, j) => r[j] || '')), headerRow: h + 1 };
 }
+const isGSheet = l => /docs\.google\.com\/spreadsheets\/d\/[\w-]{20,}/.test(l || '');
+const colName = j => (j >= 26 ? String.fromCharCode(64 + Math.floor(j / 26)) : '') + String.fromCharCode(65 + j % 26);
+// Link là Google Sheet: lấy nguyên các dòng dữ liệu (giữ số), bỏ dòng ngày/tiêu đề ở đầu, cột đặt tên A, B, C…
+function linkTable(aoa) {
+  const cnt = r => r.filter(v => String(v).trim() !== '').length;
+  let rows = (aoa || []).map(r => (r || []).map(v => typeof v === 'string' ? v.trim() : v)).filter(r => cnt(r) >= 2);
+  const r0 = rows[0];
+  if (r0 && (/^(stt|tt|số\s*tt)$/i.test(String(r0[0]).trim()) || (/tên|họ/i.test(String(r0[1])) && !r0.some(v => typeof v === 'number')))) rows = rows.slice(1);
+  let w = Math.max(0, ...rows.slice(0, 500).map(r => r.length)); while (w > 0 && !rows.some(r => String(r[w - 1] ?? '').trim() !== '')) w--;
+  return { headers: Array.from({ length: w }, (_, j) => colName(j)), rows: rows.map(r => Array.from({ length: w }, (_, j) => r[j] ?? '')), link: true };
+}
+const khTable = m => m.link ? linkTable((m.raws || m.sheets)[m.sheet]) : tableFrom(m.sheets[m.sheet]);
 async function khReadFile(id, file) {
   const c = (S.kh || []).find(x => x.ID === id); if (!c || !file) return;
   if (file.size > 15 * 1024 * 1024) return toast('File lớn quá 15 MB, hãy tách nhỏ file.', 1);
   toast('Đang đọc file ' + file.name + '…');
   try {
-    let sheets;
+    let sheets, raws = null;
     if (/\.csv$/i.test(file.name) && !window.XLSX) { sheets = { [file.name]: parseCsv(await file.text()) } }
     else {
       const X = await loadXlsx(), wb = X.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
-      sheets = {}; wb.SheetNames.forEach(n => { sheets[n] = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: false }) });
+      sheets = {}; raws = {}; wb.SheetNames.forEach(n => { sheets[n] = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: false }); raws[n] = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '', blankrows: false }) });
     }
     const names = Object.keys(sheets).filter(n => sheets[n].length), sheet = names[0];
     if (!sheet) return toast('File không có dữ liệu.', 1);
-    S.khImp = { id, fileName: file.name, sheets, names, sheet, mode: c.SoDong ? 'replace' : 'replace', t: tableFrom(sheets[sheet]) };
+    S.khImp = { id, fileName: file.name, sheets, raws, names, sheet, mode: 'replace', link: isGSheet(c.Link) && c.Link };
+    S.khImp.t = khTable(S.khImp);
     khImpShow();
   } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
 }
@@ -1862,14 +1875,14 @@ function khImpShow() {
   const m = S.khImp, old = $('khimp'); if (old) old.remove(); if (!m) return; $('toast').className = 'toast';
   const c = (S.kh || []).find(x => x.ID === m.id) || {}, t = m.t, show = t.headers.slice(0, 8);
   const el = document.createElement('div'); el.id = 'khimp';
-  el.innerHTML = `<div class="a2bg" data-khimpoff="1"></div><div class="a2 khimp" role="dialog" aria-modal="true" aria-label="Nhập dữ liệu Excel"><button class="a2x" data-khimpoff="1" aria-label="Đóng">×</button>
-  <div class="a2h"><span class="a2i">${ic('down')}</span><div><h2>Nhập dữ liệu cho ${esc(c.TenKH || '')}</h2><p>File <b>${esc(m.fileName)}</b>${m.names.length > 1 ? '' : ' · trang ' + esc(m.sheet)}</p></div></div>
+  el.innerHTML = `<div class="a2bg" data-khimpoff="1"></div><div class="a2 khimp" role="dialog" aria-modal="true" aria-label="Import excel"><button class="a2x" data-khimpoff="1" aria-label="Đóng">×</button>
+  <div class="a2h"><span class="a2i">${ic('down')}</span><div><h2>Import excel cho ${esc(c.TenKH || '')}</h2><p>File <b>${esc(m.fileName)}</b>${m.names.length > 1 ? '' : ' · trang ' + esc(m.sheet)}</p></div></div>
   ${m.names.length > 1 ? `<label for="khsheet">Trang tính trong file</label><select id="khsheet">${m.names.map(n => `<option${n === m.sheet ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
-  <div class="note info" style="margin:10px 0">${ic('info')}<span>Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (dòng tiêu đề: ${esc(t.headers.slice(0, 4).join(', '))}${t.headers.length > 4 ? '…' : ''}). Xem trước 8 dòng đầu:</span></div>
+  ${m.link ? `<div class="note info" style="margin:10px 0">${ic('info')}<span>Ghi vào <b>Google Sheet theo link</b> của khách hàng (tab theo link, mặc định DAU_VAO), từ cột A dòng 2. Cột công thức như “Xử lý sđt” và các tab KET_QUA, COD giữ nguyên. Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (${esc(t.headers[0] || 'A')}–${esc(t.headers[t.headers.length - 1] || 'A')}). Xem trước 8 dòng đầu:</span></div>` : `<div class="note info" style="margin:10px 0">${ic('info')}<span>Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (dòng tiêu đề: ${esc(t.headers.slice(0, 4).join(', '))}${t.headers.length > 4 ? '…' : ''}). Xem trước 8 dòng đầu:</span></div>`}
   <div class="tw"><table class="kht"><thead><tr>${show.map(h => `<th>${esc(h)}</th>`).join('')}${t.headers.length > 8 ? `<th>+${t.headers.length - 8} cột</th>` : ''}</tr></thead><tbody>${t.rows.slice(0, 8).map(r => `<tr>${show.map((_, j) => `<td>${esc(r[j])}</td>`).join('')}${t.headers.length > 8 ? '<td>…</td>' : ''}</tr>`).join('')}</tbody></table></div>
-  <fieldset class="khmode"><legend>Cách nhập</legend><label class="chk"><input type="radio" name="khmode" value="replace"${m.mode !== 'append' ? ' checked' : ''}> Thay toàn bộ dữ liệu cũ${c.SoDong ? ` (${fmtN(c.SoDong)} dòng)` : ''}</label>${c.SoDong ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm vào sau dữ liệu cũ (file phải cùng cột)</label>` : ''}</fieldset>
+  <fieldset class="khmode"><legend>Cách nhập</legend><label class="chk"><input type="radio" name="khmode" value="replace"${m.mode !== 'append' ? ' checked' : ''}> Thay toàn bộ dữ liệu cũ${c.SoDong ? ` (${fmtN(c.SoDong)} dòng)` : ''}</label>${m.link ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm tiếp vào cuối sheet</label>` : c.SoDong ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm vào sau dữ liệu cũ (file phải cùng cột)</label>` : ''}</fieldset>
   <p class="hint" id="khprog"></p>
-  <div class="a2b"><button class="btn pri" data-a="khImport"${t.rows.length ? '' : ' disabled'}>${ic('check')}Nhập ${fmtN(t.rows.length)} dòng</button><button class="btn" data-khimpoff="1">Huỷ</button></div></div>`;
+  <div class="a2b"><button class="btn pri" data-a="khImport"${t.rows.length ? '' : ' disabled'}>${ic('check')}Import ${fmtN(t.rows.length)} dòng</button><button class="btn" data-khimpoff="1">Huỷ</button></div></div>`;
   document.body.appendChild(el);
 }
 async function khImport(btn) {
@@ -1884,7 +1897,7 @@ async function khImport(btn) {
       if (!rows.length) break;
     }
     S.kh = S.kh.map(x => x.ID === c.ID ? c : x); S.khImp = null; khImpShow();
-    toast(`Đã nhập ${fmtN(rows.length)} dòng cho ${c.TenKH}. Tổng ${fmtN(c.SoDong)} dòng.`, 'info');
+    toast(m.link ? `Đã import ${fmtN(rows.length)} dòng vào Google Sheet của ${c.TenKH}${c.TabLink ? ' (tab ' + c.TabLink + ')' : ''}. Tổng ${fmtN(c.SoDong)} dòng.` : `Đã nhập ${fmtN(rows.length)} dòng cho ${c.TenKH}. Tổng ${fmtN(c.SoDong)} dòng.`, 'info');
     await khOpenData(c.ID);
   } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
 }
@@ -1920,7 +1933,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset && t.dataset.khfile) { const f = t.files && t.files[0]; t.value = ''; return khReadFile(t.dataset.khfile, f) }
-  if (t.id === 'khsheet' && S.khImp) { S.khImp.sheet = t.value; S.khImp.t = tableFrom(S.khImp.sheets[t.value]); return khImpShow() }
+  if (t.id === 'khsheet' && S.khImp) { S.khImp.sheet = t.value; S.khImp.t = khTable(S.khImp); return khImpShow() }
   if (t.id === 'anv') { S.af.nv = t.value; render() }
   if (t.id === 'adv') { S.af.dv = t.value; S.af.nv = ''; render() }
   // Đổi vai trò: tích lại nhóm gửi theo mặc định của vai trò mới (vẫn sửa tay được)
@@ -2156,6 +2169,7 @@ const Mock = (() => {
       if (x) Object.assign(x, data); else { x = Object.assign({ ID: Math.random().toString(36).slice(2, 10), SoDong: 0, NgayTao: now() }, data); db.customers.push(x) } save(); return Object.assign({}, x) },
     deleteCustomer(t, id) { adm(auth(t)); db.customers = (db.customers || []).filter(x => x.ID !== id); if (db.custData) delete db.custData[id]; save(); return true },
     importCustomerData(t, id, x) { const u = auth(t); adm(u); const c = (db.customers || []).find(y => y.ID === id); if (!c) throw new Error('Không tìm thấy khách hàng.'); db.custData = db.custData || {};
+      if (/docs\.google\.com\/spreadsheets\/d\//.test(c.Link || '')) { const H = ['STT', 'Tên Khách hàng', 'Điện thoại', 'Địa chỉ', 'Chủng loại', 'Giá', 'Ghi chú', 'Xử lý sđt'], w = 7, fix = r => { const o = H.map((_, j) => j < w ? String(r[j] ?? '') : ''); o[7] = o[2] ? '0' + o[2].replace(/^0+/, '') : ''; return o }; const d = db.custData[id] && db.custData[id].link ? db.custData[id] : { headers: H, rows: [], link: 1 }; if (x.mode !== 'append') d.rows = []; d.rows.push(...x.rows.map(fix)); db.custData[id] = d; Object.assign(c, { SoDong: d.rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'Link: DAU_VAO' }); save(); return Object.assign({ TabLink: 'DAU_VAO' }, c) }
       const cur = db.custData[id]; if (x.mode === 'append' && cur && cur.rows.length) { if (cur.headers.join('|') !== x.headers.join('|')) throw new Error('Cột của file khác với dữ liệu đã nhập trước. Hãy chọn "Thay toàn bộ".'); cur.rows.push(...x.rows) } else db.custData[id] = { headers: x.headers, rows: x.rows.slice() };
       Object.assign(c, { SoDong: db.custData[id].rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'DL_' + id }); save(); return Object.assign({}, c) },
     listCustomerData(t, id, f) { adm(auth(t)); f = f || {}; const d = (db.custData || {})[id] || { headers: [], rows: [] }, q = String(f.q || '').toLowerCase().trim(); const list = q ? d.rows.filter(r => r.join(' ').toLowerCase().includes(q)) : d.rows; const off = +f.offset || 0; return { headers: d.headers, rows: list.slice(off, off + (f.limit || 100)), total: list.length, all: d.rows.length } },
