@@ -1,8 +1,8 @@
 {
  "version": "2026.12.18-2",
- "build": "faf949c55c",
+ "build": "c845dbfbeb",
  "date": "18/12/2026",
- "time": "cập nhật 20:37 18/12/2026",
+ "time": "cập nhật 20:54 18/12/2026",
  "notes": [
   "Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD",
   "Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel",

@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "faf949c55c";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwXSyc0wOuIhMHCwYns9qlJMyg989_G5TCeEOzGo3dJUHNw3Ese2FM2AQuXK0xeCp8b/exec";window.DD_BUILD = "c845dbfbeb";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1768,7 +1768,7 @@ async function cfgTabLoad() {
 /* ============ DATAS KHÁCH HÀNG BCCP ============
    Danh sách khách hàng bccp đang sử dụng: mỗi khách có 1 link (bật / ngừng), nút Import excel (.xlsx, .xls, .csv).
    File Excel đọc ngay trên máy (thư viện SheetJS tải khi cần), xem trước rồi mới gửi lên máy chủ; máy chủ ghi vào trang tính riêng của khách hàng. */
-async function khLoad() { try { S.kh = await call('listCustomers'); } catch (e) { S.kh = []; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) } if (S.view === 'khbccp') render() }
+async function khLoad() { if (LIVE) api('getVersion').then(v => { if (v !== S.serverVersion) { S.serverVersion = v; if (S.view === 'khbccp') render() } }).catch(() => {}); try { S.kh = await call('listCustomers'); } catch (e) { S.kh = []; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) } if (S.view === 'khbccp') render() }
 const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
 function khRow(c) {
   const on = c.HienThi !== false;
@@ -1794,7 +1794,7 @@ function viewKh() {
   <label for="k_GhiChu">Ghi chú</label><input id="k_GhiChu" value="${esc(e.GhiChu)}" placeholder="VD: hàng COD, gửi hằng ngày">
   <label for="k_HienThi">Trạng thái link</label><select id="k_HienThi"><option value="TRUE">Đang dùng (hiển thị)</option><option value="FALSE"${e.HienThi === false ? ' selected' : ''}>Ngừng</option></select>
   <div class="row mt"><button class="btn pri" data-a="khSave">${ic('check')}Lưu khách hàng</button>${e._new ? '' : '<button class="btn ghost" data-a="khNew">Huỷ</button>'}</div></section>`;
-  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}
+  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}${LIVE && S.serverVersion && S.serverVersion < '2026.12.18-2' ? `<div class="note bad" style="margin:0 0 14px">${ic('info')}<span><b>Máy chủ Apps Script đang chạy bản ${esc(S.serverVersion)}</b>, chưa ghi được dữ liệu vào Google Sheet theo link (Import excel chỉ lưu trong app). Hãy dán Code.gs bản ${APP_VERSION} vào đúng dự án Apps Script của link /exec, bấm Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai, rồi tải lại trang.</span></div>` : ''}
   <div class="grid2 g31"><section><div class="toolbar"><div class="search">${ic('search')}<input id="khq" value="${esc(S.khq || '')}" placeholder="Tìm tên, mã khách hàng, link…" aria-label="Tìm khách hàng"></div></div>
   <div class="seg" style="margin:0 0 12px">${[['all', 'Tất cả', all.length], ['on', 'Đang dùng', nOn], ['off', 'Ngừng', all.length - nOn]].map(([k, l, n]) => `<button class="${f === k ? 'on' : ''}" data-khf="${k}">${l} ${n}</button>`).join('')}</div>
   ${list.length ? `<div class="khlist">${list.map(khRow).join('')}</div>` : emptyBox(all.length ? 'Không có khách hàng nào khớp.' : 'Chưa có khách hàng nào. Bấm “Thêm khách hàng” để bắt đầu.')}</section>${form}</div>${khDataCard()}`;
