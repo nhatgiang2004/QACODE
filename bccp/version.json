@@ -1,9 +1,11 @@
 {
- "version": "2026.12.13-5",
- "build": "36c27aea2e",
- "date": "13/12/2026",
- "time": "cập nhật 09:59 18/12/2026",
+ "version": "2026.12.18-1",
+ "build": "22005cae4a",
+ "date": "18/12/2026",
+ "time": "cập nhật 15:50 18/12/2026",
  "notes": [
+  "Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel",
+  "Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab",
   "Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước",
   "Đổi chữ “Soạn tin” thành “Chi tiết”",
   "Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng",

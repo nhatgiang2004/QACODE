@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "36c27aea2e";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "22005cae4a";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +264,17 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 6px;border-ra
 #trp .trph{display:flex;align-items:center;gap:8px}#trp .trph{gap:12px}#trp .trph b{flex:1;font-size:14.5px;line-height:1.3}#trp .trph b small{font-weight:500;opacity:.9;font-size:12.5px}#trp .trpp{font-size:26px;font-weight:800;min-width:72px;font-variant-numeric:tabular-nums}#trp .btn{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
 #trp .trpb{height:6px;background:rgba(255,255,255,.25);border-radius:4px;margin:8px 0 6px;overflow:hidden}#trp .trpb i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .3s}#trp small{font-size:12.5px;opacity:.92}
 @media(min-width:900px){#trp{bottom:24px;left:auto;right:24px;transform:none}}
+.cftabs{margin:0 0 18px}.subtop{margin-top:4px}.subtop .h1s{font-size:19px;margin:0}
+.khlist{display:grid;gap:10px}.khr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.khr.off{opacity:.78;background:var(--bg2,#f6f7f9)}
+.khh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.khh small{display:block;color:var(--mut,#667085);font-size:13px;margin-top:2px}
+.khlink{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--pri);word-break:break-all;text-decoration:none}.khlink:hover{text-decoration:underline}.khlink.off{color:var(--mut,#667085)}
+.khf{display:flex;flex-wrap:wrap;gap:6px}.khfile{cursor:pointer}.khmeta{margin:0!important;font-size:12.5px}
+.tgl{display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--mut,#667085);flex:none;padding:4px}
+.tgl i{width:40px;height:22px;border-radius:99px;background:#c8ced8;position:relative;transition:.2s}.tgl i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl.on{color:var(--ok,#1a7f37)}.tgl.on i{background:var(--ok,#1a7f37)}.tgl.on i::after{left:21px}
+.kht{border-collapse:collapse;font-size:13px;min-width:100%}.kht th,.kht td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}.kht th{background:var(--bg2,#f2f4f7);position:sticky;top:0;font-weight:600}
+.tw{overflow:auto}#khdata .tw{max-height:520px}.khimp{max-width:760px!important;width:min(760px,94vw)}.khimp .tw{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.khmode{border:0;padding:0;margin:12px 0 4px;display:grid;gap:6px}.khmode legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .trdp{max-height:220px;overflow:auto;font-size:11px;background:var(--bg2,#f2f4f7);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
 .anhw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:start}.anhw textarea{min-height:150px;font-size:12px}
 .anhpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow:auto}
@@ -427,10 +438,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.13-5';
-const APP_DATE = '13/12/2026'; // ngày tạo bản giao diện này
+const APP_VERSION = '2026.12.18-1';
+const APP_DATE = '18/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1193,9 +1204,16 @@ function anhPv(t) {
   if (!L.length) return `<div class="anhe">Chưa có ảnh nào. Dán link vào ô bên cạnh hoặc chọn một bộ ảnh gợi ý bên dưới.</div>`;
   return L.map((u, i) => `<figure class="anht${i === cur ? ' on' : ''}"><img src="${esc(anhThumb(u))}" alt="Ảnh nền ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"><figcaption>${i + 1}${i === cur ? ' · tuần này' : ''}</figcaption><span class="anhx" role="button" tabindex="0" data-anhdel="${i}" aria-label="Bỏ ảnh ${i + 1}">×</span><em>Không mở được ảnh</em></figure>`).join('');
 }
+const CFG_TABS = [['theme', 'Giao diện', 'grid'], ['users', 'Tài khoản', 'users'], ['tpl', 'Mẫu tin', 'file']];
 function viewCfg() {
+  const tab = CFG_TABS.some(x => x[0] === S.cfgTab) ? S.cfgTab : 'theme';
+  const bar = `<div class="seg cftabs" role="tablist" aria-label="Mục cấu hình">${CFG_TABS.map(([k, l, i]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-cftab="${k}">${ic(i, 'width:16px;height:16px;vertical-align:-3px;margin-right:6px')}${l}</button>`).join('')}</div>`;
+  let inner; HEAD_SUB = true; try { inner = tab === 'users' ? viewUsers() : tab === 'tpl' ? viewTpl() : viewCfgTheme() } finally { HEAD_SUB = false }
+  return `${head('Cấu hình hệ thống', 'Giao diện, tài khoản và mẫu tin dùng chung cho cả đơn vị')}${bar}${inner}`;
+}
+function viewCfgTheme() {
   const t = S.cfgDraft || (S.cfgDraft = TH());
-  return `${head('Cấu hình hệ thống', 'Màu giao diện, logo và tên app. Áp dụng cho mọi máy, kể cả màn hình đăng nhập.')}
+  return `${head('Giao diện', 'Màu giao diện, logo và tên app. Áp dụng cho mọi máy, kể cả màn hình đăng nhập.')}
   <div class="grid2"><div class="card"><div class="ch"><span class="step">${ic('grid', 'width:16px;height:16px')}</span><div><h2>Màu giao diện</h2><p>Chọn màu có sẵn hoặc tự chọn màu</p></div></div>
   <div class="sw">${THEME_PRESETS.map(([n, c]) => `<button type="button" class="swb${t.mau.toLowerCase() === c ? ' on' : ''}" data-swatch="${c}" style="--c:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
   <label for="cf_mau">Màu tự chọn</label><div class="row"><input id="cf_mau" type="color" value="${esc(t.mau)}" style="width:64px;height:44px;padding:4px"><input id="cf_mauhex" value="${esc(t.mau)}" style="width:140px" aria-label="Mã màu"></div>
@@ -1369,12 +1387,12 @@ const NAV = [
   { k: 'compose', l: 'Chi tiết', i: 'send' },
   { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
   { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
-  { k: 'users', l: 'Tài khoản', i: 'users', admin: 1, d: 'Thêm, sửa, khoá tài khoản nhân viên' },
-  { k: 'tpl', l: 'Mẫu tin', i: 'file', admin: 1, d: 'Sửa lời 3 mẫu tin cho cả đơn vị' },
-  { k: 'cfg', l: 'Cấu hình', i: 'grid', admin: 1, d: 'Màu giao diện, logo, tên app (cả màn hình đăng nhập)' }
+  { k: 'khbccp', l: 'Datas khách hàng bccp', s: 'Khách hàng', i: 'box', admin: 1, d: 'Khách hàng bccp đang sử dụng, link và dữ liệu nhập từ Excel' },
+  { k: 'cfg', l: 'Cấu hình', i: 'grid', admin: 1, d: 'Giao diện, tài khoản, mẫu tin' }
 ];
-const VIEWS = { contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, me: viewMe, more: viewMore };
-const head = (t, sub, actions = '') => `${LIVE ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
+const VIEWS = { contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
+let HEAD_SUB = false; // đang vẽ nội dung một tab trong Cấu hình: tiêu đề nhỏ, không lặp dòng "Bản xem thử"
+const head = (t, sub, actions = '') => `${LIVE || HEAD_SUB ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top${HEAD_SUB ? ' subtop' : ''}"><div>${HEAD_SUB ? '<h2 class="h1s">' + t + '</h2>' : '<h1>' + t + '</h1>'}${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
 function render() {
   const root = $('root');
   if (!S.user) { root.innerHTML = viewLogin(); return }
@@ -1385,7 +1403,7 @@ function render() {
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
   const mob = admin ? [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }] : [items[0], items[2], items[1], items[3], { k: 'me', l: 'Tôi', i: 'user' }];
   const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
-  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts'].includes(S.view));
+  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand">${logoHtml()}<div><b>${esc(TH().ten)}</b><small>${esc(S.user.DonViNgan || TH().phu)}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
@@ -1396,6 +1414,7 @@ function render() {
   if (S.view === 'compose') renderMsgs();
 }
 async function go(v) {
+  if (v === 'users' || v === 'tpl') { S.cfgTab = v; v = 'cfg' } // Tài khoản, Mẫu tin nằm trong Cấu hình
   if (S.view === 'compose' && S.draft && $('f_MaVanDon')) readDraft();
   S.view = v; render(); window.scrollTo(0, 0);
   if (v === 'dash' || v === 'stats') loadSends();
@@ -1403,8 +1422,8 @@ async function go(v) {
   if (v === 'all' || (v === 'mine' && isMgr())) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
   if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
-  if (v === 'users') { S.users = await call('listUsers'); if (S.view === 'users') render() }
-  if (v === 'tpl') S.tplDraft = null, render();
+  if (v === 'cfg') await cfgTabLoad();
+  if (v === 'khbccp') await khLoad();
 }
 async function loadSends() { const r = S.range || ['', '']; try { const x = await call('listSends', r[0], r[1]); S.sends = x; if (S.view === 'dash' || S.view === 'stats') render() } catch (e) {} }
 async function loadStats() { S.sends = null; render(); loadSends() }
@@ -1739,6 +1758,136 @@ async function traceAll() {
   const t = S.tracing; S.tracing = null; traceProg(); render(); if (t && t.fail && t.fail[0].diag) traceFail(...t.fail);
   if (t) toast((t.err ? 'Dừng giữa chừng. ' + t.err + ' ' : '') + `Đã tra ${t.i}/${t.n} đơn: ${t.moi.length} đơn có trạng thái mới${t.loi ? ', ' + t.loi + ' đơn không tra được' : ''}.` + (t.moi.length ? ' ' + t.moi.slice(0, 3).join(' ') : ''), t.err ? 1 : 'info');
 }
+
+async function cfgTabLoad() {
+  if (S.view !== 'cfg') return;
+  if (S.cfgTab === 'users') { S.users = await call('listUsers'); if (S.view === 'cfg' && S.cfgTab === 'users') render() }
+  if (S.cfgTab === 'tpl') { S.tplDraft = null; render() }
+}
+/* ============ DATAS KHÁCH HÀNG BCCP ============
+   Danh sách khách hàng bccp đang sử dụng: mỗi khách có 1 link (bật / ngừng), nút nhập dữ liệu từ file Excel (.xlsx, .xls, .csv).
+   File Excel đọc ngay trên máy (thư viện SheetJS tải khi cần), xem trước rồi mới gửi lên máy chủ; máy chủ ghi vào trang tính riêng của khách hàng. */
+async function khLoad() { try { S.kh = await call('listCustomers'); } catch (e) { S.kh = []; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) } if (S.view === 'khbccp') render() }
+const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
+function khRow(c) {
+  const on = c.HienThi !== false;
+  const link = c.Link ? (on ? `<a class="khlink" href="${esc(c.Link)}" target="_blank" rel="noopener">${ic('ext', 'width:14px;height:14px')}${esc(c.Link.replace(/^https?:\/\//, '').slice(0, 60))}${c.Link.length > 68 ? '…' : ''}</a>` : `<span class="khlink off">${ic('lock', 'width:14px;height:14px')}Đã ngừng: ${esc(c.Link.replace(/^https?:\/\//, '').slice(0, 50))}</span>`) : '<span class="hint" style="margin:0">Chưa có link</span>';
+  return `<article class="khr${on ? '' : ' off'}"><div class="khh"><div><b>${esc(c.TenKH)}</b>${c.MaKH ? ` <span class="pill">${esc(c.MaKH)}</span>` : ''}${c.GhiChu ? `<small>${esc(c.GhiChu)}</small>` : ''}</div>
+  <button class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-khtoggle="${esc(c.ID)}" title="${on ? 'Đang dùng: bấm để ngừng' : 'Đã ngừng: bấm để dùng lại'}"><i></i><span>${on ? 'Đang dùng' : 'Ngừng'}</span></button></div>
+  <div class="khl">${link}</div>
+  <div class="khf"><label class="btn sm acc khfile">${ic('down', 'width:16px;height:16px')}Nhập Excel<input type="file" accept=".xlsx,.xls,.csv,.ods" data-khfile="${esc(c.ID)}" hidden></label>
+  ${c.SoDong ? `<button class="btn sm" data-khview="${esc(c.ID)}">${ic('list', 'width:16px;height:16px')}Xem dữ liệu (${fmtN(c.SoDong)} dòng)</button>` : ''}
+  <button class="btn sm ghost" data-khedit="${esc(c.ID)}">Sửa</button><button class="btn sm ghost danger" data-khdel="${esc(c.ID)}">Xoá</button></div>
+  ${c.NhapLuc ? `<small class="hint khmeta">Nhập lần cuối ${esc(c.NhapLuc)}${c.NguoiNhap ? ' · ' + esc(c.NguoiNhap) : ''}${c.TenFile ? ' · file ' + esc(c.TenFile) : ''}</small>` : '<small class="hint khmeta">Chưa nhập dữ liệu</small>'}</article>`;
+}
+function viewKh() {
+  const all = S.kh, e = S.khEdit || { _new: true, TenKH: '', MaKH: '', Link: '', GhiChu: '', HienThi: true };
+  if (!all) return head('Datas khách hàng bccp', 'Đang tải dữ liệu…');
+  const q = noMark(S.khq || ''), f = S.khf || 'all';
+  const list = all.filter(c => (f === 'all' || (f === 'on') === (c.HienThi !== false)) && (!q || noMark([c.TenKH, c.MaKH, c.Link, c.GhiChu].join(' ')).includes(q)));
+  const nOn = all.filter(c => c.HienThi !== false).length, nRows = all.reduce((a, c) => a + (c.SoDong || 0), 0);
+  const form = `<section class="card sticky"><div class="ch"><span class="step">${ic(e._new ? 'plus' : 'box', 'width:16px;height:16px')}</span><div><h2>${e._new ? 'Thêm khách hàng' : 'Sửa ' + esc(e.TenKH)}</h2><p>Dán link của khách hàng (trang quản lý, Google Sheet…) vào ô Link</p></div></div>
+  <label for="k_TenKH">Tên khách hàng</label><input id="k_TenKH" value="${esc(e.TenKH)}" placeholder="VD: Shop Mỹ phẩm Hiền">
+  <label for="k_MaKH">Mã khách hàng (CMS/CRM)</label><input id="k_MaKH" value="${esc(e.MaKH)}" placeholder="VD: C002252523" autocapitalize="characters">
+  <label for="k_Link">Link</label><input id="k_Link" value="${esc(e.Link)}" placeholder="https://…" inputmode="url" autocapitalize="none">
+  <label for="k_GhiChu">Ghi chú</label><input id="k_GhiChu" value="${esc(e.GhiChu)}" placeholder="VD: hàng COD, gửi hằng ngày">
+  <label for="k_HienThi">Trạng thái link</label><select id="k_HienThi"><option value="TRUE">Đang dùng (hiển thị)</option><option value="FALSE"${e.HienThi === false ? ' selected' : ''}>Ngừng</option></select>
+  <div class="row mt"><button class="btn pri" data-a="khSave">${ic('check')}Lưu khách hàng</button>${e._new ? '' : '<button class="btn ghost" data-a="khNew">Huỷ</button>'}</div></section>`;
+  return `${head('Datas khách hàng bccp', `${all.length} khách hàng · ${nOn} đang dùng · ${fmtN(nRows)} dòng dữ liệu`, `<button class="btn pri" data-a="khNew">${ic('plus')}Thêm khách hàng</button>`)}
+  <div class="grid2 g31"><section><div class="toolbar"><div class="search">${ic('search')}<input id="khq" value="${esc(S.khq || '')}" placeholder="Tìm tên, mã khách hàng, link…" aria-label="Tìm khách hàng"></div></div>
+  <div class="seg" style="margin:0 0 12px">${[['all', 'Tất cả', all.length], ['on', 'Đang dùng', nOn], ['off', 'Ngừng', all.length - nOn]].map(([k, l, n]) => `<button class="${f === k ? 'on' : ''}" data-khf="${k}">${l} ${n}</button>`).join('')}</div>
+  ${list.length ? `<div class="khlist">${list.map(khRow).join('')}</div>` : emptyBox(all.length ? 'Không có khách hàng nào khớp.' : 'Chưa có khách hàng nào. Bấm “Thêm khách hàng” để bắt đầu.')}</section>${form}</div>${khDataCard()}`;
+}
+function khDataCard() {
+  const d = S.khData; if (!d) return '';
+  const c = (S.kh || []).find(x => x.ID === d.id) || {};
+  const pages = Math.max(1, Math.ceil(d.total / 100)), pg = Math.floor((d.offset || 0) / 100) + 1;
+  return `<section class="card mt" id="khdata"><div class="ch"><span class="step">${ic('list', 'width:16px;height:16px')}</span><div><h2>Dữ liệu ${esc(c.TenKH || '')}</h2><p>${fmtN(d.total)}${d.q ? ' dòng khớp / ' + fmtN(d.all) : ''} dòng${c.TenFile ? ' · từ file ' + esc(c.TenFile) : ''}</p></div><button class="btn sm ghost" data-a="khDataClose" style="margin-left:auto">Đóng</button></div>
+  <div class="search" style="margin-bottom:10px">${ic('search')}<input id="khdq" value="${esc(d.q || '')}" placeholder="Tìm trong dữ liệu (mã vận đơn, tên, số điện thoại…)" aria-label="Tìm trong dữ liệu"></div>
+  ${d.headers.length ? `<div class="tw"><table class="kht"><thead><tr><th>#</th>${d.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r, i) => `<tr><td>${(d.offset || 0) + i + 1}</td>${d.headers.map((h, j) => `<td>${esc(r[j] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : emptyBox('Chưa có dữ liệu.')}
+  ${pages > 1 ? `<div class="row mt" style="justify-content:center"><button class="btn sm" data-khpg="${pg - 2}"${pg <= 1 ? ' disabled' : ''}>‹ Trước</button><span class="hint" style="margin:0 8px">Trang ${pg}/${pages}</span><button class="btn sm" data-khpg="${pg}"${pg >= pages ? ' disabled' : ''}>Sau ›</button></div>` : ''}</section>`;
+}
+async function khOpenData(id, q = '', offset = 0) {
+  try { const r = await call('listCustomerData', id, { q, offset, limit: 100 }); S.khData = Object.assign({ id, q, offset }, r); render(); const el = $('khdata'); if (el && !q && !offset) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+}
+// --- Đọc file Excel ngay trên máy ---
+const XLSX_SRC = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+let xlsxP = null;
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return xlsxP || (xlsxP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = XLSX_SRC; sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('Không tải được bộ đọc Excel')); sc.onerror = () => { xlsxP = null; rej(new Error('Không tải được bộ đọc Excel (kiểm tra mạng). File .csv vẫn nhập được.')) }; document.head.appendChild(sc) }));
+}
+function parseCsv(text) {
+  const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++ } else q = false } else cur += ch }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = '' } else if (ch === '\n') { row.push(cur.replace(/\r$/, '')); rows.push(row); row = []; cur = '' } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row) }
+  return rows;
+}
+// Bảng thô → { headers, rows }: dòng tiêu đề là dòng đầu tiên có đủ ô (bỏ các dòng tên báo cáo phía trên), bỏ dòng/cột trống
+function tableFrom(aoa) {
+  const rows = aoa.map(r => (r || []).map(v => String(v == null ? '' : v).trim()));
+  const cnt = r => r.filter(Boolean).length, top = rows.slice(0, 20), mx = Math.max(0, ...top.map(cnt));
+  let h = top.findIndex(r => cnt(r) >= Math.max(2, Math.ceil(mx * 0.6))); if (h < 0) h = 0;
+  const body = rows.slice(h + 1).filter(r => cnt(r));
+  let w = Math.max(rows[h] ? rows[h].length : 0, ...body.slice(0, 500).map(r => r.length));
+  while (w > 0 && !(rows[h] || [])[w - 1] && !body.some(r => r[w - 1])) w--;
+  const headers = Array.from({ length: w }, (_, j) => (rows[h] || [])[j] || 'Cột ' + (j + 1));
+  return { headers, rows: body.map(r => headers.map((_, j) => r[j] || '')), headerRow: h + 1 };
+}
+async function khReadFile(id, file) {
+  const c = (S.kh || []).find(x => x.ID === id); if (!c || !file) return;
+  if (file.size > 15 * 1024 * 1024) return toast('File lớn quá 15 MB, hãy tách nhỏ file.', 1);
+  toast('Đang đọc file ' + file.name + '…');
+  try {
+    let sheets;
+    if (/\.csv$/i.test(file.name) && !window.XLSX) { sheets = { [file.name]: parseCsv(await file.text()) } }
+    else {
+      const X = await loadXlsx(), wb = X.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+      sheets = {}; wb.SheetNames.forEach(n => { sheets[n] = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: false }) });
+    }
+    const names = Object.keys(sheets).filter(n => sheets[n].length), sheet = names[0];
+    if (!sheet) return toast('File không có dữ liệu.', 1);
+    S.khImp = { id, fileName: file.name, sheets, names, sheet, mode: c.SoDong ? 'replace' : 'replace', t: tableFrom(sheets[sheet]) };
+    khImpShow();
+  } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+}
+function khImpShow() {
+  const m = S.khImp, old = $('khimp'); if (old) old.remove(); if (!m) return; $('toast').className = 'toast';
+  const c = (S.kh || []).find(x => x.ID === m.id) || {}, t = m.t, show = t.headers.slice(0, 8);
+  const el = document.createElement('div'); el.id = 'khimp';
+  el.innerHTML = `<div class="a2bg" data-khimpoff="1"></div><div class="a2 khimp" role="dialog" aria-modal="true" aria-label="Nhập dữ liệu Excel"><button class="a2x" data-khimpoff="1" aria-label="Đóng">×</button>
+  <div class="a2h"><span class="a2i">${ic('down')}</span><div><h2>Nhập dữ liệu cho ${esc(c.TenKH || '')}</h2><p>File <b>${esc(m.fileName)}</b>${m.names.length > 1 ? '' : ' · trang ' + esc(m.sheet)}</p></div></div>
+  ${m.names.length > 1 ? `<label for="khsheet">Trang tính trong file</label><select id="khsheet">${m.names.map(n => `<option${n === m.sheet ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
+  <div class="note info" style="margin:10px 0">${ic('info')}<span>Nhận <b>${fmtN(t.rows.length)} dòng</b>, <b>${t.headers.length} cột</b> (dòng tiêu đề: ${esc(t.headers.slice(0, 4).join(', '))}${t.headers.length > 4 ? '…' : ''}). Xem trước 8 dòng đầu:</span></div>
+  <div class="tw"><table class="kht"><thead><tr>${show.map(h => `<th>${esc(h)}</th>`).join('')}${t.headers.length > 8 ? `<th>+${t.headers.length - 8} cột</th>` : ''}</tr></thead><tbody>${t.rows.slice(0, 8).map(r => `<tr>${show.map((_, j) => `<td>${esc(r[j])}</td>`).join('')}${t.headers.length > 8 ? '<td>…</td>' : ''}</tr>`).join('')}</tbody></table></div>
+  <fieldset class="khmode"><legend>Cách nhập</legend><label class="chk"><input type="radio" name="khmode" value="replace"${m.mode !== 'append' ? ' checked' : ''}> Thay toàn bộ dữ liệu cũ${c.SoDong ? ` (${fmtN(c.SoDong)} dòng)` : ''}</label>${c.SoDong ? `<label class="chk"><input type="radio" name="khmode" value="append"${m.mode === 'append' ? ' checked' : ''}> Thêm vào sau dữ liệu cũ (file phải cùng cột)</label>` : ''}</fieldset>
+  <p class="hint" id="khprog"></p>
+  <div class="a2b"><button class="btn pri" data-a="khImport"${t.rows.length ? '' : ' disabled'}>${ic('check')}Nhập ${fmtN(t.rows.length)} dòng</button><button class="btn" data-khimpoff="1">Huỷ</button></div></div>`;
+  document.body.appendChild(el);
+}
+async function khImport(btn) {
+  const m = S.khImp; if (!m) return;
+  const mode = (document.querySelector('input[name=khmode]:checked') || {}).value || 'replace', rows = m.t.rows, N = 2000;
+  if (btn) btn.disabled = true;
+  try {
+    let c;
+    for (let i = 0; i < rows.length || i === 0; i += N) {
+      const p = $('khprog'); if (p) p.textContent = `Đang gửi ${fmtN(Math.min(rows.length, i + N))}/${fmtN(rows.length)} dòng (${Math.round(Math.min(rows.length, i + N) / Math.max(1, rows.length) * 100)}%)…`;
+      c = await call('importCustomerData', m.id, { headers: m.t.headers, rows: rows.slice(i, i + N), mode: i === 0 ? mode : 'append', fileName: m.fileName });
+      if (!rows.length) break;
+    }
+    S.kh = S.kh.map(x => x.ID === c.ID ? c : x); S.khImp = null; khImpShow();
+    toast(`Đã nhập ${fmtN(rows.length)} dòng cho ${c.TenKH}. Tổng ${fmtN(c.SoDong)} dòng.`, 'info');
+    await khOpenData(c.ID);
+  } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-khimpoff]')) { S.khImp = null; khImpShow() } });
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'loginForm') return; e.preventDefault();
@@ -1757,6 +1906,8 @@ document.addEventListener('input', e => {
   if (id.startsWith('f_') && S.draft) { S.draft[id.slice(2)] = e.target.value; if (id === 'f_NoiDung') S.draft._ndCustom = true; if (id === 'f_MaVanDon' && S.draft.ID && e.target.value.trim().toUpperCase() !== S.draft.MaVanDon) { S.draft.ID = ''; SENT.forEach(k => S.draft[k] = '') } renderMsgs() }
   if (id === 'q') keepFocus('q', () => { S.filter.q = e.target.value; render() });
   if (id === 'cq') keepFocus('cq', () => { S.cf.q = e.target.value; render() });
+  if (id === 'khq') keepFocus('khq', () => { S.khq = e.target.value; render() });
+  if (id === 'khdq' && S.khData) { clearTimeout(S._khdT); const v = e.target.value; S._khdT = setTimeout(() => keepFocus('khdq', () => khOpenData(S.khData.id, v, 0)), 400) }
   if (id === 'uq') keepFocus('uq', () => { S.uq = e.target.value; render() });
   if (id === 'aq') keepFocus('aq', () => { S.af.q = e.target.value; render() });
   if (id.startsWith('t_') && S.tplDraft) {
@@ -1767,6 +1918,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.dataset && t.dataset.khfile) { const f = t.files && t.files[0]; t.value = ''; return khReadFile(t.dataset.khfile, f) }
+  if (t.id === 'khsheet' && S.khImp) { S.khImp.sheet = t.value; S.khImp.t = tableFrom(S.khImp.sheets[t.value]); return khImpShow() }
   if (t.id === 'anv') { S.af.nv = t.value; render() }
   if (t.id === 'adv') { S.af.dv = t.value; S.af.nv = ''; render() }
   // Đổi vai trò: tích lại nhóm gửi theo mặc định của vai trò mới (vẫn sửa tay được)
@@ -1789,6 +1942,13 @@ document.addEventListener('click', async e => {
   if (d.tboff) { ls.set('dd_tb_off', d.tboff); render(); return }
   if (d.wnoff) { const w = $('wn'); if (w) w.remove(); return }
   if (d.bgpick !== undefined) { readCfg(); S.cfgDraft.nen = d.bgpick; render(); return }
+  if (d.khf) { S.khf = d.khf; return render() }
+  if (d.khtoggle) { const c = S.kh.find(x => x.ID === d.khtoggle); if (!c) return; b.disabled = true; try { const x = await call('saveCustomer', Object.assign({}, c, { HienThi: c.HienThi === false })); S.kh = S.kh.map(y => y.ID === x.ID ? x : y); toast(`${x.TenKH}: ${x.HienThi ? 'đã bật lại link' : 'đã ngừng link'}`, 'info'); render() } catch (er) { b.disabled = false; toast(String(er.message || er), 1) } return }
+  if (d.khedit) { S.khEdit = Object.assign({}, S.kh.find(x => x.ID === d.khedit)); render(); const el = $('k_TenKH'); if (el) el.focus(); return }
+  if (d.khview) return khOpenData(d.khview);
+  if (d.khpg !== undefined && S.khData) return khOpenData(S.khData.id, S.khData.q, +d.khpg * 100);
+  if (d.khdel) { const c = S.kh.find(x => x.ID === d.khdel); if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; b.classList.remove('ghost'); return } await call('deleteCustomer', d.khdel); S.kh = S.kh.filter(x => x.ID !== d.khdel); if (S.khData && S.khData.id === d.khdel) S.khData = null; toast('Đã xoá ' + (c ? c.TenKH : 'khách hàng') + ' và dữ liệu đã nhập'); return render() }
+  if (d.cftab) { S.cfgTab = d.cftab; render(); await cfgTabLoad(); return }
   if (d.view) { if (S.cfgDraft && d.view !== 'cfg') { S.cfgDraft = null; applyTheme(TH()) } return go(d.view) }
   if (d.swatch) { readCfg(); S.cfgDraft.mau = d.swatch; applyTheme(S.cfgDraft); render(); return }
   if (d.gflat !== undefined) { S.af.flat = d.gflat === '1'; render(); return }
@@ -1895,6 +2055,12 @@ document.addEventListener('click', async e => {
     case 'callBT': case 'zaloBT': { const p = normPhone(($('f_SdtBuuTa') || {}).value); if (!/^0\d{9,10}$/.test(p)) { toast('Chưa có số điện thoại bưu tá', 1); break } if (d.a === 'callBT') launchApp('tel:' + p); else chatApp('zalo', zaloPhone(p)); break }
     case 'traceDraft': traceDraft(e.target.closest('button')); break;
     case 'traceAll': traceAll(); break;
+    case 'khNew': S.khEdit = null; render(); { const el = $('k_TenKH'); if (el) el.focus() } break;
+    case 'khSave': { const g = id => ($(id) || {}).value || '', x = { ID: (S.khEdit || {}).ID || '', TenKH: g('k_TenKH').trim(), MaKH: g('k_MaKH').trim(), Link: g('k_Link').trim(), GhiChu: g('k_GhiChu').trim(), HienThi: g('k_HienThi') !== 'FALSE' };
+      if (!x.TenKH) { toast('Hãy nhập tên khách hàng', 1); $('k_TenKH').focus(); break }
+      const c = await call('saveCustomer', x); const i = S.kh.findIndex(y => y.ID === c.ID); if (i >= 0) S.kh[i] = c; else S.kh.unshift(c); S.khEdit = null; toast('Đã lưu khách hàng ' + c.TenKH); render(); break }
+    case 'khImport': await khImport(b); break;
+    case 'khDataClose': S.khData = null; render(); break;
     case 'copyDiag': { const ok = await copyText(S.traceDiag || ''); toast(ok ? 'Đã chép thông tin lỗi. Dán gửi quản trị viên (Zalo, Viber).' : 'Không chép được, hãy chụp màn hình gửi quản trị viên', !ok); break }
     case 'traceStop': if (S.tracing) { S.tracing.stop = true; traceProg() } break;
     case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
@@ -1983,6 +2149,15 @@ const Mock = (() => {
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
     deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
+    listCustomers(t) { adm(auth(t)); return (db.customers || []).map(c => Object.assign({}, c)) },
+    saveCustomer(t, c) { const u = auth(t); adm(u); db.customers = db.customers || []; if (!String(c.TenKH || '').trim()) throw new Error('Hãy nhập tên khách hàng.'); if (c.Link && !/^https?:\/\/\S+$/i.test(c.Link)) throw new Error('Link phải bắt đầu bằng http:// hoặc https:// và không có khoảng trắng.');
+      let x = c.ID && db.customers.find(y => y.ID === c.ID); const data = { TenKH: c.TenKH.trim(), MaKH: c.MaKH || '', Link: c.Link || '', GhiChu: c.GhiChu || '', HienThi: c.HienThi !== false, CapNhat: now() };
+      if (x) Object.assign(x, data); else { x = Object.assign({ ID: Math.random().toString(36).slice(2, 10), SoDong: 0, NgayTao: now() }, data); db.customers.push(x) } save(); return Object.assign({}, x) },
+    deleteCustomer(t, id) { adm(auth(t)); db.customers = (db.customers || []).filter(x => x.ID !== id); if (db.custData) delete db.custData[id]; save(); return true },
+    importCustomerData(t, id, x) { const u = auth(t); adm(u); const c = (db.customers || []).find(y => y.ID === id); if (!c) throw new Error('Không tìm thấy khách hàng.'); db.custData = db.custData || {};
+      const cur = db.custData[id]; if (x.mode === 'append' && cur && cur.rows.length) { if (cur.headers.join('|') !== x.headers.join('|')) throw new Error('Cột của file khác với dữ liệu đã nhập trước. Hãy chọn "Thay toàn bộ".'); cur.rows.push(...x.rows) } else db.custData[id] = { headers: x.headers, rows: x.rows.slice() };
+      Object.assign(c, { SoDong: db.custData[id].rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'DL_' + id }); save(); return Object.assign({}, c) },
+    listCustomerData(t, id, f) { adm(auth(t)); f = f || {}; const d = (db.custData || {})[id] || { headers: [], rows: [] }, q = String(f.q || '').toLowerCase().trim(); const list = q ? d.rows.filter(r => r.join(' ').toLowerCase().includes(q)) : d.rows; const off = +f.offset || 0; return { headers: d.headers, rows: list.slice(off, off + (f.limit || 100)), total: list.length, all: d.rows.length } },
     saveUser(t, x) {
       const a = auth(t); adm(a); const un = String(x.TenDangNhap).trim().toLowerCase();
       if (!/^[a-z0-9._-]{3,30}$/.test(un)) throw new Error('Tên đăng nhập 3–30 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch.');
