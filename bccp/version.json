@@ -1,8 +1,8 @@
 {
  "version": "2026.12.18-9",
- "build": "5dd552d026",
+ "build": "cf12afd01c",
  "date": "18/12/2026",
- "time": "cập nhật 22:02 18/12/2026",
+ "time": "cập nhật 22:04 18/12/2026",
  "notes": [
   "Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức",
   "Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT",
