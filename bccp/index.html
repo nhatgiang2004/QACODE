@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "4e74f05068";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxBjKySL9SMQVFeMHN5dlWm6HOC8jtuFHkdacaRQmsMZ4mqtmBfSx5F91cBMN5dXljq/exec";window.DD_BUILD = "42b500c7a5";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -485,7 +485,7 @@ async function call(fn, ...args) {
   catch (e) {
     const m = String(e.message || e);
     if (m.includes('PHIEN_HET_HAN')) { logoutLocal(); toast('Phiên đăng nhập hết hạn, hãy đăng nhập lại.', 1); }
-    else if (/Chức năng không hợp lệ/i.test(m)) { const x = new Error('Máy chủ Apps Script chưa có bản Code.gs mới (' + APP_VERSION + ') nên chưa dùng được chức năng này. Hãy dán Code.gs mới, bấm Triển khai > Quản lý triển khai > Sửa > Phiên bản mới, rồi thử lại.'); toast(x.message, 1); throw x }
+    else if (/Chức năng không hợp lệ/i.test(m)) { const x = new Error('Máy chủ Apps Script đang chạy bản ' + (S.serverVersion || 'cũ') + ', chưa có bản Code.gs mới (' + APP_VERSION + ') nên chưa dùng được chức năng này. Hãy dán Code.gs mới, bấm Triển khai > Quản lý triển khai > Sửa > Phiên bản mới, rồi thử lại.'); toast(x.message, 1); throw x }
     else toast(m.replace(/^Error:\s*/, ''), 1);
     throw e;
   }
