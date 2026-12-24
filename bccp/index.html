@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxnYaOWdo0OZQuOg_Tl4D53wAjv3Br7axkSYdcH-t1BlrjfQyIrPIMq2BQf0tpcFpeo/exec";window.DD_BUILD = "cf12afd01c";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxnYaOWdo0OZQuOg_Tl4D53wAjv3Br7axkSYdcH-t1BlrjfQyIrPIMq2BQf0tpcFpeo/exec";window.DD_BUILD = "e6aba259ac";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -438,10 +438,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.18-9';
-const APP_DATE = '18/12/2026'; // ngày tạo bản giao diện này
+const APP_VERSION = '2026.12.24-1';
+const APP_DATE = '24/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -617,6 +617,7 @@ const P = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   down:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   up:'<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 20h14"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
@@ -1197,7 +1198,7 @@ function viewMe() {
   <div class="card"><div class="ch"><span class="step">${ic('lock', 'width:16px;height:16px')}</span><div><h2>Đổi mật khẩu</h2></div></div>
   <label for="pw1">Mật khẩu hiện tại</label><div class="pw"><input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" data-pw="pw1" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
   <label for="pw2">Mật khẩu mới</label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><button type="button" class="eye" data-pw="pw2" aria-label="Hiện mật khẩu" aria-pressed="false">${ic('eye')}</button></div>
-  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${a2Card()}${extCard()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
+  <div class="row mt"><button class="btn pri" data-a="changePw">Đổi mật khẩu</button><button class="btn ghost danger" data-a="logout">${ic('out')}Đăng xuất</button></div></div></div>${pushCard()}${a2Card()}${extCard()}${bmCard()}${linkTester()}<div class="card mt"><div class="ch"><span class="step">${ic('info', 'width:16px;height:16px')}</span><div><h2>Phiên bản</h2><p>Dùng khi báo lỗi cho quản trị viên</p></div></div><div class="kv"><span>Giao diện</span><b>${APP_VERSION}</b><span>Máy chủ</span><b>${esc(S.serverVersion || (LIVE ? 'chưa rõ' : 'xem thử'))}</b></div>${S.serverVersion && S.serverVersion !== APP_VERSION ? '' : `<p class="hint" style="margin:10px 0 0">${S.serverVersion ? 'Giao diện và máy chủ cùng phiên bản.' : ''}</p>`}<div class="row mt"><button class="btn sm" data-a="reload">${ic('back', 'width:16px;height:16px')}Tải lại app</button></div></div>`;
 }
 // Ảnh nền đã chọn: hiện ảnh nhỏ bên cạnh ô link, đánh dấu ảnh của tuần này, bấm × để bỏ
 const anhThumb = u => /upload\.wikimedia\.org\/.*\/1920px-/.test(u) ? u.replace('/1920px-', '/330px-') : /images\.unsplash\.com/.test(u) ? u.replace(/([?&])w=\d+/, '$1w=320').replace(/([?&])h=\d+/, '$1h=180').replace(/([?&])q=\d+/, '$1q=60') : u;
@@ -1206,11 +1207,11 @@ function anhPv(t) {
   if (!L.length) return `<div class="anhe">Chưa có ảnh nào. Dán link vào ô bên cạnh hoặc chọn một bộ ảnh gợi ý bên dưới.</div>`;
   return L.map((u, i) => `<figure class="anht${i === cur ? ' on' : ''}"><img src="${esc(anhThumb(u))}" alt="Ảnh nền ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"><figcaption>${i + 1}${i === cur ? ' · tuần này' : ''}</figcaption><span class="anhx" role="button" tabindex="0" data-anhdel="${i}" aria-label="Bỏ ảnh ${i + 1}">×</span><em>Không mở được ảnh</em></figure>`).join('');
 }
-const CFG_TABS = [['theme', 'Giao diện', 'grid'], ['users', 'Tài khoản', 'users'], ['tpl', 'Mẫu tin', 'file']];
+const CFG_TABS = [['theme', 'Giao diện', 'grid'], ['users', 'Tài khoản', 'users'], ['tpl', 'Mẫu tin', 'file'], ['push', 'Thông báo', 'bell']];
 function viewCfg() {
   const tab = CFG_TABS.some(x => x[0] === S.cfgTab) ? S.cfgTab : 'theme';
   const bar = `<div class="seg cftabs" role="tablist" aria-label="Mục cấu hình">${CFG_TABS.map(([k, l, i]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-cftab="${k}">${ic(i, 'width:16px;height:16px;vertical-align:-3px;margin-right:6px')}${l}</button>`).join('')}</div>`;
-  let inner; HEAD_SUB = true; try { inner = tab === 'users' ? viewUsers() : tab === 'tpl' ? viewTpl() : viewCfgTheme() } finally { HEAD_SUB = false }
+  let inner; HEAD_SUB = true; try { inner = tab === 'users' ? viewUsers() : tab === 'tpl' ? viewTpl() : tab === 'push' ? viewCfgPush() : viewCfgTheme() } finally { HEAD_SUB = false }
   return `${head('Cấu hình hệ thống', 'Giao diện, tài khoản và mẫu tin dùng chung cho cả đơn vị')}${bar}${inner}`;
 }
 function viewCfgTheme() {
@@ -1416,7 +1417,7 @@ function render() {
   if (S.view === 'compose') renderMsgs();
 }
 async function go(v) {
-  if (v === 'users' || v === 'tpl') { S.cfgTab = v; v = 'cfg' } // Tài khoản, Mẫu tin nằm trong Cấu hình
+  if (v === 'users' || v === 'tpl' || v === 'push') { S.cfgTab = v; v = 'cfg' } // Tài khoản, Mẫu tin nằm trong Cấu hình
   if (S.view === 'compose' && S.draft && $('f_MaVanDon')) readDraft();
   S.view = v; render(); window.scrollTo(0, 0);
   if (v === 'dash' || v === 'stats') loadSends();
@@ -1448,7 +1449,7 @@ function verBanner() {
 // Tải lại thật: bỏ service worker và bộ đệm cũ, lấy index.html mới nhất từ máy chủ rồi mở lại trang
 async function hardReload() {
   toast('Đang tải bản mới…');
-  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister() } catch (e) {}
+  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update() } catch (e) {} // giữ service worker để không mất đăng ký thông báo
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k) } catch (e) {}
   try { if (API_URL) await fetch(location.pathname, { cache: 'reload' }) } catch (e) {}
   if (S.serverVersion) ss.set('dd_reload_for', S.serverVersion);
@@ -1463,6 +1464,7 @@ async function boot() {
   if (!S.token) { render(); loadAdminContact(); loadVersion(); if (LIVE) loadTheme(); if (ss.get('dd_import')) toast('Đăng nhập để tự điền vận đơn vừa gửi từ bccp'); return }
   try { const b = await call('bootstrap'); Object.assign(S, b); if (b.theme) setTheme(b.theme) } catch (e) { S.user = null }
   render();
+  if (S.user) { openFromLink(); pushRefresh() }
   if (S.user && ss.get('dd_import')) return runImport();
   if (S.user && (S.view === 'dash' || S.view === 'stats')) go(S.view);
 }
@@ -1765,6 +1767,7 @@ async function cfgTabLoad() {
   if (S.view !== 'cfg') return;
   if (S.cfgTab === 'users') { S.users = await call('listUsers'); if (S.view === 'cfg' && S.cfgTab === 'users') render() }
   if (S.cfgTab === 'tpl') { S.tplDraft = null; render() }
+  if (S.cfgTab === 'push') { try { S.pushCfg = await call('getPushConfig'); } catch (e) { S.pushCfg = { loi: String(e.message || e) } } if (S.view === 'cfg' && S.cfgTab === 'push') render() }
 }
 /* ============ DATAS KHÁCH HÀNG BCCP ============
    Danh sách khách hàng bccp đang sử dụng: mỗi khách có 1 link (bật / ngừng), nút Import excel (.xlsx, .xls, .csv).
@@ -1977,6 +1980,110 @@ async function khImport(btn) {
   } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-khimpoff]')) { S.khImp = null; khImpShow() } });
+/* ============ THÔNG BÁO ĐẨY (Firebase Cloud Messaging) ============
+ * Quản trị viên bấm "Bật thông báo" ở mục Tôi → trình duyệt xin quyền → Firebase cấp mã máy → lưu lên máy chủ.
+ * Máy chủ gửi thông báo khi nhân viên lên đơn cần hỗ trợ; service worker (sw.js) hiện thông báo, bấm vào mở đúng đơn. */
+const FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const pushStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+function pushWhyNot() {
+  if (!API_URL) return 'Thông báo chỉ dùng được khi mở app từ link GitHub (nhatgiang2004.github.io/docdon).';
+  if (isIOS() && !pushStandalone()) return 'Trên iPhone/iPad: mở app bằng Safari → nút Chia sẻ → “Thêm vào MH chính”, rồi mở app từ biểu tượng ngoài màn hình chính (cần iOS 16.4 trở lên).';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIOS() ? 'iPhone này chưa hỗ trợ thông báo cho app web. Hãy cập nhật iOS 16.4 trở lên.' : 'Trình duyệt này chưa hỗ trợ thông báo đẩy. Hãy dùng Chrome (Android, máy tính) hoặc Safari (iPhone).';
+  return '';
+}
+const pushDevName = () => { const ua = navigator.userAgent; return (isIOS() ? 'iPhone/iPad' : isAndroid() ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'Máy tính') + ' · ' + (/Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Trình duyệt') };
+async function pushToken(ask) {
+  const c = S.push; if (!c || !c.on) throw new Error('Quản trị viên chưa cấu hình Firebase (Cấu hình → Thông báo).');
+  const why = pushWhyNot(); if (why) throw new Error(why);
+  const perm = ask ? await Notification.requestPermission() : Notification.permission;
+  if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Bạn đã chặn thông báo của app. Hãy mở cài đặt trang (biểu tượng ổ khoá cạnh địa chỉ) hoặc Cài đặt điện thoại → Thông báo, cho phép rồi bấm lại.' : 'Bạn chưa cho phép thông báo.');
+  const reg = await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready;
+  const [fa, fm] = await Promise.all([import(FB_SDK + 'firebase-app.js'), import(FB_SDK + 'firebase-messaging.js')]);
+  if (!(await fm.isSupported())) throw new Error('Trình duyệt này chưa hỗ trợ Firebase Messaging.');
+  const app = fa.getApps().find(a => a.name === 'docdon') || fa.initializeApp({ apiKey: c.apiKey, authDomain: c.authDomain || c.projectId + '.firebaseapp.com', projectId: c.projectId, messagingSenderId: c.messagingSenderId, appId: c.appId }, 'docdon');
+  const tok = await fm.getToken(fm.getMessaging(app), { vapidKey: c.vapidKey, serviceWorkerRegistration: reg });
+  if (!tok) throw new Error('Firebase không cấp được mã cho máy này.');
+  return tok;
+}
+async function pushEnable(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const tok = await pushToken(true);
+    await call('savePushToken', tok, pushDevName());
+    ls.set('dd_push', { tok, user: S.user.TenDangNhap, at: Date.now() });
+    toast('Đã bật thông báo trên máy này. Bấm “Gửi thử” để kiểm tra.', 'info'); render();
+  } catch (e) { toast(String(e.message || e).replace(/^Error:\s*/, ''), 1); if (btn) btn.disabled = false }
+}
+async function pushDisable() {
+  const p = ls.get('dd_push'); ls.del('dd_push');
+  if (p && p.tok) { try { await call('removePushToken', p.tok) } catch (e) {} }
+  try { const reg = await navigator.serviceWorker.getRegistration('./sw.js'); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe() } catch (e) {}
+  toast('Đã tắt thông báo trên máy này.', 'info'); render();
+}
+async function pushTest(btn) {
+  if (btn) btn.disabled = true;
+  try { const r = await call('testPush'); toast(`Đã gửi thử tới ${r.gui} máy. Thông báo sẽ hiện sau vài giây.`, 'info') } catch (e) {}
+  finally { if (btn) btn.disabled = false }
+}
+// Mỗi lần mở app: mã máy đổi hoặc tài khoản khác đăng nhập trên máy này → lưu lại
+async function pushRefresh() {
+  const p = ls.get('dd_push'); if (!p || !S.push || !S.push.on || pushWhyNot() || Notification.permission !== 'granted') return;
+  if (p.user === S.user.TenDangNhap && Date.now() - (p.at || 0) < 864e5) return;
+  try { const tok = await pushToken(false); await api('savePushToken', S.token, tok, pushDevName()); if (p.tok && p.tok !== tok) api('removePushToken', S.token, p.tok).catch(() => {}); ls.set('dd_push', { tok, user: S.user.TenDangNhap, at: Date.now() }) } catch (e) {}
+}
+function pushCard() {
+  if (!S.user || S.user.VaiTro !== 'admin') return '';
+  const why = pushWhyNot(), p = ls.get('dd_push'), on = p && p.user === S.user.TenDangNhap && !why && Notification.permission === 'granted', cf = S.push && S.push.on;
+  const body = !cf ? `<p class="hint" style="margin:0">Chưa cấu hình Firebase. Vào <a href="#" data-view="push">Cấu hình → Thông báo</a> để dán cấu hình trước.</p>`
+    : why ? `<div class="note info" style="margin:0">${ic('info')}<span>${esc(why)}</span></div>`
+    : on ? `<p style="margin:0 0 10px"><b style="color:var(--ok,#1b7f3b)">${ic('check', 'width:16px;height:16px;vertical-align:-3px')} Đã bật trên máy này</b> (${esc(pushDevName())})</p><div class="row"><button class="btn sm" data-a="pushTest">${ic('bell', 'width:16px;height:16px')}Gửi thử</button><button class="btn sm ghost" data-a="pushOff">Tắt trên máy này</button></div>`
+    : `<p class="hint" style="margin:0 0 10px">Điện thoại sẽ báo ngay khi nhân viên lên đơn cần hỗ trợ, kể cả khi đang đóng app. Bấm nút rồi chọn <b>Cho phép</b>.</p><button class="btn pri" data-a="pushOn">${ic('bell')}Bật thông báo</button>`;
+  return `<div class="card mt"><div class="ch"><span class="step">${ic('bell', 'width:16px;height:16px')}</span><div><h2>Thông báo trên điện thoại</h2><p>Báo cho quản trị viên khi có đơn cần hỗ trợ</p></div></div>${body}</div>`;
+}
+// Cấu hình → Thông báo (quản trị)
+function parseFbCfg(txt) {
+  const o = {}; String(txt || '').replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g, (_, k, v) => { o[k] = v.trim() }); return o;
+}
+function viewCfgPush() {
+  const c = S.pushCfg;
+  if (!c) return head('Thông báo', 'Đang tải…');
+  if (c.loi) return head('Thông báo', '') + `<div class="note bad">${ic('info')}<span>${esc(c.loi)}</span></div>`;
+  const khi = c.khi || {}, fbtxt = c.apiKey ? `apiKey: "${c.apiKey}",\nauthDomain: "${c.authDomain || ''}",\nprojectId: "${c.projectId}",\nmessagingSenderId: "${c.messagingSenderId}",\nappId: "${c.appId}"` : '';
+  const ready = c.on && c.coKhoa;
+  return `${head('Thông báo', 'Thông báo đẩy qua Firebase Cloud Messaging (miễn phí). Chỉ tài khoản quản trị nhận thông báo.')}
+  <div class="note ${ready ? 'ok' : 'info'}" style="margin:0 0 14px">${ic(ready ? 'check' : 'info')}<span>${ready ? `Đã sẵn sàng. ${c.soThietBi ? `Có <b>${c.soThietBi}</b> máy quản trị đã bật thông báo.` : 'Chưa có máy quản trị nào bật: vào mục <b>Tôi</b> trên điện thoại, bấm <b>Bật thông báo</b>.'}` : 'Làm theo 3 bước trong hướng dẫn: tạo dự án Firebase, dán cấu hình web và khoá VAPID, chọn file khoá tài khoản dịch vụ (.json).'}</span></div>
+  <div class="grid2"><div class="card"><div class="ch"><span class="step">1</span><div><h2>Cấu hình web Firebase</h2><p>Firebase → Cài đặt dự án → Chung → Ứng dụng web → firebaseConfig</p></div></div>
+  <label for="pu_cfg">Dán đoạn firebaseConfig</label><textarea id="pu_cfg" rows="6" wrap="off" placeholder='apiKey: "AIza…",&#10;authDomain: "….firebaseapp.com",&#10;projectId: "…",&#10;messagingSenderId: "…",&#10;appId: "1:…:web:…"'>${esc(fbtxt)}</textarea>
+  <label for="pu_vapid">Khoá Web Push (VAPID)</label><input id="pu_vapid" value="${esc(c.vapidKey || '')}" placeholder="Cloud Messaging → Web Push certificates → Key pair (B…)" autocapitalize="none" spellcheck="false">
+  <small class="hint">Các mã trên là mã công khai của Firebase, được phép nằm trong app.</small></div>
+  <div class="card"><div class="ch"><span class="step">2</span><div><h2>Khoá tài khoản dịch vụ</h2><p>Firebase → Cài đặt dự án → Tài khoản dịch vụ → Tạo khoá riêng tư mới</p></div></div>
+  ${c.coKhoa ? `<p style="margin:0 0 8px">${ic('check', 'width:16px;height:16px;vertical-align:-3px')} Đã có khoá: <b>${esc(c.khoaEmail)}</b></p>` : '<p class="hint" style="margin:0 0 8px">Chưa có khoá.</p>'}
+  <label class="btn sm khfile">${ic('down', 'width:16px;height:16px')}${c.coKhoa ? 'Thay file khoá .json' : 'Chọn file khoá .json'}<input type="file" accept=".json,application/json" id="pu_sa" hidden></label> <span id="pu_saname" class="hint"></span>
+  <small class="hint" style="display:block;margin-top:8px">Khoá là <b>bí mật</b>: chỉ lưu trong Apps Script của anh, không hiện lại trên app, không nằm trên GitHub. Đừng gửi file này qua Zalo hay email.</small>
+  ${c.coKhoa ? '<button class="btn sm ghost danger mt" data-a="pushDelKey">Xoá khoá</button>' : ''}
+  <div class="ch mt"><span class="step">3</span><div><h2>Khi nào báo</h2></div></div>
+  <label class="chk"><input type="checkbox" id="pu_donMoi"${khi.donMoi ? ' checked' : ''}> Nhân viên lên đơn mới cần hỗ trợ</label>
+  <label class="chk"><input type="checkbox" id="pu_guiTin"${khi.guiTin ? ' checked' : ''}> Mỗi lần nhân viên gửi tin nhờ hỗ trợ (Zalo/Viber/sao chép)</label>
+  <label class="chk"><input type="checkbox" id="pu_matKhau"${khi.matKhau ? ' checked' : ''}> Có người nhờ đặt lại mật khẩu</label></div></div>
+  <div class="row mt"><button class="btn pri" data-a="pushSave">${ic('check')}Lưu cấu hình thông báo</button>${ready ? `<button class="btn" data-a="pushTest">${ic('bell')}Gửi thử tới máy của tôi</button>` : ''}</div>`;
+}
+async function pushSave(btn) {
+  const f = parseFbCfg(($('pu_cfg') || {}).value), x = { apiKey: f.apiKey || '', authDomain: f.authDomain || '', projectId: f.projectId || '', messagingSenderId: f.messagingSenderId || '', appId: f.appId || '', vapidKey: (($('pu_vapid') || {}).value || '').trim(),
+    khi: { donMoi: $('pu_donMoi').checked, guiTin: $('pu_guiTin').checked, matKhau: $('pu_matKhau').checked } };
+  if (S.pushSaText) x.khoa = S.pushSaText;
+  if (btn) btn.disabled = true;
+  try { S.pushCfg = await call('savePushConfig', x); S.pushSaText = null; S.push = { on: S.pushCfg.on, apiKey: S.pushCfg.apiKey, authDomain: S.pushCfg.authDomain, projectId: S.pushCfg.projectId, messagingSenderId: S.pushCfg.messagingSenderId, appId: S.pushCfg.appId, vapidKey: S.pushCfg.vapidKey }; render(); toast('Đã lưu cấu hình thông báo.', 'info') }
+  catch (e) { if (btn) btn.disabled = false }
+}
+// Mở đúng đơn khi bấm vào thông báo (link ?don=ID hoặc tin nhắn từ service worker)
+function openFromLink(url) {
+  let u; try { u = new URL(url || location.href, location.href) } catch (e) { return }
+  const id = u.searchParams.get('don'), v = u.searchParams.get('view');
+  if (!url && (id || v)) { u.searchParams.delete('don'); u.searchParams.delete('view'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash) }
+  if (id) { const o = (S.orders || []).find(x => x.ID === id) || (S.allOrders || []).find(x => x.ID === id); if (o) { S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; go('compose') } else { S.view = 'all'; go('all') } }
+  else if (v === 'users' && S.user && S.user.VaiTro === 'admin') go('users');
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.dd === 'push' && S.user) openFromLink(e.data.url) });
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'loginForm') return; e.preventDefault();
@@ -2006,6 +2113,7 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'pu_sa' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 20000) return toast('File khoá quá lớn, hãy chọn đúng file .json tải từ Firebase.', 1); f.text().then(t => { try { const j = JSON.parse(t); if (j.type !== 'service_account' || !j.private_key) throw 0; S.pushSaText = t; const n = $('pu_saname'); if (n) n.textContent = f.name + ' · ' + j.client_email + ' (bấm Lưu để dùng)' } catch (x) { S.pushSaText = null; toast('File này không phải khoá tài khoản dịch vụ Firebase (.json).', 1) } }); return }
   const t = e.target;
   if (t.dataset && t.dataset.khfile) { const f = t.files && t.files[0]; t.value = ''; return khReadFile(t.dataset.khfile, f) }
   if (t.id === 'khsheet' && S.khImp) { S.khImp.sheet = t.value; S.khImp.t = khTable(S.khImp); return khImpShow() }
@@ -2156,6 +2264,11 @@ document.addEventListener('click', async e => {
     case 'bgSuggest': { const el = $('cf_anh'); if (!el) break; const set = +d.set || 0; el.value = BG_SETS[set].join('\n'); el.dispatchEvent(new Event('input', { bubbles: true })); toast('Đã điền ' + BG_SETS[set].length + ' ảnh ' + (set ? 'Bưu điện Việt Nam' : 'giao hàng') + '. Bấm Lưu cấu hình để áp dụng.'); break }
     case 'bmCopy': { const ok = await copyText(bookmarklet()); toast(ok ? 'Đã chép mã nút. Làm tiếp theo hướng dẫn bên dưới.' : 'Không chép được mã nút', !ok); break }
     case 'grab': grabData(); break;
+    case 'pushOn': return pushEnable(b);
+    case 'pushOff': return pushDisable();
+    case 'pushTest': return pushTest(b);
+    case 'pushSave': return pushSave(b);
+    case 'pushDelKey': { if (!confirm('Xoá khoá tài khoản dịch vụ? App sẽ ngừng gửi thông báo cho tới khi chọn khoá mới.')) return; try { S.pushCfg = await call('savePushConfig', { xoaKhoa: true }); render(); toast('Đã xoá khoá.', 'info') } catch (e) {} return }
     case 'saveCfg': { readCfg(); try { setTheme(await api('saveTheme', S.token, S.cfgDraft)); S.cfgDraft = null; render(); toast('Đã lưu cấu hình giao diện cho mọi máy') } catch (x) { const m = String(x.message || x); toast(/không hợp lệ: *saveTheme/i.test(m) ? 'Máy chủ Apps Script chưa có bản Code.gs mới (' + APP_VERSION + '). Hãy dán Code.gs mới và triển khai Phiên bản mới rồi lưu lại.' : m.replace(/^Error:\s*/, ''), 1) } break }
     case 'resetCfg': S.cfgDraft = Object.assign({}, THEME_DEF); applyTheme(S.cfgDraft); render(); toast('Đã đặt về mặc định, bấm Lưu cấu hình để áp dụng'); break;
     case 'reload': hardReload(); break;
@@ -2205,7 +2318,7 @@ const Mock = (() => {
   return {
     login(un, pw) { un = String(un).trim().toLowerCase(); const u = db.users.find(x => x.TenDangNhap === un && x.MatKhau === pw && x.HoatDong); if (!u) throw new Error('Sai tên đăng nhập hoặc mật khẩu.'); const t = Math.random().toString(36).slice(2); db.sessions[t] = un; save(); return { token: t, user: pub(u) } },
     logout(t) { delete db.sessions[t]; save(); return true },
-    bootstrap(t) { const u = auth(t); return { serverVersion: APP_VERSION, theme: db.theme || null, contacts: db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)), user: pub(u), templates: Object.assign({}, MAU, db.templates), statuses: TT, orders: list(u, {}) } },
+    bootstrap(t) { const u = auth(t); return { serverVersion: APP_VERSION, theme: db.theme || null, push: db.push && db.push.apiKey && db.push.vapidKey ? Object.assign({ on: true }, db.push, { khoa: undefined }) : { on: false }, contacts: db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)), user: pub(u), templates: Object.assign({}, MAU, db.templates), statuses: TT, orders: list(u, {}) } },
     listOrders(t, f) { return list(auth(t), f || {}) },
     saveOrder(t, o) {
       const u = auth(t), ma = String(o.MaVanDon).trim().toUpperCase().replace(/\s+/g, '');
@@ -2248,6 +2361,11 @@ const Mock = (() => {
       if (/docs\.google\.com\/spreadsheets\/d\//.test(c.Link || '')) { const H = ['STT', 'Tên Khách hàng', 'Điện thoại', 'Địa chỉ', 'Chủng loại', 'Giá', 'Ghi chú', 'Xử lý sđt'], w = 7, fix = r => { const o = H.map((_, j) => j < w ? String(r[j] ?? '') : ''); o[7] = o[2] ? '0' + o[2].replace(/^0+/, '') : ''; return o }; const d = db.custData[id] && db.custData[id].link ? db.custData[id] : { headers: H, rows: [], link: 1 }; if (x.mode !== 'append') d.rows = []; d.rows.push(...x.rows.map(fix)); db.custData[id] = d; Object.assign(c, { SoDong: d.rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'Link: DAU_VAO | KET_QUA gid=5' }); save(); return Object.assign({ TabLink: 'DAU_VAO' }, c) }
       const cur = db.custData[id]; if (x.mode === 'append' && cur && cur.rows.length) { if (cur.headers.join('|') !== x.headers.join('|')) throw new Error('Cột của file khác với dữ liệu đã nhập trước. Hãy chọn "Thay toàn bộ".'); cur.rows.push(...x.rows) } else db.custData[id] = { headers: x.headers, rows: x.rows.slice() };
       Object.assign(c, { SoDong: db.custData[id].rows.length, TenFile: x.fileName || '', NhapLuc: now(), NguoiNhap: u.HoTen, SheetDuLieu: 'DL_' + id }); save(); return Object.assign({}, c) },
+    getPushConfig(t) { adm(auth(t)); const c = db.push || {}; return Object.assign({ on: !!(c.apiKey && c.vapidKey), apiKey: '', authDomain: '', projectId: '', messagingSenderId: '', appId: '', vapidKey: '', coKhoa: !!c.khoa, khoaEmail: c.khoaEmail || '', khi: { donMoi: true, guiTin: false, matKhau: true }, soThietBi: (db.devs || []).length }, c, { khoa: undefined }) },
+    savePushConfig(t, x) { adm(auth(t)); const c = db.push = db.push || {}; ['apiKey', 'authDomain', 'projectId', 'messagingSenderId', 'appId', 'vapidKey'].forEach(k => { if (x[k] !== undefined) c[k] = x[k] }); if (x.khi) c.khi = x.khi; if (x.khoa) { const j = JSON.parse(x.khoa); c.khoa = 1; c.khoaEmail = j.client_email } if (x.xoaKhoa) { c.khoa = 0; c.khoaEmail = '' } save(); return this.getPushConfig(t) },
+    savePushToken(t, tok, d) { const u = auth(t); db.devs = (db.devs || []).filter(x => x.tok !== tok); db.devs.push({ u: u.TenDangNhap, tok, d }); save(); return { ok: true } },
+    removePushToken(t, tok) { auth(t); db.devs = (db.devs || []).filter(x => x.tok !== tok); save(); return true },
+    testPush(t) { const u = auth(t); const n = (db.devs || []).filter(x => x.u === u.TenDangNhap).length; if (!n) throw new Error('Tài khoản của bạn chưa bật thông báo trên máy nào.'); return { gui: n } },
     exportCustomerResult(t, id) { adm(auth(t)); const c = (db.customers || []).find(y => y.ID === id); if (!c || !/docs\.google\.com\/spreadsheets\/d\//.test(c.Link || '')) throw new Error('Link của khách hàng này không phải Google Sheet nên không có tab KET_QUA để xuất.'); const d = (db.custData || {})[id] || { rows: [] }; return { tab: 'KET_QUA', headers: ['STT', 'Tên người nhận (*)', 'Số điện thoại người nhận (*)', 'Địa chỉ nhận chi tiết (*)', 'Danh sách hàng hóa (*)', 'Tổng khối lượng (gram) (*)', 'Số tiền thu hộ (VNĐ)'], rows: d.rows.map((r, i) => [i + 1, r[1], r[7] || r[2], r[3], r[4] + '^' + (parseInt(r[6]) || 1), 1500, +r[5] || 0]) } },
     listCustomerData(t, id, f) { adm(auth(t)); f = f || {}; const cc = (db.customers || []).find(y => y.ID === id); if (cc && /docs\.google\.com\/spreadsheets\/d\//.test(cc.Link || '')) { const e = this.exportCustomerResult(t, id), cols = e.headers.map((_, j) => j).filter(j => e.rows.some(r => r[j] !== '' && r[j] != null)), all = e.rows.map(r => cols.map(j => String(r[j]))), q = String(f.q || '').toLowerCase().trim(), list = q ? all.filter(r => r.join(' ').toLowerCase().includes(q)) : all, off = +f.offset || 0; return { headers: cols.map(j => e.headers[j]), rows: list.slice(off, off + (f.limit || 100)), total: list.length, all: all.length, tab: 'KET_QUA', url: cc.Link.replace(/#.*$/, '') + '#gid=0', nguon: 'sheet' } } const d = (db.custData || {})[id] || { headers: [], rows: [] }, q = String(f.q || '').toLowerCase().trim(); const list = q ? d.rows.filter(r => r.join(' ').toLowerCase().includes(q)) : d.rows; const off = +f.offset || 0; return { headers: d.headers, rows: list.slice(off, off + (f.limit || 100)), total: list.length, all: d.rows.length } },
     saveUser(t, x) {
