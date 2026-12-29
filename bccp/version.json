@@ -1,9 +1,11 @@
 {
- "version": "2026.12.29-7",
- "build": "4284c9d593",
+ "version": "2026.12.29-8",
+ "build": "f564703011",
  "date": "29/12/2026",
- "time": "cập nhật 11:46 29/12/2026",
+ "time": "cập nhật 11:49 29/12/2026",
  "notes": [
+  "Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được",
+  "Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)",
   "Phân giao TXKH trang 3: sửa lỗi không đổi được độ rộng cột; kéo mép phải tiêu đề cột bằng chuột để đổi độ rộng",
   "Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề",
   "Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3",
