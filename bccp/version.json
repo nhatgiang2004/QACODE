@@ -1,8 +1,8 @@
 {
  "version": "2026.12.29-16",
- "build": "07b61cb02b",
+ "build": "8c660b2c69",
  "date": "29/12/2026",
- "time": "cập nhật 14:29 29/12/2026",
+ "time": "cập nhật 14:31 29/12/2026",
  "notes": [
   "Phân giao TXKH: dòng trống tạo bằng Enter ở cuối ô vẫn giữ sau khi Lưu báo cáo, kể cả khi máy chủ chưa cập nhật",
   "Phân giao TXKH: sửa lỗi xuống dòng bằng Enter rồi bấm ra ngoài bị mất (cả khi Enter ở cuối chữ, tạo dòng trống)",
