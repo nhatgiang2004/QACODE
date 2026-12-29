@@ -1,9 +1,10 @@
 {
- "version": "2026.12.29-5",
- "build": "921d6cef23",
+ "version": "2026.12.29-6",
+ "build": "51afdb886b",
  "date": "29/12/2026",
- "time": "cập nhật 10:40 29/12/2026",
+ "time": "cập nhật 11:40 29/12/2026",
  "notes": [
+  "Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề",
   "Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3",
   "Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu",
   "Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại",
