@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxV9Bhr9piYLXI-C2JKR9DOVgYtF8NglxxyG8v0-4bRDi-PVRPfP8kOYq2xwE-wjCx_/exec";window.DD_BUILD = "4caab510be";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxV9Bhr9piYLXI-C2JKR9DOVgYtF8NglxxyG8v0-4bRDi-PVRPfP8kOYq2xwE-wjCx_/exec";window.DD_BUILD = "eb9f2f027a";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,10 +448,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.29-17';
+const APP_VERSION = '2026.12.29-18';
 const APP_DATE = '29/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Hỗ trợ đơn hàng nặng: ô “Địa chỉ cũ” chỉ hiện khi tích “Hiển thị thông tin địa chỉ cũ”; ô Nội dung điền sẵn “Nhờ anh hỗ trợ cho khách đơn hàng nặng đi”, câu này làm câu mở đầu của tin (không lặp)', 'Phân giao TXKH: dòng trống tạo bằng Enter ở cuối ô vẫn giữ sau khi Lưu báo cáo, kể cả khi máy chủ chưa cập nhật', 'Phân giao TXKH: sửa lỗi xuống dòng bằng Enter rồi bấm ra ngoài bị mất (cả khi Enter ở cuối chữ, tạo dòng trống)', 'Phân giao TXKH trang 3: Enter xuống dòng trong mọi ô của bảng (cả dòng tiêu đề nhóm, tên cột); chỗ xuống dòng tự gõ được giữ khi in, PDF, Word', 'Phân giao TXKH: Enter xuống dòng ở mọi chữ trên bản xem trước (tiêu đề, tên cột, ô bảng, quốc hiệu, đơn vị…); bấm ra ngoài hoặc Esc để xong', 'Phân giao TXKH: sửa lỗi Enter không xuống dòng ở tiêu đề trên một số trình duyệt, bộ gõ tiếng Việt và điện thoại; Shift+Enter cũng xuống dòng', 'Phân giao TXKH: mọi tiêu đề (trang 1, 2, 3) bấm Enter để xuống dòng, kể cả ô Tiêu đề trang 3 trong biểu mẫu', 'Phân giao TXKH: bấm vào trang nào thì thanh chỉnh hiện công cụ của đúng trang đó (trang 1, 2, 3); lề từng trang chỉnh riêng', 'Phân giao TXKH: bảng thành viên trang 2 cũng chỉnh được cột (tên, độ rộng, kéo mép, căn lề, thứ tự, ẩn, thêm/xoá) và thêm/xoá dòng; chỉnh bảng trang nào chỉ đổi trang đó', 'Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được', 'Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)', 'Phân giao TXKH trang 3: sửa lỗi không đổi được độ rộng cột; kéo mép phải tiêu đề cột bằng chuột để đổi độ rộng', 'Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề', 'Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3', 'Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu', 'Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại', 'Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Mới: menu “Khen Thưởng Quý” (báo cáo tóm tắt đề nghị khen thưởng quý) theo mẫu: sửa trực tiếp trên bản xem trước, thêm người / danh hiệu, chỉnh cột, lề, In, Tải PDF, Tải Word, danh sách các quý đã lưu; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Hỗ trợ đơn hàng nặng: ô “Địa chỉ cũ” chỉ hiện khi tích “Hiển thị thông tin địa chỉ cũ”; ô Nội dung điền sẵn “Nhờ anh hỗ trợ cho khách đơn hàng nặng đi”, câu này làm câu mở đầu của tin (không lặp)', 'Phân giao TXKH: dòng trống tạo bằng Enter ở cuối ô vẫn giữ sau khi Lưu báo cáo, kể cả khi máy chủ chưa cập nhật', 'Phân giao TXKH: sửa lỗi xuống dòng bằng Enter rồi bấm ra ngoài bị mất (cả khi Enter ở cuối chữ, tạo dòng trống)', 'Phân giao TXKH trang 3: Enter xuống dòng trong mọi ô của bảng (cả dòng tiêu đề nhóm, tên cột); chỗ xuống dòng tự gõ được giữ khi in, PDF, Word', 'Phân giao TXKH: Enter xuống dòng ở mọi chữ trên bản xem trước (tiêu đề, tên cột, ô bảng, quốc hiệu, đơn vị…); bấm ra ngoài hoặc Esc để xong', 'Phân giao TXKH: sửa lỗi Enter không xuống dòng ở tiêu đề trên một số trình duyệt, bộ gõ tiếng Việt và điện thoại; Shift+Enter cũng xuống dòng', 'Phân giao TXKH: mọi tiêu đề (trang 1, 2, 3) bấm Enter để xuống dòng, kể cả ô Tiêu đề trang 3 trong biểu mẫu', 'Phân giao TXKH: bấm vào trang nào thì thanh chỉnh hiện công cụ của đúng trang đó (trang 1, 2, 3); lề từng trang chỉnh riêng', 'Phân giao TXKH: bảng thành viên trang 2 cũng chỉnh được cột (tên, độ rộng, kéo mép, căn lề, thứ tự, ẩn, thêm/xoá) và thêm/xoá dòng; chỉnh bảng trang nào chỉ đổi trang đó', 'Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được', 'Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)', 'Phân giao TXKH trang 3: sửa lỗi không đổi được độ rộng cột; kéo mép phải tiêu đề cột bằng chuột để đổi độ rộng', 'Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề', 'Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3', 'Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu', 'Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại', 'Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -633,6 +633,7 @@ const P = {
   key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   back:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
@@ -1169,7 +1170,7 @@ function viewUsers() {
   <fieldset class="perm"><legend>Phân quyền nhóm gửi</legend>${SHORT.map((n, k) => `<label class="chk"><input type="checkbox" name="qg" value="${k}"${permsOf(e).includes(k) ? ' checked' : ''}><span class="tag t${k}">${TAGS[k]}</span>${n}</label>`).join('')}<small class="hint">Tài khoản chỉ thấy và gửi được các nhóm đã chọn. Đổi vai trò không tự đổi quyền.</small></fieldset>
   <fieldset class="perm"><legend>Phân quyền menu</legend>
   <label class="chk"><input type="checkbox" id="u_QuyenNang"${e.VaiTro === 'admin' || e.QuyenNang !== false ? ' checked' : ''}${e.VaiTro === 'admin' ? ' disabled' : ''}>${ic('box', 'width:16px;height:16px')}Hỗ trợ đơn hàng nặng</label>
-  <label for="u_QuyenTXKH" style="margin-top:8px">${ic('file', 'width:16px;height:16px')} Phân giao TXKH BCCP tuần</label><select id="u_QuyenTXKH"${e.VaiTro === 'admin' ? ' disabled' : ''}><option value="">Không được xem</option><option value="xem"${e.QuyenTXKH === 'xem' ? ' selected' : ''}>Chỉ xem và in</option><option value="sua"${e.QuyenTXKH === 'sua' && e.VaiTro !== 'admin' ? ' selected' : ''}>Xem, sửa và import Excel</option></select><small class="hint">${e.VaiTro === 'admin' ? 'Quản trị luôn dùng được cả 2 menu.' : 'Bỏ chọn / chọn “Không được xem” thì menu bị ẩn với tài khoản này.'}</small></fieldset>
+  <label for="u_QuyenTXKH" style="margin-top:8px">${ic('file', 'width:16px;height:16px')} Phân giao TXKH BCCP tuần</label><select id="u_QuyenTXKH"${e.VaiTro === 'admin' ? ' disabled' : ''}><option value="">Không được xem</option><option value="xem"${e.QuyenTXKH === 'xem' ? ' selected' : ''}>Chỉ xem và in</option><option value="sua"${e.QuyenTXKH === 'sua' && e.VaiTro !== 'admin' ? ' selected' : ''}>Xem, sửa và import Excel</option></select><label for="u_QuyenKTQ" style="margin-top:8px">${ic('star', 'width:16px;height:16px')} Khen Thưởng Quý</label><select id="u_QuyenKTQ"${e.VaiTro === 'admin' ? ' disabled' : ''}><option value="">Không được xem</option><option value="xem"${e.QuyenKTQ === 'xem' ? ' selected' : ''}>Chỉ xem và in</option><option value="sua"${e.QuyenKTQ === 'sua' && e.VaiTro !== 'admin' ? ' selected' : ''}>Xem và sửa</option></select><small class="hint">${e.VaiTro === 'admin' ? 'Quản trị luôn dùng được các menu này.' : 'Bỏ chọn / chọn “Không được xem” thì menu bị ẩn với tài khoản này.'}</small></fieldset>
   <label for="u_MatKhau">${e._new ? 'Mật khẩu' : 'Mật khẩu mới'}</label><input id="u_MatKhau" type="text" autocomplete="off" placeholder="Ít nhất 6 ký tự">
   <div class="row mt"><button class="btn pri" data-a="saveUser">${ic('check')}Lưu tài khoản</button>${e._new ? '' : '<button class="btn ghost" data-a="newUser">Huỷ</button>'}</div></section></div>`;
 }
@@ -1252,7 +1253,7 @@ function viewCfgTheme() {
 }
 function readCfg() { const g = id => ($(id) || {}).value || '', old = S.cfgDraft || TH(), txt = g('cf_tbtext').trim(), muc = g('cf_tbmuc') || 'info', ot = old.tb || {}; S.cfgDraft = { mau: g('cf_mau'), ten: g('cf_ten').trim(), phu: g('cf_phu').trim(), logo: g('cf_logo').trim(), anh: g('cf_anh').trim(), nen: old.nen || 'tuan', tb: txt ? { text: txt, muc, id: txt === ot.text && muc === ot.muc && ot.id ? ot.id : String(Date.now()) } : null } }
 function viewMore() {
-  return `${head('Thêm chức năng', isAdmin() ? 'Hỗ trợ đơn hàng nặng, danh bạ và các chức năng quản trị' : 'Hỗ trợ đơn hàng nặng và danh bạ')}<div class="cards">${NAV.filter(n => (n.admin && isAdmin()) || n.k === 'contacts' || (n.k === 'nang' && nangPerm()) || (n.k === 'txkh' && txkhPerm())).map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
+  return `${head('Thêm chức năng', isAdmin() ? 'Hỗ trợ đơn hàng nặng, danh bạ và các chức năng quản trị' : 'Hỗ trợ đơn hàng nặng và danh bạ')}<div class="cards">${NAV.filter(n => (n.admin && isAdmin()) || n.k === 'contacts' || (n.k === 'nang' && nangPerm()) || (n.k === 'txkh' && txkhPerm()) || (n.k === 'ktq' && ktqPerm())).map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
 }
 function viewLogin() {
   const t = TH(), rem = ls.get('dd_remember') !== false;
@@ -1406,24 +1407,25 @@ const NAV = [
   { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
   { k: 'nang', l: 'Hỗ trợ đơn hàng nặng', s: 'Hàng nặng', i: 'box', nang: 1, d: 'Nhập địa chỉ, nội dung và ảnh để nhờ hỗ trợ đơn hàng nặng' },
   { k: 'txkh', l: 'Phân giao TXKH BCCP tuần', s: 'TXKH', i: 'file', txkh: 1, d: 'Quyết định, thành viên tổ và khách hàng cần tiếp xúc trong tuần' },
+  { k: 'ktq', l: 'Khen Thưởng Quý', s: 'Khen thưởng', i: 'star', ktq: 1, d: 'Báo cáo tóm tắt đề nghị khen thưởng quý' },
   { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
   { k: 'khbccp', l: 'Datas khách hàng bccp', s: 'Khách hàng', i: 'box', admin: 1, d: 'Khách hàng bccp đang sử dụng, link và dữ liệu nhập từ Excel' },
   { k: 'cfg', l: 'Cấu hình', i: 'grid', admin: 1, d: 'Giao diện, tài khoản, mẫu tin' }
 ];
-const VIEWS = { txkh: viewTxkh, nang: viewNang, contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
+const VIEWS = { ktq: viewKtq, txkh: viewTxkh, nang: viewNang, contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
 let HEAD_SUB = false; // đang vẽ nội dung một tab trong Cấu hình: tiêu đề nhỏ, không lặp dòng "Bản xem thử"
 const head = (t, sub, actions = '') => `${LIVE || HEAD_SUB ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top${HEAD_SUB ? ' subtop' : ''}"><div>${HEAD_SUB ? '<h2 class="h1s">' + t + '</h2>' : '<h1>' + t + '</h1>'}${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
 function render() {
   const root = $('root');
   if (!S.user) { root.innerHTML = viewLogin(); return }
-  const admin = isAdmin(), mgr = isMgr(), items = NAV.filter(n => (!n.admin || admin) && (!n.txkh || txkhPerm()) && (!n.nang || nangPerm()));
+  const admin = isAdmin(), mgr = isMgr(), items = NAV.filter(n => (!n.admin || admin) && (!n.txkh || txkhPerm()) && (!n.ktq || ktqPerm()) && (!n.nang || nangPerm()));
   const pending = ((mgr && S.allOrders) || S.orders).filter(o => o.TrangThai === 'Đang đốc').length;
   const lbl = n => n.k === 'mine' && mgr ? 'Đơn hàng' : n.l;
   const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
   const mob = [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }];
-  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', nang: 'Hàng nặng', txkh: 'Phân giao TXKH', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
-  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp', 'nang', 'txkh'].includes(S.view));
+  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', nang: 'Hàng nặng', ktq: 'Khen thưởng quý', txkh: 'Phân giao TXKH', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp', 'nang', 'txkh', 'ktq'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand">${logoHtml()}<div><b>${esc(TH().ten)}</b><small>${esc(S.user.DonViNgan || TH().phu)}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
@@ -1442,6 +1444,7 @@ async function go(v) {
   if (v === 'all' || (v === 'mine' && isMgr())) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
   if (v === 'txkh') { if (!S.tx) txLoad() }
+  if (v === 'ktq') { if (!S.kt) ktLoad() }
   if (v === 'nang') { if (S.nang && S.nang.ID) anhTai(); nangLoad() }
   if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
   if (v === 'cfg') await cfgTabLoad();
@@ -2161,7 +2164,7 @@ p{margin:0 0 2pt;line-height:1.22}.c{text-align:center}.r{text-align:right}.j{te
 .tt1{margin-top:12pt;font-size:13.5pt}.tt2{margin:6pt 0 5pt}.hd p{font-size:12pt}.c3{width:9cm;text-align:center;margin:0}
 table{border-collapse:collapse;width:100%}.hd td{vertical-align:top;padding:0}.hd td:first-child{width:40%}.ky{margin-top:10pt}.ky td{vertical-align:top;width:50%;padding:0}.kyc{height:50pt}
 .g{margin-top:10pt}.g th,.g td{border:1px solid #000;padding:3pt 4pt;vertical-align:middle;font-size:12pt}.g th{font-weight:bold;text-align:center}
-.g.k,.g.tvb{table-layout:fixed}.g.tvb td,.g.tvb th{overflow-wrap:anywhere;white-space:normal}.g.k th,.g.k td{font-size:11pt;padding:2pt 3pt;overflow-wrap:anywhere}`;
+.g.k,.g.tvb,.g.kt{table-layout:fixed}.g.kt td,.g.kt th{overflow-wrap:anywhere;white-space:normal;line-height:1.3}.kgp{margin:10pt 0 4pt}.kt2{margin-top:12pt}.g.tvb td,.g.tvb th{overflow-wrap:anywhere;white-space:normal}.g.k th,.g.k td{font-size:11pt;padding:2pt 3pt;overflow-wrap:anywhere}`;
 function txDoc(d, mode) {
   const word = mode === 'word';
   const pageCss = word
@@ -2427,7 +2430,7 @@ document.addEventListener('focusout', e => {
   setTimeout(() => { const a = document.activeElement; if (a && a.closest && a.closest('#txPv') && a.isContentEditable) return; txPv(); const k = $('txKem'); if (k && S.tx) k.textContent = `${S.tx.SoQD}, ngày ${ngayNgan(S.tx.NgayQD)}` }, 0);
 });
 // Xuống dòng trong tiêu đề: tự chèn <br> (không phụ thuộc execCommand, chạy cả khi đang gõ tiếng Việt, cả trên điện thoại)
-const txIsBr = el => !!(el && el.isContentEditable && el.closest && el.closest('#txPv'));
+const txIsBr = el => !!(el && el.isContentEditable && el.closest && el.closest('#txPv,#ktPv'));
 function txBrIns(el) {
   const host = el.closest('[contenteditable]') || el, sel = getSelection();
   let r = sel.rangeCount ? sel.getRangeAt(0) : null;
@@ -2440,16 +2443,16 @@ function txBrIns(el) {
   host.dispatchEvent(new Event('input', { bubbles: true }));
 }
 document.addEventListener('beforeinput', e => {
-  const el = e.target; if (!el.isContentEditable || !el.closest || !el.closest('#txPv')) return;
+  const el = e.target; if (!el.isContentEditable || !el.closest || !el.closest('#txPv,#ktPv')) return;
   if (e.inputType !== 'insertParagraph' && e.inputType !== 'insertLineBreak') return;
   e.preventDefault(); if (txIsBr(el)) txBrIns(el); else el.blur();
 });
 document.addEventListener('keydown', e => {
-  const el = e.target; if (!(e.key === 'Enter' || e.keyCode === 13) || !el.isContentEditable || !el.closest || !el.closest('#txPv')) return;
+  const el = e.target; if (!(e.key === 'Enter' || e.keyCode === 13) || !el.isContentEditable || !el.closest || !el.closest('#txPv,#ktPv')) return;
   e.preventDefault(); if (txIsBr(el)) txBrIns(el); else el.blur();
 });
-document.addEventListener('keydown', e => { const el = e.target; if (e.key === 'Escape' && el.isContentEditable && el.closest && el.closest('#txPv')) el.blur() }, true);
-document.addEventListener('paste', e => { const el = e.target; if (!el.closest || !el.closest('#txPv [contenteditable]')) return; e.preventDefault(); const t0 = (e.clipboardData || window.clipboardData).getData('text'), t = t0.replace(/\r/g, ''); document.execCommand('insertText', false, t) });
+document.addEventListener('keydown', e => { const el = e.target; if (e.key === 'Escape' && el.isContentEditable && el.closest && el.closest('#txPv,#ktPv')) el.blur() }, true);
+document.addEventListener('paste', e => { const el = e.target; if (!el.closest || !el.closest('#txPv [contenteditable],#ktPv [contenteditable]')) return; e.preventDefault(); const t0 = (e.clipboardData || window.clipboardData).getData('text'), t = t0.replace(/\r/g, ''); document.execCommand('insertText', false, t) });
 document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-txop]')) e.preventDefault() });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-txop]'); if (b && S.view === 'txkh') txOp(b.dataset.txop) });
 const txPv = () => { const el = $('txPv'); if (el) { el.innerHTML = txPages(S.tx, 'pv'); txFit() } };
@@ -2501,6 +2504,266 @@ document.addEventListener('click', async e => {
     case 'txDel': if (!confirm('Xoá báo cáo tuần ' + x.Tuan + '?')) return; try { S.txList = await call('deleteTXKH', x.Tuan); S.tx = null; render(); txLoad() } catch (e) {} return;
   }
 });
+
+/* ============ KHEN THƯỞNG QUÝ ============
+ * Báo cáo tóm tắt đề nghị khen thưởng quý (1 trang A4 dọc, bảng dài tự sang trang). Sửa trực tiếp trên bản xem trước
+ * giống "Phân giao TXKH": chữ, tên cột, ô bảng; thêm/xoá dòng người, dòng danh hiệu; chỉnh cột; lề; In, PDF, Word.
+ * Quyền: admin luôn sửa; tài khoản khác do admin cấp ở Tài khoản (QuyenKTQ: xem / sua). */
+const ktqPerm = () => !S.user ? '' : S.user.VaiTro === 'admin' ? 'sua' : (S.user.QuyenKTQ === 'xem' || S.user.QuyenKTQ === 'sua' ? S.user.QuyenKTQ : '');
+const quyNay = () => { const t = new Date(); return (Math.floor(t.getMonth() / 3) + 1) + '/' + t.getFullYear() };
+const KT_LE_MAC = { tren: 12.5, duoi: 20, trai: 30, phai: 15 }; // theo file mẫu
+const ktLe = d => { const o = {}; for (const k in KT_LE_MAC) { const v = Number((d.Le || {})[k]); o[k] = v >= 5 && v <= 50 ? v : KT_LE_MAC[k] } return o };
+const KT_COT = () => [{ k: 'stt', ten: 'STT', rong: 7, canh: 'center' }, { k: 'hoTen', ten: 'Họ và tên', rong: 20, canh: 'center' }, { k: 'chucDanh', ten: 'Chức danh lao động', rong: 13, canh: 'center' }, { k: 'thanhTich', ten: 'Thành tích nổi bật trong kỳ', rong: 60, canh: 'justify' }];
+const KT_TT = '- Có tinh thần yêu ngành yêu nghề, có phẩm chất đạo đức tốt có tinh thần, trách nhiệm cao trong công việc hòa nhã với đồng nghiệp';
+const KT_ROWS = () => [
+  { nhom: true, stt: 'I', ten: 'Danh hiệu “Bán hàng giỏi”' },
+  { stt: '', hoTen: 'Nguyễn Văn A', chucDanh: 'Tiếp thị Bán hàng', thanhTich: KT_TT + '\n- Nhiệm vụ được phân công tổ trưởng tổ …, kế hoạch doanh thu hoàn thành xuất sắc trong các quý (Kế hoạch giao … Tr hoàn thành … Tr đạt … %).\n- Luôn chấp hành các quy định của BĐT và của đơn vị. Gương mẫu và nắm bắt được sự chỉ đạo của cấp trên để áp dụng trực tiếp vào sản xuất.\n- Bản thân luôn cố làm thêm ngoài giờ và ngày nghỉ để lưu thoát công việc và không ngừng học hỏi những đồng nghiệp hoàn thành tốt nhiệm vụ.' },
+  { nhom: true, stt: 'II', ten: 'Danh hiệu "Nhân viên Văn hóa xã giỏi"' },
+  { stt: '', hoTen: 'Trần Văn B - Vhx …', chucDanh: 'Nhân viên Văn hóa xã giỏi', thanhTich: KT_TT + '\n- Kế hoạch luôn hoàn thành xuất sắc. Luôn chấp hành các quy định của BĐT và của đơn vị.\n- Phát triển được nhiều Khách hàng BHYT, BCCP. Phục vụ khách hàng lớn BCCP trên địa bàn tốt, mang lại doanh thu cao cho đơn vị. (Kế hoạch giao … Tr hoàn thành … Tr đạt … %).\n- Chất lượng và doanh thu ngày nâng cao, vừa mang lại doanh thu cao cho đơn vị vừa lấy được uy tín với chính quyền địa phương.' },
+  { stt: '', hoTen: 'Lê Thị C - Vhx …', chucDanh: 'Nhân viên Văn hóa xã giỏi', thanhTich: KT_TT + '\n- Kế hoạch luôn hoàn thành xuất sắc. Luôn chấp hành các quy định của BĐT và của đơn vị.\n- Phát triển được nhiều Khách hàng BHYT, BCCP. Phục vụ khách hàng lớn BCCP trên địa bàn tốt, mang lại doanh thu cao cho đơn vị. (Kế hoạch giao … Tr hoàn thành … Tr đạt … %).\n- Chất lượng và doanh thu ngày nâng cao, vừa mang lại doanh thu cao cho đơn vị vừa lấy được uy tín với chính quyền địa phương.' },
+  { nhom: true, stt: 'III', ten: 'Danh hiệu "Bưu tá tận tụy"' },
+  { stt: '', hoTen: 'Bưu tá phát tuyến …: Phạm Văn D', chucDanh: '', thanhTich: KT_TT + '.\n- Luôn hoàn thành xuất sắc nhiệm vụ được giao, đảm bảo hành trình được giao lưu thoát hết khối lượng, không để xảy ra sai sót chỉ tiêu chất lượng.\n- Thực hiện chuyển, phát công văn chuyển phát báo chí, bưu gửi tới địa chỉ khách hàng đúng quy định. Thái độ phục vụ khách hàng và đồng nghiệp tận tụy, hòa nhã, chu đáo hiểu rõ các sản phẩm của ngành xử lý các thông tin sắp xếp công việc rất khoa học để có ngày công, giờ công cao.\n- Trong quý IV thực hiện phát Bưu gửi có số: … cái, thư thường = … cái, báo chí = … tờ/cuốn đúng yêu cầu, chất lượng, an toàn, đạt chỉ tiêu toàn trình. Không để xảy ra bất kỳ sai sót nào.\n- Tiền công phát hàng tháng được hưởng > … đồng/tháng.' }
+];
+const KTQ_MAU = () => ({ Quy: quyNay(), SoVB: '15 /TĐKT- BĐXTH', NgayVB: today(), DiaDanh: 'Thiệu Hóa', CapTren: 'BƯU ĐIỆN TỈNH THANH HÓA', DonVi: 'BƯU ĐIỆN XÃ THIỆU HOÁ', ChucVuKy: 'GIÁM ĐỐC', NguoiKy: 'Lê Anh Tuấn', ND: {}, Le: Object.assign({}, KT_LE_MAC), cot: KT_COT(), rows: KT_ROWS() });
+function ktND(d) {
+  const m = { qh1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', qh2: 'Độc lập - Tự do - Hạnh phúc', tieu: `BÁO CÁO TÓM TẮT ĐỀ NGHỊ KHEN THƯỞNG QUÝ ${d.Quy || ''}`, kg: 'Kính gửi:', kgt: 'Bưu điện Tỉnh Thanh Hóa', nn: 'Nơi nhận:', nn1: '- Hội đồng TĐKT BĐT.', nn2: '- Lưu: BĐH TH', kydv: String(d.DonVi || '').toUpperCase() };
+  const o = d.ND || {}; for (const k in o) if (o[k] !== undefined && o[k] !== null) m[k] = o[k];
+  return m;
+}
+const ktCols = d => (Array.isArray(d.cot) && d.cot.length ? d.cot : KT_COT()).map(c => ({ k: String(c.k), ten: String(c.ten ?? ''), rong: Math.max(1, +c.rong || 8), canh: ['left', 'center', 'right', 'justify'].includes(c.canh) ? c.canh : 'left', an: !!c.an }));
+const ktAl = c => c.canh === 'center' ? 'c' : c.canh === 'right' ? 'r' : c.canh === 'justify' ? 'j' : '';
+// Đánh lại số La Mã cho các dòng danh hiệu
+const LAMA = n => { let r = ''; for (const [v, s] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { r += s; n -= v } return r };
+
+function ktPages(d, mode) {
+  const e = txBrHtml, ed = mode === 'pv' && ktqPerm() === 'sua', ce = a => ed ? ` contenteditable="true" spellcheck="false" ${a}` : '';
+  const N = ktND(d), n = (k, tag = 'span', cl = '') => `<${tag}${cl ? ` class="${cl}"` : ''}${ce(`data-ktn="${k}"`)}>${e(N[k])}</${tag}>`, f = (k, tag = 'span', cl = '') => `<${tag}${cl ? ` class="${cl}"` : ''}${ce(`data-ktf="${k}"`)}>${e(d[k])}</${tag}>`;
+  const V = ktCols(d).filter(c => !c.an), tw = V.reduce((a, c) => a + c.rong, 0), sel = S.ktSel || {}, rows = d.rows || [];
+  const head = `<table class="hd"><tr><td>${f('CapTren', 'p', 'c')}${f('DonVi', 'p', 'c b u')}<p class="c i sp">Số: ${f('SoVB')}</p></td>
+    <td>${n('qh1', 'p', 'c b')}${n('qh2', 'p', 'c b u')}<p class="c i sp">${e(ngayDai(d.NgayVB, d.DiaDanh))}.</p></td></tr></table>`;
+  const sp = Math.max(1, V.length - (V.length >= 3 ? 2 : 1));
+  const tr = (r, i) => {
+    const on = ed && sel.r === i ? ' txrow' : '';
+    if (r.nhom) return `<tr class="ktn">${V.length > 1 ? `<td class="c b${on}"${ce(`data-ktc="${i},stt"`)}>${e(r.stt)}</td>` : ''}<td colspan="${sp}" class="b${on}"${ce(`data-ktc="${i},ten"`)}>${e(r.ten)}</td>${V.length >= 3 ? `<td class="${on.trim()}"></td>` : ''}</tr>`;
+    return `<tr>${V.map(c => `<td class="${ktAl(c)}${on}"${ce(`data-ktc="${i},${c.k}"`)}>${e(r[c.k])}</td>`).join('')}</tr>`;
+  };
+  const tbl = `<table class="g kt"><colgroup>${V.map(c => `<col style="width:${(c.rong / tw * 100).toFixed(2)}%">`).join('')}</colgroup>
+    <tr>${V.map(c => `<th class="${ed && sel.c === c.k ? 'txon' : ''}"${ce(`data-kth="${c.k}"`)}>${e(c.ten)}</th>`).join('')}</tr>
+    ${rows.length ? rows.map(tr).join('') : `<tr><td colspan="${V.length}" class="c i">Chưa có người được đề nghị khen thưởng.</td></tr>`}</table>`;
+  const ky = `<table class="ky kt2"><tr><td>${n('nn', 'p', 'b i')}${n('nn1', 'p', 'sm i')}${n('nn2', 'p', 'sm i')}</td><td>${n('kydv', 'p', 'c b')}${f('ChucVuKy', 'p', 'c b')}<p class="kyc">&nbsp;</p>${f('NguoiKy', 'p', 'c b')}</td></tr></table>`;
+  const le = ktLe(d), mm = v => (v * 96 / 25.4).toFixed(1) + 'px', pad = mode === 'print' ? '' : ` style="padding:${mm(le.tren)} ${mm(le.phai)} ${mm(le.duoi)} ${mm(le.trai)}"`;
+  return `<div class="pg port"${pad}>${head}${n('tieu', 'p', 'c b tt1')}<p class="in kgp">${n('kg', 'span', 'i')} ${n('kgt', 'span', 'i')}</p>${tbl}${ky}</div>`;
+}
+const ktPv = () => { const el = $('ktPv'); if (el) { el.innerHTML = ktPages(S.kt, 'pv'); ktFit() } };
+function ktFit() { const el = $('ktPv'); if (!el) return; const w = el.clientWidth - 2; el.querySelectorAll('.pg').forEach(p => { p.style.zoom = Math.min(1, w / 794) }) }
+window.addEventListener('resize', () => { if (S.view === 'ktq') ktFit() });
+const ktFileName = (d, ext) => `De-nghi-khen-thuong-quy-${String(d.Quy || '').replace(/\D+/g, '-').replace(/^-|-$/g, '') || 'moi'}.${ext}`;
+
+function viewKtq() {
+  const q = ktqPerm(); if (!q) return head('Khen thưởng quý', 'Tài khoản chưa được cấp quyền xem báo cáo này.');
+  const d = S.kt, L = S.ktList;
+  if (!d) return head('Khen thưởng quý', 'Đang tải báo cáo…');
+  const sua = q === 'sua', ro = sua ? '' : ' readonly', np = (d.rows || []).filter(r => !r.nhom).length;
+  const inp = (k, lb, t = 'text') => `<div><label for="kt_${k}">${lb}</label><input id="kt_${k}" data-kt="${k}"${t === 'date' ? ' type="date"' : ''} value="${esc(d[k])}"${ro}></div>`;
+  return `${head('Khen thưởng quý', `Báo cáo tóm tắt đề nghị khen thưởng quý${d.CapNhat ? ' · lưu lúc ' + esc(d.CapNhat) + ' bởi ' + esc(d.NguoiSua || '') : ''}`, `<button class="btn" data-a="ktPrint">${ic('file')}In</button><button class="btn pri" data-a="ktPdf">${ic('down')}Tải PDF</button><button class="btn acc" data-a="ktWord">${ic('down')}Tải file Word</button>`)}
+  <div class="card txwkc"><div class="ch"><span class="step">${ic('list', 'width:16px;height:16px')}</span><div><h2>Danh sách các quý đã lưu</h2><p>${L ? (L.length ? `${L.length} quý · bấm vào quý để mở lại` : '') : 'Đang tải…'}</p></div></div>
+    ${S.ktErr ? `<div class="note bad" style="margin:0">${ic('alert')}<span>Không tải được danh sách quý: ${esc(S.ktErr)}</span></div>`
+      : L && L.length ? `<div class="txwk">${L.map(r => `<button type="button" class="nitem${r.Quy === d.Quy && !d._moi ? ' on' : ''}" data-ktopen="${esc(r.Quy)}"><b>Quý ${esc(r.Quy)}</b><small>Số ${esc(r.SoVB)}${r.NgayVB ? ' · ngày ' + esc(ngayNgan(r.NgayVB)) : ''} · ${r.SoNguoi} người</small><span>Lưu ${esc(r.CapNhat)}${r.NguoiSua ? ' · ' + esc(r.NguoiSua) : ''}</span></button>`).join('')}</div>`
+      : L ? `<p class="hint" style="margin:0">Chưa có quý nào được lưu. ${sua ? 'Sửa nội dung trên bản xem trước rồi bấm “Lưu báo cáo”, quý đó sẽ hiện ở đây.' : 'Khi người có quyền sửa lưu báo cáo, các quý sẽ hiện ở đây.'}</p>` : ''}</div>
+  <div class="grid2 txg"><section>
+    <div class="card"><div class="ch"><span class="step">1</span><div><h2>Quý báo cáo</h2><p>${np} người được đề nghị khen thưởng</p></div></div>
+      <div class="f2"><div><label for="ktQuy">Quý đã lưu</label><select id="ktQuy"${L && L.length ? '' : ' disabled'}>${d._moi ? '<option value="">(quý mới, chưa lưu)</option>' : ''}${(L || []).map(r => `<option value="${esc(r.Quy)}"${r.Quy === d.Quy ? ' selected' : ''}>Quý ${esc(r.Quy)} · ${r.SoNguoi} người</option>`).join('')}</select></div>
+      <div><label for="kt_Quy">Quý (số/năm)</label><input id="kt_Quy" data-kt="Quy" value="${esc(d.Quy)}" placeholder="VD: 4/2026"${ro}></div></div>
+      ${sua ? `<div class="row mt"><button class="btn pri" data-a="ktSave">${ic('check')}Lưu báo cáo</button><button class="btn" data-a="ktNew">${ic('plus')}Quý mới</button>${!d._moi ? `<button class="btn ghost" data-a="ktDel">Xoá quý</button>` : ''}</div>` : '<p class="hint">Tài khoản chỉ có quyền xem và in báo cáo.</p>'}
+    </div>
+  </section><section>
+    <div class="card"><div class="ch"><span class="step">2</span><div><h2>Thông tin văn bản</h2><p>Số, ngày, đơn vị và người ký</p></div></div>
+      <div class="f2">${inp('SoVB', 'Số văn bản')}${inp('NgayVB', 'Ngày', 'date')}</div>
+      <div class="f2">${inp('CapTren', 'Đơn vị cấp trên')}${inp('DonVi', 'Đơn vị')}</div>
+      <div class="f3">${inp('DiaDanh', 'Địa danh')}${inp('ChucVuKy', 'Chức vụ ký')}${inp('NguoiKy', 'Người ký')}</div>
+      <label>Lề trang (mm)</label>${txLeIn('data-ktle', ktLe(d), ro)}
+      <p class="hint">Mặc định theo file mẫu: trên 12,5, dưới 20, trái 30, phải 15 mm.${sua ? ' <button type="button" class="linkbtn" data-a="ktLeMac">Đặt lại mặc định</button>' : ''}</p>
+    </div>
+  </section></div>
+  <div class="card txpvw"><div class="ch"><span class="step">${ic('eye', 'width:16px;height:16px')}</span><div><h2>Xem trước</h2><p>Khổ A4 dọc, bảng dài tự sang trang khi in${sua ? ' · bấm vào chữ bất kỳ trên trang để sửa trực tiếp' : ''}</p></div></div>${sua ? `<div id="ktBar" class="txbar">${ktBar()}</div>` : ''}<div id="ktPv" class="txpv${sua ? ' txed' : ''}">${ktPages(d, 'pv')}</div></div>${(setTimeout(ktFit, 0), '')}`;
+}
+async function ktLoad(quy) {
+  try {
+    const [L, d0] = await Promise.all([call('listKTQ'), call('getKTQ', quy || '')]), d = txDec(d0);
+    S.ktErr = ''; S.ktList = L || []; S.kt = d ? Object.assign(KTQ_MAU(), d) : Object.assign(KTQ_MAU(), { _moi: true });
+  } catch (e) { S.ktErr = String(e.message || e).replace(/^Error:\s*/, ''); S.ktList = []; S.kt = S.kt || Object.assign(KTQ_MAU(), { _moi: true }) }
+  if (S.view === 'ktq') render();
+}
+
+/* ---- Thanh chỉnh bảng ---- */
+function ktBar() {
+  const d = S.kt; if (!d) return ''; const sel = S.ktSel || {}, C = ktCols(d), hid = C.filter(c => c.an), tot = C.filter(c => !c.an).reduce((a, c) => a + c.rong, 0);
+  const b = (op, t, tip, on) => `<button type="button" class="btn sm${on ? ' pri' : ''}" data-ktop="${op}" title="${tip || t}">${t}</button>`;
+  const col = sel.c != null && sel.c !== 'ten' ? C.find(c => c.k === sel.c) : null, row = sel.r != null ? (d.rows || [])[sel.r] : null;
+  return `<div class="txb1">${ic('file', 'width:15px;height:15px')}<span>Bấm vào chữ trên trang để sửa. Enter để xuống dòng; bấm ra ngoài hoặc Esc để xong.</span></div>
+    <div class="txb1"><b>Lề trang (mm):</b>${txLeIn('data-ktle', ktLe(d))}${b('nd', 'Khôi phục chữ mặc định', 'Trả lại chữ mẫu (tiêu đề, kính gửi, nơi nhận…)')}</div>
+    <div class="txb1"><b>${row ? `Dòng ${sel.r + 1}${row.nhom ? ' (danh hiệu)' : ''}:` : 'Bảng:'}</b>${b('addP', '+ Người', row ? 'Thêm 1 người bên dưới dòng đang chọn' : 'Thêm 1 người cuối bảng')}${b('addN', '+ Danh hiệu', 'Thêm 1 dòng danh hiệu (I, II, III…)')}${row ? b('up', '▲', 'Chuyển dòng lên') + b('down', '▼', 'Chuyển dòng xuống') + b('rowDel', 'Xoá dòng') : ''}${b('renum', 'Đánh lại I, II, III', 'Đánh lại số La Mã cho các dòng danh hiệu')}</div>
+    ${col ? `<div class="txb1"><b>Cột “${esc(col.ten || '(trống)')}”:</b>${b('left', '◀', 'Chuyển cột sang trái')}${b('right', '▶', 'Chuyển cột sang phải')}${b('narrow', '− Hẹp', 'Thu hẹp cột')}<span class="txw">${Math.round(col.rong / tot * 1000) / 10}%</span>${b('wide', '+ Rộng', 'Nới rộng cột')}${b('al:left', 'Trái', 'Căn trái', col.canh === 'left')}${b('al:center', 'Giữa', 'Căn giữa', col.canh === 'center')}${b('al:right', 'Phải', 'Căn phải', col.canh === 'right')}${b('al:justify', 'Đều 2 bên', 'Căn đều 2 bên', col.canh === 'justify')}${b('hide', 'Ẩn cột')}${b('delcol', 'Xoá cột')}${b('addcol', '+ Cột bên phải')}</div>` : '<div class="txb1"><span>Bấm vào một ô hoặc tên cột để chỉnh dòng, cột. Kéo mép phải tên cột để đổi độ rộng.</span></div>'}
+    ${hid.length ? `<div class="txb1"><b>Cột đang ẩn:</b>${hid.map(c => b('show:' + c.k, esc(c.ten || '(trống)'), 'Hiện lại cột này')).join('')}</div>` : ''}`;
+}
+const ktBarUpd = () => { const el = $('ktBar'); if (el) el.innerHTML = ktBar() };
+function ktOp(op) {
+  const d = S.kt, sel = S.ktSel || {}, rows = d.rows || (d.rows = []), C = ktCols(d);
+  const ci = C.findIndex(c => c.k === sel.c), col = C[ci], at = sel.r != null ? sel.r + 1 : rows.length;
+  if (op === 'nd') { if (!confirm('Trả lại chữ mẫu (tiêu đề, kính gửi, nơi nhận, tên cột)? Nội dung trong bảng giữ nguyên.')) return; d.ND = {}; const M = KT_COT(); C.forEach(c => { const m = M.find(x => x.k === c.k); if (m) c.ten = m.ten }); d.cot = C; d._sua = true; return ktPv(), ktBarUpd() }
+  if (op === 'addP') { rows.splice(at, 0, { stt: '' }); S.ktSel = { r: at, c: 'hoTen' } }
+  else if (op === 'addN') { rows.splice(at, 0, { nhom: true, stt: LAMA(rows.filter(r => r.nhom).length + 1), ten: 'Danh hiệu "…"' }); S.ktSel = { r: at, c: 'ten' } }
+  else if (op === 'renum') { let k = 0; rows.forEach(r => { if (r.nhom) r.stt = LAMA(++k) }) }
+  else if (op === 'rowDel') { if (sel.r == null || !confirm('Xoá dòng ' + (sel.r + 1) + '?')) return; rows.splice(sel.r, 1); S.ktSel = {} }
+  else if (op === 'up' || op === 'down') { const i = sel.r, j = i + (op === 'up' ? -1 : 1); if (i == null || j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; S.ktSel = { r: j, c: sel.c } }
+  else if (op.startsWith('show:')) { const c = C.find(x => x.k === op.slice(5)); if (c) c.an = false }
+  else if (!col) return;
+  else if (op === 'left' || op === 'right') { const V = C.filter(c => !c.an), vi = V.indexOf(col), nb = V[vi + (op === 'left' ? -1 : 1)]; if (!nb) return; const a = C.indexOf(col), z = C.indexOf(nb); C[a] = nb; C[z] = col }
+  else if (op === 'narrow' || op === 'wide') { const tot = C.filter(c => !c.an).reduce((a, c) => a + c.rong, 0), st = tot * 0.02; col.rong = Math.max(tot * 0.02, Math.round((col.rong + (op === 'wide' ? st : -st)) * 10) / 10) }
+  else if (op.startsWith('al:')) col.canh = op.slice(3);
+  else if (op === 'hide') { if (C.filter(c => !c.an).length <= 1) return toast('Bảng cần ít nhất 1 cột.', 1); col.an = true; S.ktSel = { r: sel.r } }
+  else if (op === 'delcol') { if (C.length <= 1 || !confirm(`Xoá cột “${col.ten || '(trống)'}” và dữ liệu của cột này?`)) return; C.splice(ci, 1); rows.forEach(r => delete r[col.k]); S.ktSel = { r: sel.r } }
+  else if (op === 'addcol') { const k = 'c' + (Math.max(4, ...C.map(c => +String(c.k).replace(/\D/g, '') || 0)) + 1); C.splice(ci + 1, 0, { k, ten: 'Cột mới', rong: 12, canh: 'left' }); S.ktSel = { r: sel.r, c: k } }
+  d.cot = C; d._sua = true; ktPv(); ktBarUpd();
+  if (op === 'addP' || op === 'addN') { const el = document.querySelector(`#ktPv [data-ktc="${at},${op === 'addP' ? 'hoTen' : 'ten'}"]`) || document.querySelector(`#ktPv [data-ktc^="${at},"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(r) } }
+}
+const ktMark = () => { const sel = S.ktSel || {}; document.querySelectorAll('#ktPv .txon,#ktPv .txrow').forEach(x => x.classList.remove('txon', 'txrow')); if (sel.r != null) document.querySelectorAll(`#ktPv [data-ktc^="${sel.r},"]`).forEach(x => { x.classList.add('txrow'); const tr = x.closest('tr'); if (tr) tr.querySelectorAll('td').forEach(t => t.classList.add('txrow')) }); if (sel.c != null) document.querySelectorAll(`#ktPv th[data-kth="${sel.c}"]`).forEach(x => x.classList.add('txon')) };
+document.addEventListener('input', e => {
+  const el = e.target; if (!S.kt || S.view !== 'ktq') return; const d = S.kt;
+  if (el.dataset && el.dataset.kt) { d[el.dataset.kt] = el.value; d._sua = true; return ktPv() }
+  if (el.dataset && el.dataset.ktle) { d.Le = Object.assign(ktLe(d), { [el.dataset.ktle]: Number(el.value) }); d._sua = true; document.querySelectorAll(`[data-ktle="${el.dataset.ktle}"]`).forEach(x => { if (x !== el) x.value = el.value }); return ktPv() }
+  if (!el.closest || !el.closest('#ktPv') || !el.isContentEditable) return;
+  const v = txMulti(el), D = el.dataset; d._sua = true;
+  if (D.ktn) (d.ND = d.ND || {})[D.ktn] = v;
+  else if (D.ktf) { d[D.ktf] = v; const f = $('kt_' + D.ktf); if (f) f.value = v }
+  else if (D.ktc) { const i = +D.ktc.split(',')[0], k = D.ktc.slice(D.ktc.indexOf(',') + 1); if (d.rows[i]) d.rows[i][k] = v }
+  else if (D.kth) { const C = ktCols(d), c = C.find(x => x.k === D.kth); if (c) { c.ten = v; d.cot = C } }
+});
+document.addEventListener('focusin', e => {
+  const el = e.target; if (S.view !== 'ktq' || !el.closest || !el.closest('#ktPv')) return;
+  const D = el.dataset || {}; let sel = null;
+  if (D.ktc) { const i = +D.ktc.split(',')[0], k = D.ktc.slice(D.ktc.indexOf(',') + 1); sel = { r: i, c: k } } else if (D.kth) sel = { c: D.kth };
+  if (sel) { S.ktSel = sel; ktMark(); ktBarUpd() }
+});
+document.addEventListener('focusout', e => {
+  const el = e.target; if (S.view !== 'ktq' || !el.closest || !el.closest('#ktPv') || !el.isContentEditable) return;
+  setTimeout(() => { const a = document.activeElement; if (a && a.closest && a.closest('#ktPv') && a.isContentEditable) return; ktPv() }, 0);
+});
+// Kéo mép phải tên cột để đổi độ rộng (cột bên phải bù lại)
+document.addEventListener('mousemove', e => { const th = e.target.closest && e.target.closest('#ktPv th[data-kth]'); if (!th || S._ktDrag) return; const r = th.getBoundingClientRect(); th.style.cursor = r.right - e.clientX < 7 ? 'col-resize' : '' });
+document.addEventListener('mousedown', e => {
+  const th = e.target.closest && e.target.closest('#ktPv th[data-kth]'); if (!th || S.view !== 'ktq') return;
+  const r = th.getBoundingClientRect(); if (r.right - e.clientX >= 7) return;
+  e.preventDefault();
+  const C = ktCols(S.kt), V = C.filter(c => !c.an), k = th.dataset.kth, i = V.findIndex(c => c.k === k), a = V[i], b = V[i + 1]; if (!a || !b) return;
+  const tbl = th.closest('table'), tot = V.reduce((x, c) => x + c.rong, 0), pxPer = tbl.getBoundingClientRect().width / tot, x0 = e.clientX, ra = a.rong, rb = b.rong, min = tot * 0.02;
+  S._ktDrag = 1; document.body.style.cursor = 'col-resize';
+  const cols = tbl.querySelectorAll('col');
+  const mv = ev => { let dl = (ev.clientX - x0) / pxPer; dl = Math.max(min - ra, Math.min(rb - min, dl)); a.rong = Math.round((ra + dl) * 10) / 10; b.rong = Math.round((ra + rb - a.rong) * 10) / 10; if (cols[i]) cols[i].style.width = (a.rong / tot * 100).toFixed(2) + '%'; if (cols[i + 1]) cols[i + 1].style.width = (b.rong / tot * 100).toFixed(2) + '%' };
+  const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); document.body.style.cursor = ''; S._ktDrag = 0; S.kt.cot = C; S.kt._sua = true; S.ktSel = Object.assign({}, S.ktSel, { c: k }); ktPv(); ktBarUpd() };
+  document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+}, true);
+document.addEventListener('change', e => {
+  const t = e.target; if (S.view !== 'ktq') return;
+  if (t.id === 'ktQuy' && t.value) { if (S.kt && S.kt._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn chuyển quý?')) { t.value = S.kt.Quy; return } S.kt = null; render(); ktLoad(t.value) }
+});
+document.addEventListener('click', async e => {
+  if (S.view !== 'ktq') return;
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, x = S.kt;
+  if (d.ktop) return ktOp(d.ktop);
+  if (d.ktopen) { if (x && x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn mở quý khác?')) return; S.kt = null; render(); return ktLoad(d.ktopen) }
+  switch (d.a) {
+    case 'ktPrint': return ktPrint();
+    case 'ktWord': return ktWord();
+    case 'ktPdf': b.disabled = true; try { await ktPdf() } finally { b.disabled = false } return;
+    case 'ktLeMac': x.Le = Object.assign({}, KT_LE_MAC); x._sua = true; return render();
+    case 'ktSave': b.disabled = true; try { const r = txDec(await call('saveKTQ', txEnc(x))); S.kt = Object.assign(KTQ_MAU(), r); S.ktList = await call('listKTQ'); S.ktErr = ''; toast('Đã lưu báo cáo quý ' + r.Quy); render() } catch (e) {} finally { b.disabled = false } return;
+    case 'ktNew': { if (x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn tạo quý mới?')) return; const [q, y] = String(x.Quy || quyNay()).split('/').map(Number), nq = q >= 4 ? '1/' + (y + 1) : (q + 1) + '/' + y;
+      const n = Object.assign(KTQ_MAU(), JSON.parse(JSON.stringify(x)), { Quy: /^\d\/\d{4}$/.test(nq) ? nq : quyNay(), NgayVB: today(), CapNhat: '', NguoiSua: '', _moi: true, _sua: false });
+      if (n.ND) delete n.ND.tieu; S.kt = n; S.ktSel = {}; render(); return toast('Đã tạo quý ' + n.Quy + ' từ nội dung quý trước. Sửa lại rồi bấm Lưu báo cáo.', 'info') }
+    case 'ktDel': if (!confirm('Xoá báo cáo quý ' + x.Quy + '?')) return; try { S.ktList = await call('deleteKTQ', x.Quy); S.kt = null; render(); ktLoad() } catch (e) {} return;
+  }
+});
+
+/* ---- In, PDF, Word ---- */
+// Chia trang dọc dài thành nhiều trang A4 (dòng tiêu đề bảng lặp lại ở đầu mỗi trang)
+function ktSplit(pg, H) {
+  if (!pg || pg.offsetHeight <= H + 1) return;
+  const tb = pg.querySelector('table.g'), all = [...tb.querySelectorAll('tr')], hd = all[0], body = all.slice(1), ky = tb.nextElementSibling;
+  if (ky) ky.remove(); body.forEach(r => r.remove());
+  let cur = pg, t = tb;
+  const mk = () => { const n = document.createElement('div'); n.className = pg.className; n.style.cssText = pg.style.cssText; const nt = tb.cloneNode(false); const cg = tb.querySelector('colgroup'); if (cg) nt.appendChild(cg.cloneNode(true)); nt.appendChild(hd.cloneNode(true)); n.appendChild(nt); cur.after(n); cur = n; t = nt };
+  for (const r of body) { t.appendChild(r); if (cur.offsetHeight > H + 1 && t.querySelectorAll('tr').length > 2) { r.remove(); mk(); t.appendChild(r) } }
+  if (ky) { cur.appendChild(ky); if (cur.offsetHeight > H + 1) { ky.remove(); const n = document.createElement('div'); n.className = pg.className; n.style.cssText = pg.style.cssText; n.appendChild(ky); cur.after(n) } }
+}
+async function ktPdfDoc(d) {
+  await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas);
+  await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js', () => window.jspdf && window.jspdf.jsPDF);
+  const box = document.createElement('div'); box.className = 'txpv txoff ktoff'; box.innerHTML = ktPages(d, 'pdf'); document.body.appendChild(box);
+  try {
+    ktSplit(box.querySelector('.pg'), 1123);
+    const doc = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true }), all = [...box.querySelectorAll('.pg')];
+    for (let i = 0; i < all.length; i++) {
+      const cv = await window.html2canvas(all[i], { scale: 2, backgroundColor: '#ffffff', logging: false });
+      if (i) doc.addPage('a4', 'p');
+      const h = cv.height * 210 / cv.width; doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, h > 297 ? 210 * 297 / h : 210, Math.min(h, 297));
+    }
+    return { doc, n: all.length };
+  } finally { box.remove() }
+}
+async function ktPdf() {
+  const d = S.kt; if (!d) return; toast('Đang tạo file PDF…');
+  try { const { doc, n } = await ktPdfDoc(d); doc.save(ktFileName(d, 'pdf')); toast('Đã tải file PDF (' + n + ' trang).', 'info') } catch (e) { toast(String(e.message || e), 1) }
+}
+async function ktPrint() {
+  const d = S.kt; if (!d) return;
+  const mob = isAndroid() || isIOS(), w = mob ? window.open('', '_blank') : null;
+  toast('Đang chuẩn bị bản in…');
+  try {
+    const { doc } = await ktPdfDoc(d), url = URL.createObjectURL(doc.output('blob'));
+    if (w) { w.location.href = url; return toast('Đã mở bản in, bấm Chia sẻ / In trên điện thoại.', 'info') }
+    const old = $('txPrintFrame'); if (old) old.remove();
+    const f = document.createElement('iframe'); f.id = 'txPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0'; f.src = url;
+    f.onload = () => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (e) { window.open(url, '_blank') } }, 300);
+    document.body.appendChild(f);
+    toast('Trong hộp in, mục “Tỷ lệ” chọn “Kích thước thực tế” (100%) để lề đúng như bản xem trước.', 'info');
+  } catch (e) { if (w) w.close(); toast('Không tạo được bản in PDF (' + String(e.message || e) + ').', 1) }
+}
+function ktWord() {
+  const d = S.kt; if (!d) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(ktDocx(d)); a.download = ktFileName(d, 'docx'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Đã tải file Word (.docx), sửa tiếp được trong Word.', 'info');
+}
+function ktDocx(d) {
+  const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const run = (t, o) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.u ? '<w:u w:val="single"/>' : ''}${o.sz ? `<w:sz w:val="${o.sz * 2}"/><w:szCs w:val="${o.sz * 2}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(t).replace(/\n/g, '</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r>`;
+  const P = (r, o = {}) => `<w:p><w:pPr><w:spacing w:before="${o.bf || 0}" w:after="${o.af ?? 40}" w:line="${o.ln || 264}" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="567"/>' : ''}<w:jc w:val="${o.al || 'left'}"/></w:pPr>${(Array.isArray(r) ? r : [{ t: r }]).map(y => run(y.t, Object.assign({}, o, y))).join('')}</w:p>`;
+  const cell = (w, body, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}<w:vAlign w:val="${o.top ? 'top' : 'center'}"/></w:tcPr>${body || '<w:p/>'}</w:tc>`;
+  const tbl = (ws, rows, border, hdr = 0) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('') + '</w:tblBorders>' : ''}<w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r, i) => `<w:tr>${i < hdr ? '<w:trPr><w:tblHeader/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${r}</w:tr>`).join('')}</w:tbl>`;
+  const le = ktLe(d), tw = v => Math.round(v * 56.6929), W = tw(210 - le.trai - le.phai), sc = a => { const t = a.reduce((p, q) => p + q, 0), r = a.map(v => Math.floor(v * W / t)); r[r.length - 1] += W - r.reduce((p, q) => p + q, 0); return r };
+  const N = ktND(d), c = { al: 'center' }, s12 = { sz: 12, af: 0 }, al = cl => cl.canh === 'justify' ? 'both' : cl.canh;
+  const wh = sc([3482, 4996]), wk = sc([4500, 4500]);
+  const head = tbl(wh, [cell(wh[0], P(d.CapTren, Object.assign({ sz: 12, af: 0 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1, af: 0 }, c)) + P('Số: ' + (d.SoVB || ''), Object.assign({ sz: 12, i: 1, bf: 100 }, c)), { top: 1 }) +
+    cell(wh[1], P(N.qh1, Object.assign({ sz: 12, b: 1, af: 0 }, c)) + P(N.qh2, Object.assign({ sz: 13, b: 1, u: 1, af: 0 }, c)) + P(ngayDai(d.NgayVB, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 160 }, c)), { top: 1 })]);
+  const V = ktCols(d).filter(cl => !cl.an), w = sc(V.map(cl => cl.rong)), sp = Math.max(1, V.length - (V.length >= 3 ? 2 : 1)), sum = a => a.reduce((p, q) => p + q, 0);
+  const rows = (d.rows || []).map(r => r.nhom
+    ? (V.length > 1 ? cell(w[0], P(r.stt, Object.assign({ b: 1 }, c, s12))) : '') + cell(sum(w.slice(V.length > 1 ? 1 : 0, (V.length > 1 ? 1 : 0) + sp)), P(r.ten, Object.assign({ b: 1 }, s12)), { span: sp }) + (V.length >= 3 ? cell(w[V.length - 1], '') : '')
+    : V.map((cl, i) => cell(w[i], String(r[cl.k] ?? '').split('\n').map(t => P(t, Object.assign({ al: al(cl) }, s12))).join(''))).join(''));
+  const main = tbl(w, [V.map((cl, i) => cell(w[i], P(cl.ten, Object.assign({ b: 1 }, c, s12)))).join(''), ...(rows.length ? rows : [cell(sum(w), P('Chưa có người được đề nghị khen thưởng.', Object.assign({ i: 1 }, c, s12)), { span: V.length })])], 1, 1);
+  const ky = tbl(wk, [cell(wk[0], P(N.nn, { b: 1, i: 1, sz: 12, af: 0 }) + P(N.nn1, { i: 1, sz: 11, af: 0 }) + P(N.nn2, { i: 1, sz: 11, af: 0 }), { top: 1 }) +
+    cell(wk[1], P(N.kydv, Object.assign({ b: 1, af: 0 }, c)) + P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 1100 }) + P(d.NguoiKy, Object.assign({ b: 1 }, c)), { top: 1 })]);
+  const body = head + P(N.tieu, Object.assign({ b: 1, sz: 15, bf: 360, af: 200 }, c)) + P([{ t: N.kg + ' ', i: 1 }, { t: N.kgt, i: 1 }], { ind: 1, af: 160 }) + main + P('', { af: 120 }) + ky +
+    `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(le.tren)}" w:right="${tw(le.phai)}" w:bottom="${tw(le.duoi)}" w:left="${tw(le.trai)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const xml = s => new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s);
+  return zipStore([
+    { name: '[Content_Types].xml', data: xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>') },
+    { name: '_rels/.rels', data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
+    { name: 'word/_rels/document.xml.rels', data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
+    { name: 'word/styles.xml', data: xml(`<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`) },
+    { name: 'word/document.xml', data: xml(`<w:document ${NS}><w:body>${body}</w:body></w:document>`) }
+  ]);
+}
 
 /* ============ HỖ TRỢ ĐƠN HÀNG NẶNG ============
  * Nhân viên nhập địa chỉ mới / cũ và nội dung cần hỗ trợ → tin tự ra theo mẫu (sửa tay được) → đính kèm ảnh → gửi Zalo/Viber.
@@ -2923,10 +3186,11 @@ document.addEventListener('click', async e => {
       const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','MaDonVi','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
       x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
       if ($('u_QuyenTXKH') && !$('u_QuyenTXKH').disabled) x.QuyenTXKH = $('u_QuyenTXKH').value;
+      if ($('u_QuyenKTQ') && !$('u_QuyenKTQ').disabled) x.QuyenKTQ = $('u_QuyenKTQ').value;
       if ($('u_QuyenNang') && !$('u_QuyenNang').disabled) x.QuyenNang = $('u_QuyenNang').checked;
       S.users = await call('saveUser', x); const saved = S.users.find(u => u.TenDangNhap === String(x.TenDangNhap).trim().toLowerCase());
       if (saved && saved.VaiTro !== x.VaiTro) { toast(`Máy chủ chưa đổi được vai trò (đang là ${ROLE_NAME[saved.VaiTro] || saved.VaiTro}). Hãy dán Code.gs mới nhất và triển khai Phiên bản mới.`, 1); render(); break }
-      const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) { S.user.QuyenGui = me.QuyenGui; S.user.QuyenTXKH = me.QuyenTXKH; S.user.QuyenNang = me.QuyenNang } S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
+      const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) { S.user.QuyenGui = me.QuyenGui; S.user.QuyenTXKH = me.QuyenTXKH; S.user.QuyenNang = me.QuyenNang; S.user.QuyenKTQ = me.QuyenKTQ } S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
     }
     case 'newUser': S.editUser = null; render(); break;
     case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value, SoDienThoai: $('p_SoDienThoai').value }); toast('Đã lưu thông tin'); render(); break;
@@ -3011,8 +3275,9 @@ const Mock = (() => {
   if (!db.users.some(u => u.TenDangNhap === 'ld1')) { db.users.push({ TenDangNhap: 'ld1', MatKhau: '123456', HoTen: 'Phạm Văn Đức', KyTen: 'Phạm Văn Đức - Phó Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'lanhdao', HoatDong: true }); const o = db.orders.find(x => x.TrangThai === 'Đang đốc'); if (o && !o.GuiLanhDao) o.GuiLanhDao = o.CapNhat }
   if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
   const save = () => ls.set('dd_demo_db', db);
+  const ktqq = (u, m) => { const q = u.VaiTro === 'admin' ? 'sua' : u.QuyenKTQ; if (!q || (m === 'sua' && q !== 'sua')) throw new Error(m === 'sua' ? 'Tài khoản chưa được cấp quyền sửa báo cáo Khen thưởng quý.' : 'Tài khoản chưa được cấp quyền xem báo cáo Khen thưởng quý.') };
   const txq = (u, m) => { const q = u.VaiTro === 'admin' ? 'sua' : u.QuyenTXKH; if (!q || (m === 'sua' && q !== 'sua')) throw new Error(m === 'sua' ? 'Tài khoản chưa được cấp quyền sửa báo cáo Phân giao TXKH.' : 'Tài khoản chưa được cấp quyền xem báo cáo Phân giao TXKH.') };
-  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '', MaDonVi: u.MaDonVi || '', QuyenTXKH: u.VaiTro === 'admin' ? 'sua' : (u.QuyenTXKH || ''), QuyenNang: u.VaiTro === 'admin' || u.QuyenNang !== false });
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '', MaDonVi: u.MaDonVi || '', QuyenTXKH: u.VaiTro === 'admin' ? 'sua' : (u.QuyenTXKH || ''), QuyenKTQ: u.VaiTro === 'admin' ? 'sua' : (u.QuyenKTQ || ''), QuyenNang: u.VaiTro === 'admin' || u.QuyenNang !== false });
   const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
   const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
   const ordU = o => unitKey(o.DonVi) || unitOfUser(db.users.find(x => x.TenDangNhap === o.NhanVien));
@@ -3063,6 +3328,11 @@ const Mock = (() => {
       const x = JSON.parse(JSON.stringify(d)); delete x._moi; delete x._sua; x.Tuan = k; x.CapNhat = now(); x.NguoiSua = u.HoTen; x.ThanhVien = (x.ThanhVien || []).filter(v => String(v.HoTen || '').trim());
       db.txkh = (db.txkh || []).filter(y => y.Tuan !== k); db.txkh.push(x); save(); return this.getTXKH(t, k) },
     deleteTXKH(t, tuan) { txq(auth(t), 'sua'); db.txkh = (db.txkh || []).filter(y => y.Tuan !== tuan); save(); return this.listTXKH(t) },
+    listKTQ(t) { ktqq(auth(t), 'xem'); return (db.ktq || []).map(d => ({ Quy: d.Quy, SoVB: d.SoVB || '', NgayVB: d.NgayVB || '', SoNguoi: (d.rows || []).filter(r => !r.nhom).length, CapNhat: d.CapNhat, NguoiSua: d.NguoiSua })).sort((a, b) => { const x = a.Quy.split('/'), y = b.Quy.split('/'); return (y[1] - x[1]) || (y[0] - x[0]) }) },
+    getKTQ(t, quy) { ktqq(auth(t), 'xem'); const L = this.listKTQ(t), k = quy || (L[0] && L[0].Quy); const d = (db.ktq || []).find(y => y.Quy === k); return d ? JSON.parse(JSON.stringify(d)) : null },
+    saveKTQ(t, x) { const u = auth(t); ktqq(u, 'sua'); const m = String(x.Quy || '').match(/(\d)\D+(\d{4})/); if (!m || +m[1] < 1 || +m[1] > 4) throw new Error('Quý không hợp lệ (VD: 4/2026).'); const k = m[1] + '/' + m[2];
+      x = JSON.parse(JSON.stringify(x, (key, v) => key.startsWith('_') ? undefined : v)); Object.assign(x, { Quy: k, CapNhat: now(), NguoiSua: u.HoTen }); db.ktq = (db.ktq || []).filter(y => y.Quy !== k); db.ktq.push(x); save(); return this.getKTQ(t, k) },
+    deleteKTQ(t, quy) { ktqq(auth(t), 'sua'); db.ktq = (db.ktq || []).filter(y => y.Quy !== quy); save(); return this.listKTQ(t) },
     // Hỗ trợ đơn hàng nặng (bản xem thử: ảnh chỉ giữ trong bộ nhớ, tải lại trang là mất)
     listHeavy(t) { const u = auth(t); return (db.nang || []).filter(r => r.NhanVien === u.TenDangNhap || u.VaiTro !== 'nhanvien').map(r => Object.assign({}, r)) },
     saveHeavy(t, x) { const u = auth(t); if (!String(x.DiaChiMoi || '').trim()) throw new Error('Hãy nhập địa chỉ (mới) của khách.'); db.nang = db.nang || []; let r = x.ID && db.nang.find(y => y.ID === x.ID);
@@ -3102,6 +3372,7 @@ const Mock = (() => {
       if (x.MaDonVi !== undefined) data.MaDonVi = String(x.MaDonVi).trim().toUpperCase();
       if (x.QuyenNang !== undefined) data.QuyenNang = x.QuyenNang !== false;
       if (x.QuyenTXKH !== undefined) data.QuyenTXKH = ['xem', 'sua'].includes(x.QuyenTXKH) ? x.QuyenTXKH : '';
+      if (x.QuyenKTQ !== undefined) data.QuyenKTQ = ['xem', 'sua'].includes(x.QuyenKTQ) ? x.QuyenKTQ : '';
       if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
       if (u) { if (un === a.TenDangNhap && (data.VaiTro !== 'admin' || !data.HoatDong)) throw new Error('Không thể tự khoá hoặc bỏ quyền admin của chính mình.'); Object.assign(u, data) }
       else { if (!x.MatKhau) throw new Error('Tài khoản mới cần mật khẩu.'); db.users.push(Object.assign({ TenDangNhap: un }, data)) }
