@@ -1,9 +1,10 @@
 {
- "version": "2026.12.29-14",
- "build": "c206c27c2e",
+ "version": "2026.12.29-15",
+ "build": "69deb1e858",
  "date": "29/12/2026",
- "time": "cập nhật 13:02 29/12/2026",
+ "time": "cập nhật 13:14 29/12/2026",
  "notes": [
+  "Phân giao TXKH: sửa lỗi xuống dòng bằng Enter rồi bấm ra ngoài bị mất (cả khi Enter ở cuối chữ, tạo dòng trống)",
   "Phân giao TXKH trang 3: Enter xuống dòng trong mọi ô của bảng (cả dòng tiêu đề nhóm, tên cột); chỗ xuống dòng tự gõ được giữ khi in, PDF, Word",
   "Phân giao TXKH: Enter xuống dòng ở mọi chữ trên bản xem trước (tiêu đề, tên cột, ô bảng, quốc hiệu, đơn vị…); bấm ra ngoài hoặc Esc để xong",
   "Phân giao TXKH: sửa lỗi Enter không xuống dòng ở tiêu đề trên một số trình duyệt, bộ gõ tiếng Việt và điện thoại; Shift+Enter cũng xuống dòng",
