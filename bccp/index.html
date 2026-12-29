@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbxnYaOWdo0OZQuOg_Tl4D53wAjv3Br7axkSYdcH-t1BlrjfQyIrPIMq2BQf0tpcFpeo/exec";window.DD_BUILD = "e6aba259ac";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwhKYEFpRm38PHVLj1tSm4-rmKMKPxmjZng3T_IQgruzfXUCWfrf4A75vKMH9QaL0A6/exec";window.DD_BUILD = "b7502d5413";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,6 +112,16 @@ textarea{resize:vertical;min-height:90px;line-height:1.5}
 .msg .mh{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line)}
 .tag{display:inline-block;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.3}
 .msg .tag{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.t4{background:#ffe6d5;color:#b45309}.msg .tag.t4{width:auto;padding:0 8px;font-size:11.5px}
+.nlist{display:grid;gap:8px}.nitem{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--card);color:inherit;font:inherit;padding:10px 12px;cursor:pointer}
+.nitem:hover{border-color:var(--pri)}.nitem.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--priSoft)}.nitem b{font-size:14.5px}.nitem small{font-size:13px;color:var(--mut)}.nitem span{font-size:12px;color:var(--mut)}
+.dnanhs{display:flex;flex-wrap:wrap;gap:10px}.dnanh{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.dnanh img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}.dnld{display:grid;place-items:center;height:100%;font-size:12px;color:var(--mut)}
+.dnx{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.dnc{position:absolute;left:4px;right:4px;bottom:4px;border:0;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11.5px;padding:3px 0;cursor:pointer}
+.dnadd{width:96px;height:96px;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:12px;color:var(--pri);cursor:pointer;padding:6px;box-sizing:border-box}
+.dnadd:hover{border-color:var(--pri);background:var(--priSoft)}.dnadd.busy{opacity:.6;cursor:progress}
+#dnv{position:fixed;inset:0;z-index:60;display:grid;place-items:center}#dnv .a2bg{position:absolute;inset:0}.dnvf{position:relative;z-index:45;margin:0;max-width:94vw;max-height:90vh}.dnvf img{max-width:94vw;max-height:90vh;border-radius:10px;display:block}.dnvf .a2x{position:absolute;top:8px;right:8px}
 .t0{background:#e0ecff;color:var(--priBg)}.t1{background:#fff2c7;color:#7a5a00}.t2{background:#e4f4ea;color:#15803d}.t3{background:#f1e6ff;color:#6b3fb8}
 .msg .mh div{flex:1;line-height:1.25}.msg .mh b{font-size:15px}.msg .mh small{display:block;font-size:12.5px;color:var(--mut)}
 .msg .tx{display:block;width:100%;box-sizing:border-box;border:1px dashed transparent;border-radius:10px;background:transparent;color:inherit;font:inherit;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;resize:none;overflow:hidden;min-height:0;field-sizing:content;transition:border-color .15s,background .15s}
@@ -438,10 +448,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.24-1';
-const APP_DATE = '24/12/2026'; // ngày tạo bản giao diện này
+const APP_VERSION = '2026.12.29-1';
+const APP_DATE = '29/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1169,6 +1179,7 @@ function viewTpl() {
   <div class="note info" style="margin:0 0 16px">${ic('lock')}<span>Mốc cố định: <code>{ma}</code> <code>{tenkh}</code> <code>{diachi}</code> <code>{ngayden}</code> (ngày đến có thể nằm trong nội dung hỗ trợ qua <code>{noidung}</code>). Từ khoá khác: <code>{hoten}</code> <code>{kyten}</code> <code>{donvi}</code> <code>{mabc}</code> <code>{homnay}</code> <code>{songay}</code>.</span></div>
   <div id="tplErr">${err ? `<div class="note bad" style="margin:0 0 16px">${ic('alert')}<span>${esc(err)}</span></div>` : ''}</div>
   ${box('tnd', 'Nội dung hỗ trợ mặc định {noidung}', null)}${box('t0', 'Gửi cho đơn vị bạn', 0)}${box('t1', 'Gửi cho Bưu điện tỉnh', 1)}${box('t2', 'Gửi cho Tổng Công ty', 2)}${box('t3', 'Gửi lãnh đạo đơn vị (chỉ hiện với tài khoản nhân viên)', 3)}
+  <div class="card"><div class="ch"><span class="tag t4" style="width:44px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700">NẶNG</span><div><h2>Hỗ trợ đơn hàng nặng</h2><p>Từ khoá: <code>{diachimoi}</code> (bắt buộc) <code>{diachicu}</code> <code>{noidung}</code> <code>{hoten}</code> <code>{kyten}</code> <code>{donvi}</code> <code>{homnay}</code>. Phần trong [ ] tự bỏ khi để trống.</p></div></div><textarea id="t_tnang" rows="3">${esc(t.tnang || MAU_NANG)}</textarea><div class="pv" id="pv_tnang">${esc(nangText(NANG_MAU, t.tnang || MAU_NANG))}</div></div>
   <p class="hint">Phần xem trước dùng đơn mẫu CK371396910VN.</p>`;
 }
 function tplError(t) {
@@ -1177,6 +1188,7 @@ function tplError(t) {
     if (!(s.includes('{ngayden}') || (s.includes('{noidung}') && (t.tnd || '').includes('{ngayden}')))) miss.push('{ngayden}');
     if (miss.length) return n + ' thiếu mốc cố định: ' + miss.join(', ');
   }
+  if (t.tnang !== undefined && !String(t.tnang).includes('{diachimoi}')) return 'Mẫu hỗ trợ đơn hàng nặng phải có {diachimoi}.';
   return '';
 }
 
@@ -1237,7 +1249,7 @@ function viewCfgTheme() {
 }
 function readCfg() { const g = id => ($(id) || {}).value || '', old = S.cfgDraft || TH(), txt = g('cf_tbtext').trim(), muc = g('cf_tbmuc') || 'info', ot = old.tb || {}; S.cfgDraft = { mau: g('cf_mau'), ten: g('cf_ten').trim(), phu: g('cf_phu').trim(), logo: g('cf_logo').trim(), anh: g('cf_anh').trim(), nen: old.nen || 'tuan', tb: txt ? { text: txt, muc, id: txt === ot.text && muc === ot.muc && ot.id ? ot.id : String(Date.now()) } : null } }
 function viewMore() {
-  return `${head('Thêm chức năng', 'Danh bạ và các chức năng quản trị')}<div class="cards">${NAV.filter(n => n.admin || n.k === 'contacts').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
+  return `${head('Thêm chức năng', isAdmin() ? 'Hỗ trợ đơn hàng nặng, danh bạ và các chức năng quản trị' : 'Hỗ trợ đơn hàng nặng và danh bạ')}<div class="cards">${NAV.filter(n => (n.admin && isAdmin()) || n.k === 'contacts' || n.k === 'nang').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
 }
 function viewLogin() {
   const t = TH(), rem = ls.get('dd_remember') !== false;
@@ -1389,11 +1401,12 @@ const NAV = [
   { k: 'dash', l: 'Tổng quan', i: 'chart' },
   { k: 'compose', l: 'Chi tiết', i: 'send' },
   { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
+  { k: 'nang', l: 'Hỗ trợ đơn hàng nặng', s: 'Hàng nặng', i: 'box', d: 'Nhập địa chỉ, nội dung và ảnh để nhờ hỗ trợ đơn hàng nặng' },
   { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
   { k: 'khbccp', l: 'Datas khách hàng bccp', s: 'Khách hàng', i: 'box', admin: 1, d: 'Khách hàng bccp đang sử dụng, link và dữ liệu nhập từ Excel' },
   { k: 'cfg', l: 'Cấu hình', i: 'grid', admin: 1, d: 'Giao diện, tài khoản, mẫu tin' }
 ];
-const VIEWS = { contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
+const VIEWS = { nang: viewNang, contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
 let HEAD_SUB = false; // đang vẽ nội dung một tab trong Cấu hình: tiêu đề nhỏ, không lặp dòng "Bản xem thử"
 const head = (t, sub, actions = '') => `${LIVE || HEAD_SUB ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top${HEAD_SUB ? ' subtop' : ''}"><div>${HEAD_SUB ? '<h2 class="h1s">' + t + '</h2>' : '<h1>' + t + '</h1>'}${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
 function render() {
@@ -1404,9 +1417,9 @@ function render() {
   const lbl = n => n.k === 'mine' && mgr ? 'Đơn hàng' : n.l;
   const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
-  const mob = admin ? [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }] : [items[0], items[2], items[1], items[3], { k: 'me', l: 'Tôi', i: 'user' }];
-  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
-  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp'].includes(S.view));
+  const mob = [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }];
+  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', nang: 'Hàng nặng', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp', 'nang'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand">${logoHtml()}<div><b>${esc(TH().ten)}</b><small>${esc(S.user.DonViNgan || TH().phu)}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
@@ -1424,6 +1437,7 @@ async function go(v) {
   if ((v === 'dash' || v === 'stats') && isMgr()) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 5000 }), call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'all' || (v === 'mine' && isMgr())) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
+  if (v === 'nang') { if (S.nang && S.nang.ID) anhTai(); nangLoad() }
   if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
   if (v === 'cfg') await cfgTabLoad();
   if (v === 'khbccp') await khLoad();
@@ -1980,6 +1994,169 @@ async function khImport(btn) {
   } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-khimpoff]')) { S.khImp = null; khImpShow() } });
+/* ============ HỖ TRỢ ĐƠN HÀNG NẶNG ============
+ * Nhân viên nhập địa chỉ mới / cũ và nội dung cần hỗ trợ → tin tự ra theo mẫu (sửa tay được) → đính kèm ảnh → gửi Zalo/Viber.
+ * Ảnh: app nén (cạnh dài ≤ 1600px) rồi lưu lên Google Drive qua máy chủ (không công khai).
+ * Điện thoại: "Gửi ảnh + tin" mở khung Chia sẻ (Zalo/Viber nhận cả ảnh). Máy tính: Chép ảnh rồi dán vào Zalo PC. */
+const MAU_NANG = 'Nhờ em hỗ trợ cho khách đơn hàng nặng đi. (Địa chỉ mới): {diachimoi}.[ (Địa chỉ cũ:) {diachicu}.] {noidung}. Thank';
+const ANH_MAX = 6;
+const NANG_MAU = { DiaChiMoi: '52 Bùi Giáng - An Khê - Đà Nẵng', DiaChiCu: '52 Bùi Giáng, Hòa An, Cẩm Lệ, Đà Nẵng', NoiDung: 'ĐT 0905179979. TL 145kg KT 150x80x20' };
+S.anh = S.anh || {}; // mã file → dataURL đã tải
+const anhIds = o => String((o && o.AnhDon) || '').split(',').map(x => x.trim()).filter(Boolean);
+const canShareImg = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/jpeg' })], 'a.jpg', { type: 'image/jpeg' })] })) } catch (e) { return false } };
+const blankNang = () => ({ DiaChiMoi: '', DiaChiCu: '', NoiDung: '', TinNhan: '', AnhDon: '' });
+// Ghép tin theo mẫu. Phần trong [ ] bị bỏ khi từ khoá bên trong để trống.
+function nangText(x, tpl) {
+  const u = S.user || {}, bo = s => String(s || '').trim().replace(/[.\s]+$/, '');
+  const v = { diachimoi: bo(x.DiaChiMoi), diachicu: bo(x.DiaChiCu), noidung: bo(x.NoiDung), hoten: u.HoTen || '', kyten: u.KyTen || u.HoTen || '', donvi: u.DonViNgan || '', homnay: vn(today()) };
+  let t = String(tpl || (S.templates && S.templates.tnang) || MAU_NANG);
+  t = t.replace(/\[([^\[\]]*)\]/g, (m, s) => (s.match(/\{(\w+)\}/g) || []).some(k => !v[k.slice(1, -1)]) ? '' : s);
+  return fill(t, v).replace(/\.(\s*\.)+/g, '.').replace(/[ \t]{2,}/g, ' ').trim();
+}
+const nangMsg = x => x._tinTay ? x.TinNhan : nangText(x);
+function viewNang() {
+  const x = S.nang || (S.nang = blankNang()), list = S.nangList, txt = nangMsg(x), ok = !!String(x.DiaChiMoi || '').trim();
+  const dis = ok ? '' : ' disabled', ids = anhIds(x), share = canShareImg() && ids.length;
+  const item = r => `<button type="button" class="nitem${r.ID === x.ID ? ' on' : ''}" data-nopen="${esc(r.ID)}"><b>${esc(r.DiaChiMoi)}</b><small>${esc(r.NoiDung || '')}</small><span>${isMgr() && r.NhanVien !== S.user.TenDangNhap ? esc(r.HoTenNV || r.NhanVien) + ' · ' : ''}${r.GuiLuc ? '✓ Đã gửi ' + esc(r.GuiLuc) : 'Chưa gửi'}${anhIds(r).length ? ' · ' + anhIds(r).length + ' ảnh' : ''}</span></button>`;
+  return `${head('Hỗ trợ đơn hàng nặng', 'Nhập địa chỉ và nội dung cần hỗ trợ, đính kèm ảnh, rồi gửi Zalo / Viber', `<button class="btn" data-a="nangNew">${ic('plus')}Yêu cầu mới</button>`)}
+  <div class="grid2"><section>
+    <div class="card"><div class="ch"><span class="step${ok ? ' done' : ''}">${ok ? ic('check', 'width:16px;height:16px') : '1'}</span><div><h2>Thông tin cần hỗ trợ</h2><p>${x.ID ? 'Đã lưu' + (x.GuiLuc ? ' · đã gửi lúc ' + esc(x.GuiLuc) : '') : 'Chỉ cần địa chỉ và nội dung cần hỗ trợ'}</p></div></div>
+      <label for="n_DiaChiMoi">Địa chỉ mới <span class="lock">bắt buộc</span></label><textarea id="n_DiaChiMoi" rows="2" placeholder="VD: 52 Bùi Giáng - An Khê - Đà Nẵng">${esc(x.DiaChiMoi)}</textarea>
+      <label for="n_DiaChiCu">Địa chỉ cũ</label><textarea id="n_DiaChiCu" rows="2" placeholder="VD: 52 Bùi Giáng, Hòa An, Cẩm Lệ, Đà Nẵng (để trống nếu không có)">${esc(x.DiaChiCu)}</textarea>
+      <label for="n_NoiDung">Nội dung cần hỗ trợ</label><textarea id="n_NoiDung" rows="3" placeholder="VD: ĐT 0905179979. TL 145kg KT 150x80x20">${esc(x.NoiDung)}</textarea>
+      <div class="row mt"><button class="btn pri" data-a="nangSave"${dis}>${ic('check')}Lưu</button>${x.ID ? `<button class="btn" data-ndel="${esc(x.ID)}">Xoá yêu cầu</button>` : ''}</div>
+    </div>
+    <div class="card"><div class="ch"><span class="step${ids.length ? ' done' : ''}">${ids.length ? ic('check', 'width:16px;height:16px') : '2'}</span><div><h2>Ảnh đơn hàng</h2><p>Chụp hoặc chọn ảnh kiện hàng, tối đa ${ANH_MAX} ảnh</p></div></div><div id="nangAnh">${anhBlock(x)}</div></div>
+  </section><section>
+    <div class="card"><div class="ch"><span class="step">3</span><div><h2>Tin nhắn gửi đi</h2><p>Tự ra theo mẫu, chạm vào để sửa trước khi gửi</p></div></div>
+      <div class="msg${x.GuiLuc ? ' sent' : ''}"><div class="mh"><span class="tag t4">NẶNG</span><div><b>Hỗ trợ đơn hàng nặng</b><small>${x.GuiLuc ? '✓ Đã gửi lúc ' + esc(x.GuiLuc) + (x.Kenh ? ' qua ' + esc(x.Kenh) : '') : 'Chưa gửi'}</small></div></div>
+      <div id="nEdn">${x._tinTay ? nangEdn() : ''}</div>
+      <textarea class="tx" id="n_tin" rows="4" aria-label="Nội dung tin hỗ trợ đơn hàng nặng, có thể sửa" spellcheck="false">${esc(txt)}</textarea>
+      <div class="edh">${ic('file', 'width:13px;height:13px')}Chạm vào nội dung để sửa trước khi gửi</div>
+      <div class="mf">${share ? `<button class="btn sm acc" data-a="nangShare"${dis}>${ic('up', 'width:17px;height:17px')}Gửi ảnh + tin</button>` : ''}<button class="btn sm ${share || x.GuiLuc ? '' : 'acc'}" data-nsend="copy"${dis}>${ic('copy', 'width:17px;height:17px')}Sao chép</button><button class="btn sm zalo" data-nsend="zalo"${dis}>${ZALO_IC}Zalo</button><button class="btn sm viber" data-nsend="viber"${dis}>${VIBER_IC}Viber</button></div></div>
+      ${ok ? '' : `<p class="hint">Nhập địa chỉ mới để gửi tin.</p>`}
+    </div>
+    <div class="card"><div class="ch"><span class="step">${ic('list', 'width:16px;height:16px')}</span><div><h2>Yêu cầu gần đây</h2><p>${isMgr() ? 'Của bạn và nhân viên' : 'Của bạn'}</p></div></div>
+      ${!list ? '<p class="hint">Đang tải…</p>' : list.length ? `<div class="nlist">${list.slice(0, 30).map(item).join('')}</div>` : '<p class="hint">Chưa có yêu cầu nào.</p>'}</div>
+  </section></div>`;
+}
+const nangEdn = () => `<div class="edn">${ic('alert', 'width:14px;height:14px')}<span>Đã sửa tay</span><button type="button" class="linkbtn" data-a="nangReset">Về theo mẫu</button></div>`;
+async function nangLoad() { try { S.nangList = await call('listHeavy') } catch (e) { S.nangList = [] } if (S.view === 'nang') keepFocusSafe(render) }
+function nangUpsert(r) { const L = S.nangList || (S.nangList = []), i = L.findIndex(y => y.ID === r.ID); if (i >= 0) L[i] = r; else L.unshift(r) }
+function nangSet(r) { const x = S.nang, keep = x && x.ID === r.ID && x._tinTay; S.nang = Object.assign({}, r, keep ? { _tinTay: true, TinNhan: x.TinNhan } : { _tinTay: !!r.TinNhan && r.TinNhan !== nangText(r) }); nangUpsert(r) }
+async function nangSave(quiet) {
+  const x = S.nang; if (!x || !String(x.DiaChiMoi || '').trim()) { toast('Hãy nhập địa chỉ mới của khách.', 1); return null }
+  const r = await call('saveHeavy', { ID: x.ID || '', DiaChiMoi: x.DiaChiMoi, DiaChiCu: x.DiaChiCu, NoiDung: x.NoiDung, TinNhan: x._tinTay ? x.TinNhan : '' });
+  nangSet(r); if (!quiet) { toast('Đã lưu yêu cầu hỗ trợ đơn hàng nặng.'); render() }
+  return S.nang;
+}
+async function nangSent(kenh) {
+  try { const x = S.nang.ID ? S.nang : await nangSave(true); if (!x) return; const r = await call('markHeavySent', x.ID, kenh, x._tinTay ? x.TinNhan : ''); nangSet(r); render() } catch (e) {}
+}
+function anhBlock(o) {
+  const ids = anhIds(o), busy = S.anhBusy;
+  const th = ids.map(id => `<div class="dnanh">${S.anh[id] ? `<img src="${S.anh[id]}" alt="Ảnh đơn hàng" data-dnxem="${esc(id)}">` : `<span class="dnld" data-dnload="${esc(id)}">Đang tải…</span>`}<button type="button" class="dnx" data-dnxoa="${esc(id)}" aria-label="Xoá ảnh" title="Xoá ảnh">×</button>${S.anh[id] && !canShareImg() ? `<button type="button" class="dnc" data-dnchep="${esc(id)}" title="Chép ảnh để dán vào Zalo/Viber trên máy tính">Chép ảnh</button>` : ''}</div>`).join('');
+  return `<div class="dnanhs">${th}${ids.length < ANH_MAX ? `<label class="dnadd${busy ? ' busy' : ''}">${ic('plus', 'width:20px;height:20px')}<span>${busy ? 'Đang tải ảnh…' : ids.length ? 'Thêm ảnh' : 'Chụp / chọn ảnh'}</span><input type="file" accept="image/*" multiple data-dnadd="1" hidden${busy ? ' disabled' : ''}></label>` : ''}</div>
+  <p class="hint" style="margin:8px 0 0">${ids.length ? `${ids.length} ảnh đính kèm. ${canShareImg() ? 'Bấm “Gửi ảnh + tin” rồi chọn Zalo hoặc Viber.' : 'Trên máy tính: bấm “Chép ảnh”, dán (Ctrl+V) vào Zalo/Viber, rồi Sao chép tin và dán tiếp.'}` : 'Chưa có ảnh. Ảnh được lưu kèm yêu cầu để gửi lại khi cần.'}</p>`;
+}
+const anhVe = () => { const el = $('nangAnh'); if (el && S.view === 'nang') el.innerHTML = anhBlock(S.nang); else if (S.view === 'nang') render() };
+// Nén ảnh: cạnh dài ≤ 1600px, JPEG 0.82
+function anhNen(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)) };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Không đọc được ảnh ' + file.name)) };
+    im.src = url;
+  });
+}
+async function anhThem(files) {
+  const x = S.nang; if (!x || !files || !files.length) return;
+  if (!String(x.DiaChiMoi || '').trim()) return toast('Hãy nhập địa chỉ mới trước khi thêm ảnh.', 1);
+  S.anhBusy = true; anhVe();
+  try {
+    if (!x.ID && !(await nangSave(true))) return;
+    let n = 0;
+    for (const f of [...files].slice(0, ANH_MAX - anhIds(S.nang).length)) {
+      if (!/^image\//.test(f.type)) continue;
+      const data = await anhNen(f), before = new Set(anhIds(S.nang));
+      const r = await call('uploadHeavyImage', S.nang.ID, { mime: 'image/jpeg', data });
+      const nid = anhIds(r).find(id => !before.has(id)); if (nid) S.anh[nid] = data;
+      nangSet(r); n++;
+    }
+    if (n) toast(`Đã đính kèm ${n} ảnh.`, 'info');
+  } catch (e) {} finally { S.anhBusy = false; render() }
+}
+async function anhTai() {
+  const x = S.nang; if (!x || !x.ID) return;
+  for (const id of anhIds(x)) {
+    if (S.anh[id] || (S._anhDang || (S._anhDang = {}))[id]) continue;
+    S._anhDang[id] = 1;
+    try { const r = await api('getHeavyImage', S.token, x.ID, id); S.anh[id] = `data:${r.mime || 'image/jpeg'};base64,${r.data}`; if (S.nang && S.nang.ID === x.ID) anhVe() }
+    catch (e) { const el = document.querySelector(`[data-dnload="${CSS.escape(id)}"]`); if (el) el.textContent = 'Không tải được' }
+    finally { delete S._anhDang[id] }
+  }
+}
+async function anhXoa(id) {
+  const x = S.nang; if (!x || !x.ID || !confirm('Xoá ảnh này?')) return;
+  try { const r = await call('deleteHeavyImage', x.ID, id); delete S.anh[id]; nangSet(r); render() } catch (e) {}
+}
+const dataUrlBlob = u => { const [h, b] = u.split(','), m = (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg', bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m }) };
+async function anhChep(id) {
+  const u = S.anh[id]; if (!u) return;
+  try {
+    const im = new Image(); im.src = u; await im.decode(); // bộ nhớ tạm chỉ nhận PNG
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
+    const png = await new Promise(r => c.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    toast('Đã chép ảnh. Mở Zalo/Viber, bấm Ctrl+V để dán ảnh, rồi Sao chép tin và dán tiếp.', 'info');
+  } catch (e) { toast('Trình duyệt không cho chép ảnh. Hãy bấm chuột phải vào ảnh → Sao chép hình ảnh.', 1) }
+}
+async function nangShare() {
+  const x = S.nang, txt = ($('n_tin') || {}).value || nangMsg(x), ids = anhIds(x);
+  if (ids.some(id => !S.anh[id])) { toast('Đang tải ảnh, thử lại sau giây lát.'); return anhTai() }
+  const files = ids.map((id, k) => new File([dataUrlBlob(S.anh[id])], `don-hang-nang_${k + 1}.jpg`, { type: 'image/jpeg' }));
+  copyFallback(txt); // có app (Zalo) bỏ phần chữ khi chia sẻ kèm ảnh: tin đã nằm sẵn trong bộ nhớ tạm để dán
+  try { await navigator.share(files.length ? { files, text: txt, title: 'Hỗ trợ đơn hàng nặng' } : { text: txt }) }
+  catch (e) { if (e && e.name === 'AbortError') return; toast('Không mở được khung chia sẻ: ' + (e.message || e), 1); return }
+  toast('Đã chia sẻ. Nếu Zalo không có chữ, bấm giữ ô chat → Dán.', 'info');
+  nangSent('Chia sẻ ảnh');
+}
+async function nangSend(kind) {
+  const x = S.nang, txt = ($('n_tin') || {}).value || nangMsg(x);
+  if (kind === 'copy') { const ok = await copyText(txt); toast(ok ? 'Đã chép tin. Dán vào Zalo/Viber để gửi.' : 'Không chép được, hãy bôi đen nội dung và chép tay.', !ok); if (ok) nangSent('Sao chép'); return }
+  await sendTo(kind, txt); nangSent(kind === 'viber' ? 'Viber' : 'Zalo');
+}
+function anhXem(id) {
+  const u = S.anh[id]; if (!u) return;
+  const el = document.createElement('div'); el.id = 'dnv'; el.innerHTML = `<div class="a2bg" data-dnvoff="1"></div><figure class="dnvf"><img src="${u}" alt="Ảnh đơn hàng"><button class="a2x" data-dnvoff="1" aria-label="Đóng">×</button></figure>`;
+  document.body.appendChild(el);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-dnvoff]')) { const v = $('dnv'); if (v) v.remove() } });
+document.addEventListener('input', e => {
+  const t = e.target; if (!S.nang || S.view !== 'nang') return;
+  if (/^n_(DiaChiMoi|DiaChiCu|NoiDung)$/.test(t.id)) {
+    S.nang[t.id.slice(2)] = t.value;
+    const m = $('n_tin'); if (m && !S.nang._tinTay) { m.value = nangText(S.nang); autoGrow(m) }
+    const ok = !!S.nang.DiaChiMoi.trim(); document.querySelectorAll('[data-nsend],[data-a="nangShare"],[data-a="nangSave"]').forEach(b => b.disabled = !ok);
+  }
+  if (t.id === 'n_tin') { S.nang.TinNhan = t.value; S.nang._tinTay = true; autoGrow(t); const d = $('nEdn'); if (d && !d.innerHTML) d.innerHTML = nangEdn() }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.dnadd) { const f = [...(t.files || [])]; t.value = ''; anhThem(f) } });
+document.addEventListener('click', async e => {
+  if (S.view !== 'nang') return;
+  const im = e.target.closest('[data-dnxem]'); if (im) return anhXem(im.dataset.dnxem);
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.dnxoa) return anhXoa(d.dnxoa);
+  if (d.dnchep) return anhChep(d.dnchep);
+  if (d.nsend) return nangSend(d.nsend);
+  if (d.nopen) { const r = (S.nangList || []).find(y => y.ID === d.nopen); if (r) { S.nang = null; nangSet(r); render(); window.scrollTo(0, 0); anhTai() } return }
+  if (d.ndel) { if (!confirm('Xoá yêu cầu này và ảnh đính kèm?')) return; try { await call('deleteHeavy', d.ndel); S.nangList = (S.nangList || []).filter(y => y.ID !== d.ndel); S.nang = blankNang(); toast('Đã xoá yêu cầu.'); render() } catch (e) {} return }
+  if (d.a === 'nangNew') { S.nang = blankNang(); render(); const el = $('n_DiaChiMoi'); if (el) el.focus(); return }
+  if (d.a === 'nangSave') { b.disabled = true; try { await nangSave() } catch (e) {} finally { b.disabled = false } return }
+  if (d.a === 'nangReset') { S.nang._tinTay = false; S.nang.TinNhan = ''; render(); return }
+  if (d.a === 'nangShare') return nangShare();
+});
+
 /* ============ THÔNG BÁO ĐẨY (Firebase Cloud Messaging) ============
  * Quản trị viên bấm "Bật thông báo" ở mục Tôi → trình duyệt xin quyền → Firebase cấp mã máy → lưu lên máy chủ.
  * Máy chủ gửi thông báo khi nhân viên lên đơn cần hỗ trợ; service worker (sw.js) hiện thông báo, bấm vào mở đúng đơn. */
@@ -2078,7 +2255,8 @@ async function pushSave(btn) {
 // Mở đúng đơn khi bấm vào thông báo (link ?don=ID hoặc tin nhắn từ service worker)
 function openFromLink(url) {
   let u; try { u = new URL(url || location.href, location.href) } catch (e) { return }
-  const id = u.searchParams.get('don'), v = u.searchParams.get('view');
+  const id = u.searchParams.get('don'), v = u.searchParams.get('view'), nid = u.searchParams.get('nang');
+  if (nid && S.user) { if (!url) { u.searchParams.delete('nang'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash) } call('listHeavy').then(L => { S.nangList = L; const r = L.find(y => y.ID === nid); if (r) { S.nang = null; nangSet(r) } go('nang') }).catch(() => {}); return }
   if (!url && (id || v)) { u.searchParams.delete('don'); u.searchParams.delete('view'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash) }
   if (id) { const o = (S.orders || []).find(x => x.ID === id) || (S.allOrders || []).find(x => x.ID === id); if (o) { S.draft = Object.assign(blankDraft(), o, { _ndCustom: !!o.NoiDung }); S.parseInfo = ''; go('compose') } else { S.view = 'all'; go('all') } }
   else if (v === 'users' && S.user && S.user.VaiTro === 'admin') go('users');
@@ -2109,6 +2287,7 @@ document.addEventListener('input', e => {
   if (id.startsWith('t_') && S.tplDraft) {
     S.tplDraft[id.slice(2)] = e.target.value; const pv = previewTpl(S.tplDraft);
     ['t0','t1','t2','t3'].forEach((k, i) => { const el = $('pv_' + k); if (el) el.textContent = pv[i] });
+    { const el = $('pv_tnang'); if (el) el.textContent = nangText(NANG_MAU, S.tplDraft.tnang || MAU_NANG) }
     const err = tplError(S.tplDraft); $('tplErr').innerHTML = err ? `<div class="note bad" style="margin:0 0 16px">${ic('alert')}<span>${esc(err)}</span></div>` : '';
   }
 });
@@ -2352,6 +2531,16 @@ const Mock = (() => {
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
     deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
+    // Hỗ trợ đơn hàng nặng (bản xem thử: ảnh chỉ giữ trong bộ nhớ, tải lại trang là mất)
+    listHeavy(t) { const u = auth(t); return (db.nang || []).filter(r => r.NhanVien === u.TenDangNhap || u.VaiTro !== 'nhanvien').map(r => Object.assign({}, r)) },
+    saveHeavy(t, x) { const u = auth(t); if (!String(x.DiaChiMoi || '').trim()) throw new Error('Hãy nhập địa chỉ (mới) của khách.'); db.nang = db.nang || []; let r = x.ID && db.nang.find(y => y.ID === x.ID);
+      if (!r) { r = { ID: Math.random().toString(36).slice(2, 10), NgayTao: now(), NhanVien: u.TenDangNhap, HoTenNV: u.HoTen, DonVi: u.DonViNgan || '', AnhDon: '', GuiLuc: '', Kenh: '', SoLanGui: '0' }; db.nang.unshift(r) }
+      ['DiaChiMoi', 'DiaChiCu', 'NoiDung', 'TinNhan'].forEach(k => r[k] = String(x[k] || '').trim()); r.CapNhat = now(); save(); return Object.assign({}, r) },
+    markHeavySent(t, id, kenh, tin) { auth(t); const r = (db.nang || []).find(y => y.ID === id); if (!r) throw new Error('Không tìm thấy yêu cầu.'); r.GuiLuc = now(); r.Kenh = kenh; r.SoLanGui = String(+r.SoLanGui + 1); if (tin) r.TinNhan = tin; save(); return Object.assign({}, r) },
+    deleteHeavy(t, id) { auth(t); db.nang = (db.nang || []).filter(y => y.ID !== id); save(); return true },
+    uploadHeavyImage(t, id, x) { auth(t); const r = db.nang.find(y => y.ID === id); const fid = 'img' + Math.random().toString(36).slice(2, 9); (Mock.anh = Mock.anh || {})[fid] = String(x.data).replace(/^data:[^,]+,/, ''); r.AnhDon = [...anhIds(r), fid].join(','); save(); return Object.assign({}, r) },
+    getHeavyImage(t, id, fid) { auth(t); const d = (Mock.anh || {})[fid]; if (!d) throw new Error('Ảnh bản xem thử đã mất khi tải lại trang.'); return { id: fid, mime: 'image/jpeg', data: d } },
+    deleteHeavyImage(t, id, fid) { auth(t); const r = db.nang.find(y => y.ID === id); r.AnhDon = anhIds(r).filter(x => x !== fid).join(','); save(); return Object.assign({}, r) },
     listCustomers(t) { adm(auth(t)); return (db.customers || []).map(c => Object.assign({}, c)) },
     saveCustomer(t, c) { const u = auth(t); adm(u); db.customers = db.customers || []; if (!String(c.TenKH || '').trim()) throw new Error('Hãy nhập tên khách hàng.'); if (c.Link && !/^https?:\/\/\S+$/i.test(c.Link)) throw new Error('Link phải bắt đầu bằng http:// hoặc https:// và không có khoảng trắng.');
       let x = c.ID && db.customers.find(y => y.ID === c.ID); const data = { TenKH: c.TenKH.trim(), MaKH: c.MaKH || '', Link: c.Link || '', GhiChu: c.GhiChu || '', HienThi: c.HienThi !== false, CapNhat: now() };
