@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbymtTT9hEgd2Xoo8TW2Ks1Su_km7vCXr8O8uyssj722Swwj69nRd8KOr0RnBs5QMxJl/exec";window.DD_BUILD = "1041e05087";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbymtTT9hEgd2Xoo8TW2Ks1Su_km7vCXr8O8uyssj722Swwj69nRd8KOr0RnBs5QMxJl/exec";window.DD_BUILD = "f0df6b5bbe";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,10 +448,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.29-2';
+const APP_VERSION = '2026.12.29-3';
 const APP_DATE = '29/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại', 'Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -2005,7 +2005,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-khimpoff]'
  * Xuất: In / Lưu PDF (trình duyệt) và tải file Word (.doc). Quyền: admin; tài khoản được cấp "xem" hoặc "sửa". */
 const nangPerm = () => !!S.user && (S.user.VaiTro === 'admin' || S.user.QuyenNang !== false);
 const txkhPerm = () => !S.user ? '' : S.user.VaiTro === 'admin' ? 'sua' : (S.user.QuyenTXKH === 'xem' || S.user.QuyenTXKH === 'sua' ? S.user.QuyenTXKH : '');
-const TXKH_MAU = () => ({ Tuan: '', SoQD: '19/QĐ-BĐXTH', NgayQD: today(), DiaDanh: 'Thiệu Hóa', CapTren: 'BƯU ĐIỆN TỈNH THANH HÓA', DonVi: 'BƯU ĐIỆN XÃ THIỆU HÓA', ChucVuKy: 'GIÁM ĐỐC', NguoiKy: 'Lê Anh Tuấn',
+const TXKH_MAU = () => ({ Tuan: '', SoQD: '19/QĐ-BĐXTH', NgayQD: today(), DiaDanh: 'Thiệu Hóa', CapTren: 'BƯU ĐIỆN TỈNH THANH HÓA', DonVi: 'BƯU ĐIỆN XÃ THIỆU HÓA', ChucVuKy: 'GIÁM ĐỐC', NguoiKy: 'Lê Anh Tuấn', Le: { tren: 20, duoi: 20, trai: 30, phai: 15 },
   ThanhVien: [['Lê Anh Tuấn', '0913518323', 'Giám đốc', 'Tổ trưởng'], ['Lưu Thị Ngọc Anh', '0949788151', 'Tổ trưởng Tổ BCTT', 'Thành viên'], ['Lê Thị Thu Hà', '0916962576', 'Phó Giám đốc', 'Nhóm trưởng'], ['Nguyễn Thị Hồng', '0915042898', 'TTBH', 'Thành viên'], ['Nguyễn Thị Minh', '0916419916', 'Tổ trưởng Tổ TTBH', 'Nhóm trưởng'], ['Lê Đăng Ngọ', '0946733578', 'TTBH', 'Thành viên']].map(a => ({ HoTen: a[0], DienThoai: a[1], ChucDanh: a[2], GhiChu: a[3] })),
   KhachHang: { tieuDe: '', cotG: '', rows: [] }, TenFile: '' });
 // Tuần hiện tại theo ISO (VD 52/2026)
@@ -2022,6 +2022,8 @@ function tenKhSz(t, base = 11) {
   for (const sz of [base, 10.5, 10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5]) if (lines(sz) <= 2) return sz;
   return 6.5;
 }
+const LE_MAC = { tren: 20, duoi: 20, trai: 30, phai: 15 }; // mm, Nghị định 30/2020/NĐ-CP
+const txLe = d => { const o = {}; for (const k in LE_MAC) { const v = Number((d.Le || {})[k]); o[k] = v >= 5 && v <= 50 ? v : LE_MAC[k] } return o };
 const soVN = v => { const s = String(v ?? '').trim(); return /^-?\d+(\.\d+)?$/.test(s) && s.length < 16 && !/^0\d/.test(s) ? Number(s).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) : s };
 
 function viewTxkh() {
@@ -2031,17 +2033,20 @@ function viewTxkh() {
   const sua = q === 'sua', ro = sua ? '' : ' readonly', kh = d.KhachHang || { rows: [] };
   const weeks = (L || []).map(r => `<option value="${esc(r.Tuan)}"${r.Tuan === d.Tuan ? ' selected' : ''}>Tuần ${esc(r.Tuan)} · ${r.SoKH} KH</option>`).join('');
   const tv = (d.ThanhVien || []).map((m, i) => `<tr>${['HoTen', 'DienThoai', 'ChucDanh', 'GhiChu'].map(k => `<td><input data-txtv="${i}" data-k="${k}" value="${esc(m[k])}"${ro} aria-label="${k}"></td>`).join('')}${sua ? `<td><button class="btn sm ghost" data-txtvdel="${i}" aria-label="Xoá dòng">×</button></td>` : ''}</tr>`).join('');
-  return `${head('Phân giao TXKH BCCP tuần', `Quyết định, danh sách thành viên và khách hàng cần tiếp xúc${d.CapNhat ? ' · lưu lúc ' + esc(d.CapNhat) + ' bởi ' + esc(d.NguoiSua || '') : ''}`, `<button class="btn" data-a="txPrint">${ic('file')}In / Lưu PDF</button><button class="btn acc" data-a="txWord">${ic('down')}Tải file Word</button>`)}
+  return `${head('Phân giao TXKH BCCP tuần', `Quyết định, danh sách thành viên và khách hàng cần tiếp xúc${d.CapNhat ? ' · lưu lúc ' + esc(d.CapNhat) + ' bởi ' + esc(d.NguoiSua || '') : ''}`, `<button class="btn" data-a="txPrint">${ic('file')}In</button><button class="btn pri" data-a="txPdf">${ic('down')}Tải PDF</button><button class="btn acc" data-a="txWord">${ic('down')}Tải file Word</button>`)}
   <div class="grid2 txg"><section>
     <div class="card"><div class="ch"><span class="step">1</span><div><h2>Tuần báo cáo</h2><p>${L && L.length ? 'Chọn tuần đã lưu, hoặc tạo tuần mới' : 'Chưa có tuần nào được lưu'}</p></div></div>
       <div class="f2"><div><label for="txWeek">Tuần đã lưu</label><select id="txWeek"${L && L.length ? '' : ' disabled'}>${d._moi ? '<option value="">(tuần mới, chưa lưu)</option>' : ''}${weeks}</select></div>
       <div><label for="tx_Tuan">Tuần (số/năm)</label><input id="tx_Tuan" data-tx="Tuan" value="${esc(d.Tuan)}" placeholder="VD: 52/2026"${ro}></div></div>
+      ${L && L.length ? `<div class="txwk">${L.map(r => `<button type="button" class="nitem${r.Tuan === d.Tuan && !d._moi ? ' on' : ''}" data-txopen="${esc(r.Tuan)}"><b>Tuần ${esc(r.Tuan)}</b><small>QĐ ${esc(r.SoQD)}${r.NgayQD ? ' · ngày ' + esc(ngayNgan(r.NgayQD)) : ''} · ${r.SoKH} khách hàng</small><span>Lưu ${esc(r.CapNhat)}${r.NguoiSua ? ' · ' + esc(r.NguoiSua) : ''}</span></button>`).join('')}</div>` : ''}
       ${sua ? `<div class="row mt"><button class="btn pri" data-a="txSave">${ic('check')}Lưu báo cáo</button><button class="btn" data-a="txNew">${ic('plus')}Tuần mới</button>${!d._moi ? `<button class="btn ghost" data-a="txDel">Xoá tuần</button>` : ''}</div>` : '<p class="hint">Tài khoản chỉ có quyền xem và in báo cáo.</p>'}
     </div>
     <div class="card"><div class="ch"><span class="step">2</span><div><h2>Trang 1 · Quyết định</h2><p>Số và ngày quyết định dùng chung cho trang 2</p></div></div>
       <div class="f2"><div><label for="tx_SoQD">Số quyết định</label><input id="tx_SoQD" data-tx="SoQD" value="${esc(d.SoQD)}"${ro}></div><div><label for="tx_NgayQD">Ngày ký</label><input id="tx_NgayQD" data-tx="NgayQD" type="date" value="${esc(d.NgayQD)}"${ro}></div></div>
       <div class="f2"><div><label for="tx_CapTren">Đơn vị cấp trên</label><input id="tx_CapTren" data-tx="CapTren" value="${esc(d.CapTren)}"${ro}></div><div><label for="tx_DonVi">Đơn vị</label><input id="tx_DonVi" data-tx="DonVi" value="${esc(d.DonVi)}"${ro}></div></div>
       <div class="f3"><div><label for="tx_DiaDanh">Địa danh</label><input id="tx_DiaDanh" data-tx="DiaDanh" value="${esc(d.DiaDanh)}"${ro}></div><div><label for="tx_ChucVuKy">Chức vụ ký</label><input id="tx_ChucVuKy" data-tx="ChucVuKy" value="${esc(d.ChucVuKy)}"${ro}></div><div><label for="tx_NguoiKy">Người ký</label><input id="tx_NguoiKy" data-tx="NguoiKy" value="${esc(d.NguoiKy)}"${ro}></div></div>
+      <label>Lề trang 1–2 (mm)</label><div class="txle">${[['tren', 'Trên'], ['duoi', 'Dưới'], ['trai', 'Trái'], ['phai', 'Phải']].map(([k, n]) => `<div><small>${n}</small><input type="number" min="5" max="50" step="0.5" inputmode="decimal" data-txle="${k}" value="${txLe(d)[k]}"${ro} aria-label="Lề ${n.toLowerCase()} (mm)"></div>`).join('')}</div>
+      <p class="hint">Mặc định theo Nghị định 30/2020/NĐ-CP: trên 20, dưới 20, trái 30, phải 15 mm.${sua ? ' <button type="button" class="linkbtn" data-a="txLeMac">Đặt lại mặc định</button>' : ''}</p>
     </div>
   </section><section>
     <div class="card"><div class="ch"><span class="step">3</span><div><h2>Trang 2 · Thành viên tổ</h2><p>Kèm theo quyết định số <b id="txKem">${esc(d.SoQD)}, ngày ${esc(ngayNgan(d.NgayQD))}</b></p></div></div>
@@ -2087,7 +2092,8 @@ function txPages(d, mode) {
   ${kh.rows.length ? kh.rows.map(r => `<tr><td class="c">${e(r[0])}</td><td>${e(r[1])}</td><td${tenKhSz(r[2]) < 11 ? ` style="font-size:${tenKhSz(r[2])}pt"` : ''}>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td class="c">${e(r[5])}</td><td class="r">${e(soVN(r[6]))}</td><td>${e(r[7])}</td></tr>`).join('') : `<tr><td colspan="8" class="c i">Chưa có danh sách khách hàng. Hãy import file Excel của tuần.</td></tr>`}</table>
   <table class="ky"><tr><td></td><td><p class="c b">${e(d.ChucVuKy)}</p><p class="kyc">&nbsp;</p><p class="c b">${e(String(d.NguoiKy || '').toUpperCase())}</p></td></tr></table>`;
   if (word) return `<div class="WordSection1">${p1}${br}${p2}</div>${sec}<div class="WordSection2">${p3}</div>`;
-  return `<div class="pg port">${p1}</div><div class="pg port">${p2}</div><div class="pg land">${p3}</div>`;
+  const le = txLe(d), mm = v => (v * 96 / 25.4).toFixed(1) + 'px', pad = mode === 'print' ? '' : ` style="padding:${mm(le.tren)} ${mm(le.phai)} ${mm(le.duoi)} ${mm(le.trai)}"`;
+  return `<div class="pg port"${pad}>${p1}</div><div class="pg port"${pad}>${p2}</div><div class="pg land">${p3}</div>`;
 }
 const TX_CSS = `body{font-family:'Times New Roman',Times,serif;font-size:13pt;color:#000}
 p{margin:0 0 2pt;line-height:1.22}.c{text-align:center}.r{text-align:right}.j{text-align:justify}.b{font-weight:bold}.i{font-style:italic}.u{text-decoration:underline}.in{text-indent:1.2cm}.sp{margin-top:8pt}.sm{font-size:11pt}
@@ -2099,7 +2105,7 @@ function txDoc(d, mode) {
   const word = mode === 'word';
   const pageCss = word
     ? `@page WordSection1{size:595.3pt 841.9pt;margin:2cm 1.5cm 2cm 2.5cm}div.WordSection1{page:WordSection1}@page WordSection2{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:1.5cm 1.5cm 1.5cm 1.5cm}div.WordSection2{page:WordSection2}`
-    : `@page port{size:A4 portrait;margin:20mm 15mm 20mm 30mm}@page land{size:A4 landscape;margin:1.5cm}.pg{break-after:page}.pg:last-child{break-after:auto}.port{page:port}.land{page:land}.g tr{break-inside:avoid}`;
+    : `@page port{size:A4 portrait;margin:${txLe(d).tren}mm ${txLe(d).phai}mm ${txLe(d).duoi}mm ${txLe(d).trai}mm}@page land{size:A4 landscape;margin:1.5cm}.pg{break-after:page}.pg:last-child{break-after:auto}.port{page:port}.land{page:land}.g tr{break-inside:avoid}`;
   return `<!DOCTYPE html><html${word ? " xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'" : ' lang="vi"'}><head><meta charset="utf-8"><title>Phân giao TXKH BCCP tuần ${esc(d.Tuan || '')}</title>${word ? '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' : ''}<style>${pageCss}${TX_CSS}</style></head><body>${txPages(d, mode)}</body></html>`;
 }
 const txFileName = (d, ext) => `Phan-giao-TXKH-BCCP-tuan-${String(d.Tuan || '').replace(/\D+/g, '-').replace(/^-|-$/g, '') || 'moi'}.${ext}`;
@@ -2107,6 +2113,41 @@ function txPrint() {
   const d = S.tx; if (!d) return;
   const w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên rồi thử lại.', 1);
   w.document.open(); w.document.write(txDoc(d, 'print')); w.document.close(); w.focus(); setTimeout(() => { try { w.print() } catch (e) {} }, 400);
+}
+// Tải thẳng file PDF: vẽ từng trang A4 thành ảnh (trang 3 tự chia nhiều trang ngang, lặp lại dòng tiêu đề bảng)
+const loadJs = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => ok() ? res() : rej(new Error('Không tải được ' + src)); sc.onerror = () => rej(new Error('Không tải được thư viện tạo PDF. Kiểm tra mạng rồi thử lại.')); document.head.appendChild(sc) });
+async function txPdf() {
+  const d = S.tx; if (!d) return;
+  toast('Đang tạo file PDF…');
+  try {
+    await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas);
+    await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js', () => window.jspdf && window.jspdf.jsPDF);
+    const box = document.createElement('div'); box.className = 'txpv txoff'; box.innerHTML = txPages(d, 'pdf'); document.body.appendChild(box);
+    try {
+      const pages = [...box.querySelectorAll('.pg')], land = pages.find(p => p.classList.contains('land'));
+      txSplit(land, 794);
+      const doc = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+      const all = [...box.querySelectorAll('.pg')];
+      for (let i = 0; i < all.length; i++) {
+        const pg = all[i], isL = pg.classList.contains('land'), W = isL ? 297 : 210, H = isL ? 210 : 297;
+        const cv = await window.html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', logging: false });
+        if (i) doc.addPage('a4', isL ? 'l' : 'p');
+        const h = cv.height * W / cv.width; doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, h > H ? W * H / h : W, Math.min(h, H));
+      }
+      doc.save(txFileName(d, 'pdf'));
+      toast('Đã tải file PDF (' + all.length + ' trang).', 'info');
+    } finally { box.remove() }
+  } catch (e) { toast(String(e.message || e), 1) }
+}
+// Chia trang ngang dài thành nhiều trang cao H px, mỗi trang lặp lại 2 dòng tiêu đề bảng
+function txSplit(pg, H) {
+  if (!pg || pg.offsetHeight <= H + 1) return;
+  const tb = pg.querySelector('table.g'), rows = [...tb.querySelectorAll('tr')], hd = rows.slice(0, 2), body = rows.slice(2), ky = tb.nextElementSibling;
+  if (ky) ky.remove(); body.forEach(r => r.remove());
+  let cur = pg, t = tb;
+  const mk = () => { const n = document.createElement('div'); n.className = 'pg land'; const nt = tb.cloneNode(false); hd.forEach(r => nt.appendChild(r.cloneNode(true))); n.appendChild(nt); cur.after(n); cur = n; t = nt };
+  for (const r of body) { t.appendChild(r); if (cur.offsetHeight > H + 1 && t.querySelectorAll('tr').length > 3) { r.remove(); mk(); t.appendChild(r) } }
+  if (ky) { cur.appendChild(ky); if (cur.offsetHeight > H + 1) { ky.remove(); mk(); t.remove(); cur.appendChild(ky) } }
 }
 function txWord() {
   const d = S.tx; if (!d) return;
@@ -2137,11 +2178,13 @@ function txDocx(d) {
   const cell = (w, body, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge${o.vm === 'start' ? ' w:val="restart"' : ''}/>` : ''}<w:vAlign w:val="${o.top ? 'top' : 'center'}"/></w:tcPr>${body || '<w:p/>'}</w:tc>`;
   const tbl = (ws, rows, border, hdr = 0) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('') + '</w:tblBorders>' : ''}<w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r, i) => `<w:tr>${i < hdr ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${r}</w:tr>`).join('')}</w:tbl>`;
   const kh = d.KhachHang || { rows: [] }, ten = tenDonVi(d), c = { al: 'center' }, j = { al: 'both', ind: 1 };
-  const W1 = 9355; // khổ dọc: 210mm - 30mm - 15mm (lề theo Nghị định 30/2020/NĐ-CP)
-  const head = tbl([3800, 5555], [cell(3800, P(d.CapTren, Object.assign({ sz: 12 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1 }, c)) + P('Số: ' + d.SoQD, Object.assign({ sz: 12, bf: 120 }, c))) +
-    cell(5555, P('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', Object.assign({ sz: 12, b: 1 }, c)) + P('Độc lập – Tự do – Hạnh phúc', Object.assign({ sz: 13, b: 1, u: 1 }, c)) + P(ngayDai(d.NgayQD, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 120 }, c)))]);
+  const le = txLe(d), tw = v => Math.round(v * 56.6929);
+  const W1 = tw(210 - le.trai - le.phai), sc = a => { const t = a.reduce((x, y) => x + y, 0); const r = a.map(v => Math.floor(v * W1 / t)); r[r.length - 1] += W1 - r.reduce((x, y) => x + y, 0); return r };
+  const wh = sc([3800, 5555]), wk = sc([4677, 4678]);
+  const head = tbl(wh, [cell(wh[0], P(d.CapTren, Object.assign({ sz: 12 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1 }, c)) + P('Số: ' + d.SoQD, Object.assign({ sz: 12, bf: 120 }, c))) +
+    cell(wh[1], P('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', Object.assign({ sz: 12, b: 1 }, c)) + P('Độc lập – Tự do – Hạnh phúc', Object.assign({ sz: 13, b: 1, u: 1 }, c)) + P(ngayDai(d.NgayQD, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 120 }, c)))]);
   const dieu2 = ['- Là bộ phận trực thuộc doanh nghiệp cung cấp dịch vụ bưu chính, đảm nhiệm vai trò cầu nối giữa khách hàng và Bưu điện.', '- Xử lý yêu cầu, giải đáp thắc mắc và hỗ trợ khách hàng trong quá trình sử dụng dịch vụ bưu chính, chuyển phát nhanh.', '- Chịu trách nhiệm hỗ trợ, tổng hợp kết quả rà soát khách hàng tại từng địa bàn do đơn vị phân công phụ trách theo định kỳ hàng tuần.', '- Chịu trách nhiệm tổng hợp kết quả rà soát khách hàng, ký hợp đồng; báo cáo Giám đốc đơn vị định kỳ hàng tuần, hàng tháng.', '- Chịu trách nhiệm về việc thực hiện kế hoạch của Nhân viên bán hàng tại địa bàn được giao phụ trách trước Giám đốc đơn vị.'];
-  const ky = (left, name) => tbl([4677, 4678], [cell(4677, left, { top: 1 }) + cell(4678, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(name, Object.assign({ b: 1 }, c)), { top: 1 })]);
+  const ky = (left, name) => tbl(wk, [cell(wk[0], left, { top: 1 }) + cell(wk[1], P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(name, Object.assign({ b: 1 }, c)), { top: 1 })]);
   const p1 = head + P('QUYẾT ĐỊNH', Object.assign({ b: 1, bf: 280 }, c)) + P('(Về việc phân giao TXKH BCCP tuần)', Object.assign({ i: 1 }, c)) + P(`${d.ChucVuKy} ${String(d.DonVi || '').toUpperCase()}`, Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
     ['Căn cứ Quyết định số 536/QĐ-TCCB ngày 18/05/2017 của Tổng Giám đốc TCT Bưu chính Việt Nam. V/v Thành lập Bưu điện huyện Thiệu Hóa đơn vị kinh tế trực thuộc Bưu điện tỉnh Thanh Hóa;', 'Căn cứ chức năng nhiệm vụ, quyền hạn được Giám đốc Bưu điện tỉnh giao cho Giám đốc các Bưu điện huyện, thị, Thành phố;', 'Căn cứ kế hoạch tiếp xúc TXKH BCCP tuần;', 'Căn cứ nhu cầu công tác và khả năng cán bộ.'].map(t => P(t, Object.assign({ i: 1 }, j))).join('') +
     P('QUYẾT ĐỊNH:', Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
@@ -2149,11 +2192,11 @@ function txDocx(d) {
     P([{ t: 'Điều 2: ', b: 1 }, { t: 'Chức năng, nhiệm vụ của Tổ TXKH BCCP:' }], j) + dieu2.map(t => P(t, j)).join('') +
     P([{ t: 'Điều 3: ', b: 1 }, { t: 'Quyết định này có hiệu lực thi hành kể từ ngày ký ban hành; Các ông (bà) Tổ trưởng các tổ sản xuất trực thuộc và các ông (bà) có tên nêu tại Điều 1 chịu trách nhiệm thi hành quyết định này ./.' }], j) +
     ky(P('Nơi nhận:', { b: 1, i: 1, sz: 12 }) + ['- Như điều 3 (Để th/hiện);', '- Bưu điện tỉnh (Để b/cáo);', '- Lưu đơn vị.'].map(t => P(t, { sz: 11, af: 0 })).join(''), d.NguoiKy);
-  const w2 = [680, 2620, 1650, 2655, 1750];
+  const w2 = sc([680, 2620, 1650, 2655, 1750]);
   const p2 = P('DANH SÁCH THÀNH VIÊN TỔ TXKH DỊCH VỤ BCCP', Object.assign({ b: 1, bf: 120, pbb: 1 }, c)) + P(`(Kèm theo quyết định số ${d.SoQD}, ngày ${ngayNgan(d.NgayQD)})`, Object.assign({ i: 1, af: 200 }, c)) +
     tbl(w2, [['TT', 'Họ và tên', 'Điện thoại', 'Chức danh, bộ phận công tác', 'Ghi chú'].map((t, k) => cell(w2[k], P(t, Object.assign({ b: 1, af: 0 }, c)))).join(''),
       ...(d.ThanhVien || []).map((m, i) => [String(i + 1), m.HoTen, m.DienThoai, m.ChucDanh, m.GhiChu].map((t, k) => cell(w2[k], P(t, { al: k === 0 || k === 2 ? 'center' : 'left', af: 0 }))).join(''))], 1, 1);
-  const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
+  const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(le.tren)}" w:right="${tw(le.phai)}" w:bottom="${tw(le.duoi)}" w:left="${tw(le.trai)}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
   const w3 = [560, 1420, 2500, 3100, 1800, 1300, 1400, 2056], s3 = { sz: 11, af: 0, ln: 240 };
   const tieu = kh.tieuDe || `DANH SÁCH KHÁCH HÀNG DỊCH VỤ BCCP CẦN TIẾP XÚC TUẦN ${d.Tuan || ''}`;
   const p3 = tbl([5000, 9136], [cell(5000, P(d.CapTren, Object.assign({ b: 1, af: 0 }, c)) + P(d.DonVi, Object.assign({ b: 1, u: 1 }, c))) + cell(9136, '')]) + P(tieu, Object.assign({ b: 1, bf: 200, af: 160 }, c)) +
@@ -2221,7 +2264,9 @@ const TX_PV_CSS = TX_CSS.replace(/(^|})\s*([^{}@]+)\{/g, (m, a, sel) => a + sel.
 document.head.insertAdjacentHTML('beforeend', `<style>${TX_PV_CSS}
 .txpv{background:#e5e7eb;border-radius:10px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
 .txpv .pg{background:#fff;color:#000;font-family:'Times New Roman',Times,serif;font-size:13pt;box-shadow:0 2px 10px rgba(0,0,0,.18);box-sizing:border-box}
+.txoff{position:fixed;left:-20000px;top:0;display:block;padding:0;background:#fff}.txoff .pg{box-shadow:none;margin:0}.txoff .pg.land{min-height:0;height:auto}
 .txpv .pg.port{width:794px;min-height:1123px;padding:76px 57px 76px 113px}.txpv .pg.land{width:1123px;min-height:794px;padding:57px}
+.txle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.txle small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.txwk{display:grid;gap:8px;margin-top:12px;max-height:300px;overflow:auto}
 .txtv{width:100%;border-collapse:collapse}.txtv th{font-size:12.5px;text-align:left;color:var(--mut);padding:4px}.txtv td{padding:3px}.txtv input{min-width:120px}
 </style>`);
 document.addEventListener('input', e => {
@@ -2229,6 +2274,7 @@ document.addEventListener('input', e => {
   if (t.dataset.tx) { S.tx[t.dataset.tx] = t.value; S.tx._sua = true; if (t.dataset.tx === 'SoQD' || t.dataset.tx === 'NgayQD') { const k = $('txKem'); if (k) k.textContent = `${S.tx.SoQD}, ngày ${ngayNgan(S.tx.NgayQD)}` } txPv() }
   if (t.dataset.txtv !== undefined) { S.tx.ThanhVien[+t.dataset.txtv][t.dataset.k] = t.value; S.tx._sua = true; txPv() }
   if (t.dataset.txkh) { S.tx.KhachHang[t.dataset.txkh] = t.value; S.tx._sua = true; txPv() }
+  if (t.dataset.txle) { S.tx.Le = Object.assign(txLe(S.tx), { [t.dataset.txle]: Number(t.value) }); S.tx._sua = true; txPv() }
 });
 document.addEventListener('change', e => {
   const t = e.target; if (S.view !== 'txkh') return;
@@ -2238,10 +2284,13 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   if (S.view !== 'txkh') return;
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, x = S.tx;
+  if (d.txopen) { if (x && x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn mở tuần khác?')) return; S.tx = null; render(); return txLoad(d.txopen) }
   if (d.txtvdel !== undefined) { x.ThanhVien.splice(+d.txtvdel, 1); x._sua = true; return render() }
   switch (d.a) {
     case 'txPrint': return txPrint();
     case 'txWord': return txWord();
+    case 'txPdf': b.disabled = true; try { await txPdf() } finally { b.disabled = false } return;
+    case 'txLeMac': x.Le = Object.assign({}, LE_MAC); x._sua = true; return render();
     case 'txTvAdd': x.ThanhVien.push({ HoTen: '', DienThoai: '', ChucDanh: '', GhiChu: 'Thành viên' }); x._sua = true; render(); { const ins = document.querySelectorAll('[data-txtv][data-k=HoTen]'); if (ins.length) ins[ins.length - 1].focus() } return;
     case 'txSave': b.disabled = true; try { const r = await call('saveTXKH', x); S.tx = Object.assign(TXKH_MAU(), r); S.txList = await call('listTXKH'); toast('Đã lưu báo cáo tuần ' + r.Tuan); render() } catch (e) {} finally { b.disabled = false } return;
     case 'txNew': { if (x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn tạo tuần mới?')) return; const n = Object.assign(TXKH_MAU(), JSON.parse(JSON.stringify(x)), { Tuan: tuanNay(), NgayQD: today(), KhachHang: { tieuDe: '', cotG: '', rows: [] }, TenFile: '', CapNhat: '', NguoiSua: '', _moi: true, _sua: false }); S.tx = n; render(); toast('Tuần mới: giữ thành viên và số quyết định của tuần trước. Hãy import file Excel tuần này.', 'info'); return }
