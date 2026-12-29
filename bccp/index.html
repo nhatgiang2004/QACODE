@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzPSg6m7P6qPe0mzqz4CzbM4ffpJqW9frRjJPHRP7qn-hKfX2nkWnu2G_yY4jdoFAWe/exec";window.DD_BUILD = "f564703011";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbzPSg6m7P6qPe0mzqz4CzbM4ffpJqW9frRjJPHRP7qn-hKfX2nkWnu2G_yY4jdoFAWe/exec";window.DD_BUILD = "e82a8e0ea1";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,10 +448,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.29-8';
+const APP_VERSION = '2026.12.29-9';
 const APP_DATE = '29/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được', 'Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)', 'Phân giao TXKH trang 3: sửa lỗi không đổi được độ rộng cột; kéo mép phải tiêu đề cột bằng chuột để đổi độ rộng', 'Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề', 'Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3', 'Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu', 'Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại', 'Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Phân giao TXKH: bảng thành viên trang 2 cũng chỉnh được cột (tên, độ rộng, kéo mép, căn lề, thứ tự, ẩn, thêm/xoá) và thêm/xoá dòng; chỉnh bảng trang nào chỉ đổi trang đó', 'Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được', 'Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)', 'Phân giao TXKH trang 3: sửa lỗi không đổi được độ rộng cột; kéo mép phải tiêu đề cột bằng chuột để đổi độ rộng', 'Phân giao TXKH trang 3: sửa trực tiếp trên bản xem trước — bấm vào ô để sửa nội dung, tiêu đề, tên cột; thêm/xoá dòng, thêm/xoá/ẩn cột, đổi thứ tự, độ rộng, căn lề', 'Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3', 'Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu', 'Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại', 'Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -2032,6 +2032,11 @@ function txCols(kh) {
   let c = Array.isArray(kh.cot) && kh.cot.length ? kh.cot : COT_MAC().map(x => x.k === 6 && kh.cotG ? Object.assign(x, { ten: kh.cotG }) : x);
   return c.map(x => ({ k: +x.k || 0, ten: String(x.ten ?? ''), rong: Math.max(1, +x.rong || 8), canh: ['left', 'center', 'right'].includes(x.canh) ? x.canh : 'left', an: !!x.an, nhom: !!x.nhom, gon: !!x.gon, so: !!x.so }));
 }
+// Cột bảng thành viên trang 2 (k: tên trường trong ThanhVien; TT tự đánh số)
+function tvCols(d) {
+  const N = txND(d), c = Array.isArray(d.TVcot) && d.TVcot.length ? d.TVcot : [{ k: 'TT', ten: N.tvh1, rong: 7, canh: 'center' }, { k: 'HoTen', ten: N.tvh2, rong: 28 }, { k: 'DienThoai', ten: N.tvh3, rong: 18, canh: 'center' }, { k: 'ChucDanh', ten: N.tvh4, rong: 29 }, { k: 'GhiChu', ten: N.tvh5, rong: 18 }];
+  return c.map(x => ({ k: String(x.k), ten: String(x.ten ?? ''), rong: Math.max(1, +x.rong || 8), canh: ['left', 'center', 'right'].includes(x.canh) ? x.canh : 'left', an: !!x.an, gon: !!x.gon }));
+}
 const txVis = kh => txCols(kh).filter(c => !c.an);
 // Tiêu đề bảng: cột thường gộp 2 dòng; các cột "nhóm" liền nhau chung 1 ô tiêu đề nhóm ở dòng trên
 function txHeadPlan(V) { const g = []; V.forEach((c, i) => { if (c.nhom && g.length && g[g.length - 1].nhom) g[g.length - 1].cols.push(i); else g.push({ nhom: c.nhom, cols: [i] }) }); return { g, two: V.some(c => c.nhom) } }
@@ -2060,7 +2065,8 @@ function viewTxkh() {
   if (!d) return head('Phân giao TXKH BCCP tuần', 'Đang tải báo cáo…');
   const sua = q === 'sua', ro = sua ? '' : ' readonly', kh = d.KhachHang || { rows: [] };
   const weeks = (L || []).map(r => `<option value="${esc(r.Tuan)}"${r.Tuan === d.Tuan ? ' selected' : ''}>Tuần ${esc(r.Tuan)} · ${r.SoKH} KH</option>`).join('');
-  const tv = (d.ThanhVien || []).map((m, i) => `<tr>${['HoTen', 'DienThoai', 'ChucDanh', 'GhiChu'].map(k => `<td><input data-txtv="${i}" data-k="${k}" value="${esc(m[k])}"${ro} aria-label="${k}"></td>`).join('')}${sua ? `<td><button class="btn sm ghost" data-txtvdel="${i}" aria-label="Xoá dòng">×</button></td>` : ''}</tr>`).join('');
+  const TVc = tvCols(d).filter(c => !c.an && c.k !== 'TT');
+  const tv = (d.ThanhVien || []).map((m, i) => `<tr>${TVc.map(c => c.k).map(k => `<td><input data-txtv="${i}" data-k="${k}" value="${esc(m[k])}"${ro} aria-label="${k}"></td>`).join('')}${sua ? `<td><button class="btn sm ghost" data-txtvdel="${i}" aria-label="Xoá dòng">×</button></td>` : ''}</tr>`).join('');
   return `${head('Phân giao TXKH BCCP tuần', `Quyết định, danh sách thành viên và khách hàng cần tiếp xúc${d.CapNhat ? ' · lưu lúc ' + esc(d.CapNhat) + ' bởi ' + esc(d.NguoiSua || '') : ''}`, `<button class="btn" data-a="txPrint">${ic('file')}In</button><button class="btn pri" data-a="txPdf">${ic('down')}Tải PDF</button><button class="btn acc" data-a="txWord">${ic('down')}Tải file Word</button>`)}
   <div class="card txwkc"><div class="ch"><span class="step">${ic('list', 'width:16px;height:16px')}</span><div><h2>Danh sách các tuần đã lưu</h2><p>${L ? (L.length ? `${L.length} tuần · bấm vào tuần để mở lại` : '') : 'Đang tải…'}</p></div></div>
     ${S.txErr ? `<div class="note bad" style="margin:0">${ic('alert')}<span>Không tải được danh sách tuần: ${esc(S.txErr)}</span></div>`
@@ -2081,7 +2087,7 @@ function viewTxkh() {
     </div>
   </section><section>
     <div class="card"><div class="ch"><span class="step">3</span><div><h2>Trang 2 · Thành viên tổ</h2><p>Kèm theo quyết định số <b id="txKem">${esc(d.SoQD)}, ngày ${esc(ngayNgan(d.NgayQD))}</b></p></div></div>
-      <div class="scroll"><table class="txtv"><thead><tr><th>Họ và tên</th><th>Điện thoại</th><th>Chức danh, bộ phận</th><th>Ghi chú</th>${sua ? '<th></th>' : ''}</tr></thead><tbody>${tv}</tbody></table></div>
+      <div class="scroll"><table class="txtv"><thead><tr>${TVc.map(c => `<th>${esc(c.ten)}</th>`).join('')}${sua ? '<th></th>' : ''}</tr></thead><tbody>${tv}</tbody></table></div>
       ${sua ? `<button class="linkbtn" data-a="txTvAdd">${ic('plus', 'width:15px;height:15px')}Thêm thành viên</button>` : ''}
     </div>
     <div class="card"><div class="ch"><span class="step">4</span><div><h2>Trang 3 · Khách hàng cần tiếp xúc</h2><p>${kh.rows.length ? `${kh.rows.length} khách hàng${d.TenFile ? ' · từ file ' + esc(d.TenFile) : ''}` : 'Chưa có danh sách: import file Excel của tuần'}</p></div></div>
@@ -2110,17 +2116,18 @@ function txPages(d, mode) {
   ${ND_D2.map((x, i) => n('d2_' + i, 'p', 'j in')).join('')}
   <p class="j in"><b>${n('d3t')}</b> ${n('d3')}</p>
   <table class="ky"><tr><td>${n('nn', 'p', 'b i')}${n('nn1', 'p', 'sm')}${n('nn2', 'p', 'sm')}${n('nn3', 'p', 'sm')}</td><td>${f('ChucVuKy', 'p', 'c b')}<p class="kyc">&nbsp;</p>${f('NguoiKy', 'p', 'c b')}</td></tr></table>`;
-  const tc = (i, k, cl = '') => `<td${cl ? ` class="${cl}"` : ''}${ce0(`data-txm="${i},${k}"`)}>${e((d.ThanhVien[i] || {})[k])}</td>`;
+  const V2 = tvCols(d).filter(c => !c.an), tw2 = V2.reduce((a, x) => a + x.rong, 0), sel0 = S.txSel || {}, cl2 = c => c.canh === 'center' ? 'c' : c.canh === 'right' ? 'r' : '';
+  const td2 = (c, m, i) => c.k === 'TT' ? `<td class="c">${i + 1}</td>` : (() => { const v = String(m[c.k] ?? ''), sz = c.gon ? tenKhSz(v, 165 * c.rong / tw2 - 2, 12) : 12; return `<td class="${cl2(c)}${ed0 && sel0.t === 2 && sel0.r === i ? ' txrow' : ''}"${sz < 12 ? ` style="font-size:${sz}pt"` : ''}${ce0(`data-txm="${i},${c.k}"`)}>${e(v)}</td>` })();
   const p2 = `${n('tv', 'p', 'c b tt1')}<p class="c i">(Kèm theo quyết định số ${e(d.SoQD)}, ngày ${e(ngayNgan(d.NgayQD))})</p>
-  <table class="g"><tr><th style="width:7%">${n('tvh1')}</th><th style="width:28%">${n('tvh2')}</th><th style="width:18%">${n('tvh3')}</th><th style="width:29%">${n('tvh4')}</th><th>${n('tvh5')}</th></tr>
-  ${(d.ThanhVien || []).map((m, i) => `<tr><td class="c">${i + 1}</td>${tc(i, 'HoTen')}${tc(i, 'DienThoai', 'c')}${tc(i, 'ChucDanh')}${tc(i, 'GhiChu')}</tr>`).join('')}</table>`;
+  <table class="g tvb"><colgroup>${V2.map(c => `<col style="width:${(c.rong / tw2 * 100).toFixed(2)}%">`).join('')}</colgroup><tr>${V2.map(c => `<th class="${ed0 && sel0.t === 2 && sel0.c === c.k ? 'txon' : ''}"${ce0(`data-txh="${c.k}" data-tb="2"`)}>${e(c.ten)}</th>`).join('')}</tr>
+  ${(d.ThanhVien || []).map((m, i) => `<tr>${V2.map(c => td2(c, m, i)).join('')}</tr>`).join('')}</table>`;
   const tieu = kh.tieuDe || `DANH SÁCH KHÁCH HÀNG DỊCH VỤ BCCP CẦN TIẾP XÚC TUẦN ${d.Tuan || ''}`;
   const V = txVis(kh), H3 = txHeadPlan(V), ed = mode === 'pv' && txkhPerm() === 'sua', tw3 = V.reduce((a, x) => a + x.rong, 0);
   const ce = (attr) => ed ? ` contenteditable="true" spellcheck="false" ${attr}` : '';
   const sel = S.txSel || {}, cls = c => c.canh === 'center' ? 'c' : c.canh === 'right' ? 'r' : '';
-  const th1 = H3.g.map(g => g.nhom ? `<th colspan="${g.cols.length}"${ce('data-txg="1"')}>${e(kh.nhom ?? NHOM_MAC)}</th>` : `<th${H3.two ? ' rowspan="2"' : ''} style="width:${(V[g.cols[0]].rong / tw3 * 100).toFixed(2)}%"${ce(`data-txh="${V[g.cols[0]].k}"`)} class="${ed && sel.c === V[g.cols[0]].k ? 'txon' : ''}">${e(V[g.cols[0]].ten)}</th>`).join('');
-  const th2 = H3.two ? `<tr>${V.filter(c => c.nhom).map(c => `<th style="width:${(c.rong / tw3 * 100).toFixed(2)}%"${ce(`data-txh="${c.k}"`)} class="${ed && sel.c === c.k ? 'txon' : ''}">${e(c.ten)}</th>`).join('')}</tr>` : '';
-  const td = (c, r, i) => { const v = cellVal(c, r), sz = c.gon ? tenKhSz(v, colW(d, V, c)) : 11; return `<td class="${cls(c)}${ed && sel.r === i ? ' txrow' : ''}"${sz < 11 ? ` style="font-size:${sz}pt"` : ''}${ce(`data-txc="${i},${c.k}"`)}>${e(v)}</td>` };
+  const th1 = H3.g.map(g => g.nhom ? `<th colspan="${g.cols.length}"${ce('data-txg="1"')}>${e(kh.nhom ?? NHOM_MAC)}</th>` : `<th${H3.two ? ' rowspan="2"' : ''} style="width:${(V[g.cols[0]].rong / tw3 * 100).toFixed(2)}%"${ce(`data-txh="${V[g.cols[0]].k}"`)} class="${ed && sel.t !== 2 && sel.c === V[g.cols[0]].k ? 'txon' : ''}">${e(V[g.cols[0]].ten)}</th>`).join('');
+  const th2 = H3.two ? `<tr>${V.filter(c => c.nhom).map(c => `<th style="width:${(c.rong / tw3 * 100).toFixed(2)}%"${ce(`data-txh="${c.k}"`)} class="${ed && sel.t !== 2 && sel.c === c.k ? 'txon' : ''}">${e(c.ten)}</th>`).join('')}</tr>` : '';
+  const td = (c, r, i) => { const v = cellVal(c, r), sz = c.gon ? tenKhSz(v, colW(d, V, c)) : 11; return `<td class="${cls(c)}${ed && sel.t !== 2 && sel.r === i ? ' txrow' : ''}"${sz < 11 ? ` style="font-size:${sz}pt"` : ''}${ce(`data-txc="${i},${c.k}"`)}>${e(v)}</td>` };
   const p3 = `<p class="b c3">${e(d.CapTren)}</p><p class="b u c3">${e(d.DonVi)}</p><p class="c b tt1"${ce('data-txt="1"')}>${e(tieu)}</p>
   <table class="g k"><colgroup>${V.map(c => `<col style="width:${(c.rong / tw3 * 100).toFixed(2)}%">`).join('')}</colgroup><tr>${th1}</tr>${th2}
   ${kh.rows.length ? kh.rows.map((r, i) => `<tr>${V.map(c => td(c, r, i)).join('')}</tr>`).join('') : `<tr><td colspan="${V.length}" class="c i">Chưa có danh sách khách hàng. Hãy import file Excel của tuần${ed ? ' hoặc bấm “Thêm dòng”' : ''}.</td></tr>`}</table>
@@ -2135,7 +2142,7 @@ p{margin:0 0 2pt;line-height:1.22}.c{text-align:center}.r{text-align:right}.j{te
 .tt1{margin-top:12pt;font-size:13.5pt}.tt2{margin:6pt 0 5pt}.hd p{font-size:12pt}.c3{width:9cm;text-align:center;margin:0}
 table{border-collapse:collapse;width:100%}.hd td{vertical-align:top;padding:0}.hd td:first-child{width:40%}.ky{margin-top:10pt}.ky td{vertical-align:top;width:50%;padding:0}.kyc{height:50pt}
 .g{margin-top:10pt}.g th,.g td{border:1px solid #000;padding:3pt 4pt;vertical-align:middle;font-size:12pt}.g th{font-weight:bold;text-align:center}
-.g.k{table-layout:fixed}.g.k th,.g.k td{font-size:11pt;padding:2pt 3pt;overflow-wrap:anywhere}`;
+.g.k,.g.tvb{table-layout:fixed}.g.tvb td,.g.tvb th{overflow-wrap:anywhere;white-space:normal}.g.k th,.g.k td{font-size:11pt;padding:2pt 3pt;overflow-wrap:anywhere}`;
 function txDoc(d, mode) {
   const word = mode === 'word';
   const pageCss = word
@@ -2240,10 +2247,10 @@ function txDocx(d) {
     P([{ t: N.d2t + ' ', b: 1 }, { t: N.d2 }], j) + ND_D2.map((x, i) => P(N['d2_' + i], j)).join('') +
     P([{ t: N.d3t + ' ', b: 1 }, { t: N.d3 }], j) +
     ky(P(N.nn, { b: 1, i: 1, sz: 12 }) + ['nn1', 'nn2', 'nn3'].map(k => P(N[k], { sz: 11, af: 0 })).join(''), d.NguoiKy);
-  const w2 = sc([680, 2620, 1650, 2655, 1750]);
+  const V2 = tvCols(d).filter(x => !x.an), w2 = sc(V2.map(x => x.rong)), tw2 = V2.reduce((a, x) => a + x.rong, 0);
   const p2 = P(N.tv, Object.assign({ b: 1, bf: 120, pbb: 1 }, c)) + P(`(Kèm theo quyết định số ${d.SoQD}, ngày ${ngayNgan(d.NgayQD)})`, Object.assign({ i: 1, af: 200 }, c)) +
-    tbl(w2, [['tvh1', 'tvh2', 'tvh3', 'tvh4', 'tvh5'].map((t, k) => cell(w2[k], P(N[t], Object.assign({ b: 1, af: 0 }, c)))).join(''),
-      ...(d.ThanhVien || []).map((m, i) => [String(i + 1), m.HoTen, m.DienThoai, m.ChucDanh, m.GhiChu].map((t, k) => cell(w2[k], P(t, { al: k === 0 || k === 2 ? 'center' : 'left', af: 0 }))).join(''))], 1, 1);
+    tbl(w2, [V2.map((x, k) => cell(w2[k], P(x.ten, Object.assign({ b: 1, af: 0 }, c)))).join(''),
+      ...(d.ThanhVien || []).map((m, i) => V2.map((x, k) => { const v = x.k === 'TT' ? String(i + 1) : String(m[x.k] ?? ''); return cell(w2[k], P(v, Object.assign({ al: x.canh, af: 0 }, x.gon ? { sz: tenKhSz(v, 165 * x.rong / tw2 - 2, 12) } : {}))) }).join(''))], 1, 1);
   const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(le.tren)}" w:right="${tw(le.phai)}" w:bottom="${tw(le.duoi)}" w:left="${tw(le.trai)}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
   const l3 = txLe3(d), W3 = tw(297 - l3.trai - l3.phai), sc3 = a => { const t = a.reduce((x, y) => x + y, 0); const r = a.map(v => Math.floor(v * W3 / t)); r[r.length - 1] += W3 - r.reduce((x, y) => x + y, 0); return r };
   const V3 = txVis(kh), H3 = txHeadPlan(V3), w3 = sc3(V3.map(c => c.rong)), wt3 = sc3([5000, 9136]), wy3 = sc3([7068, 7068]), s3 = { sz: 11, af: 0, ln: 240 };
@@ -2310,34 +2317,41 @@ async function txLoad(tuan) {
 
 /* ---- Sửa trực tiếp trên bản xem trước ---- */
 const txMat = kh => (kh.cot = txCols(kh));
+// Bảng đang chỉnh: 3 = khách hàng (trang 3), 2 = thành viên (trang 2)
+function txTb(t) {
+  const d = S.tx;
+  if (t === 2) return { t, C: tvCols(d), set: C => d.TVcot = C, rows: d.ThanhVien || (d.ThanhVien = []), key: v => String(v), blank: () => ({}), newK: C => 'c' + (Math.max(4, ...C.map(c => +String(c.k).replace(/\D/g, '') || 0)) + 1), gonDef: 0 };
+  const kh = d.KhachHang || (d.KhachHang = { rows: [] }), C = txCols(kh);
+  return { t: 3, C, set: C => kh.cot = C, rows: kh.rows, key: v => +v, blank: () => Array(Math.max(8, ...C.map(c => c.k + 1))).fill(''), newK: C => Math.max(...C.map(c => c.k), ...kh.rows.map(r => r.length - 1)) + 1, kh };
+}
 function txBar() {
-  const d = S.tx; if (!d) return ''; const kh = d.KhachHang || (d.KhachHang = { rows: [] }), sel = S.txSel || {}, C = txCols(kh), hid = C.filter(c => c.an);
+  const d = S.tx; if (!d) return ''; const sel = S.txSel || {}, T = txTb(sel.t === 2 ? 2 : 3), C = T.C, hid = C.filter(c => c.an), tn = T.t === 2 ? 'trang 2' : 'trang 3';
   const b = (op, t, tip, on) => `<button type="button" class="btn sm${on ? ' pri' : ''}" data-txop="${op}" title="${tip || t}">${t}</button>`;
-  const col = sel.c != null ? C.find(c => c.k === sel.c) : null;
-  return `<div class="txb1">${ic('file', 'width:15px;height:15px')}<span>${col || sel.r != null ? '' : 'Bấm vào chữ bất kỳ trên 3 trang để sửa. Bấm vào một ô trong bảng trang 3 để thêm, xoá dòng hoặc chỉnh cột. Kéo mép phải tiêu đề cột để đổi độ rộng.'}</span>
-    ${sel.r != null ? `<b>Dòng ${sel.r + 1}:</b>${b('rowAdd', '+ Dòng dưới', 'Thêm 1 dòng bên dưới')}${b('rowDel', 'Xoá dòng')}` : b('rowAdd', '+ Thêm dòng', 'Thêm 1 dòng cuối bảng')}${b('renum', 'Đánh lại TT', 'Đánh lại số thứ tự 1, 2, 3…')}</div>
-    ${col ? `<div class="txb1"><b>Cột “${esc(col.ten || '(trống)')}”:</b>${b('left', '◀', 'Chuyển cột sang trái')}${b('right', '▶', 'Chuyển cột sang phải')}${b('narrow', '− Hẹp', 'Thu hẹp cột')}<span class="txw">${Math.round(col.rong / C.filter(c => !c.an).reduce((a, c) => a + c.rong, 0) * 1000) / 10}%</span>${b('wide', '+ Rộng', 'Nới rộng cột')}${b('al:left', 'Trái', 'Căn trái', col.canh === 'left')}${b('al:center', 'Giữa', 'Căn giữa', col.canh === 'center')}${b('al:right', 'Phải', 'Căn phải', col.canh === 'right')}${b('nhom', 'Nhóm', 'Nằm dưới dòng tiêu đề nhóm', col.nhom)}${b('gon', 'Gọn 2 dòng', 'Chữ dài tự thu nhỏ cho vừa 2 dòng', col.gon)}${b('so', '1.234', 'Hiện dạng số có dấu chấm', col.so)}${b('hide', 'Ẩn cột')}${b('delcol', 'Xoá cột')}${b('addcol', '+ Cột bên phải')}</div>` : ''}
-    ${hid.length ? `<div class="txb1"><b>Cột đang ẩn:</b>${hid.map(c => b('show:' + c.k, esc(c.ten || '(trống)'), 'Hiện lại cột này')).join('')}</div>` : ''}`;
+  const col = sel.c != null ? C.find(c => c.k === sel.c) : null, tot = C.filter(c => !c.an).reduce((a, c) => a + c.rong, 0);
+  return `<div class="txb1">${ic('file', 'width:15px;height:15px')}<span>${col || sel.r != null ? `<b>Bảng ${tn}</b>` : 'Bấm vào chữ bất kỳ trên 3 trang để sửa. Bấm vào ô của bảng trang 2 hoặc trang 3 để thêm, xoá dòng hoặc chỉnh cột của bảng đó. Kéo mép phải tiêu đề cột để đổi độ rộng.'}</span>
+    ${sel.r != null ? `<b>Dòng ${sel.r + 1}:</b>${b('rowAdd', '+ Dòng dưới', 'Thêm 1 dòng bên dưới')}${b('rowDel', 'Xoá dòng')}` : b('rowAdd', '+ Thêm dòng ' + tn, 'Thêm 1 dòng cuối bảng')}${T.t === 3 ? b('renum', 'Đánh lại TT', 'Đánh lại số thứ tự 1, 2, 3…') : ''}</div>
+    ${col ? `<div class="txb1"><b>Cột “${esc(col.ten || '(trống)')}”:</b>${b('left', '◀', 'Chuyển cột sang trái')}${b('right', '▶', 'Chuyển cột sang phải')}${b('narrow', '− Hẹp', 'Thu hẹp cột')}<span class="txw">${Math.round(col.rong / tot * 1000) / 10}%</span>${b('wide', '+ Rộng', 'Nới rộng cột')}${b('al:left', 'Trái', 'Căn trái', col.canh === 'left')}${b('al:center', 'Giữa', 'Căn giữa', col.canh === 'center')}${b('al:right', 'Phải', 'Căn phải', col.canh === 'right')}${T.t === 3 ? b('nhom', 'Nhóm', 'Nằm dưới dòng tiêu đề nhóm', col.nhom) : ''}${col.k !== 'TT' ? b('gon', 'Gọn 2 dòng', 'Chữ dài tự thu nhỏ cho vừa 2 dòng', col.gon) : ''}${T.t === 3 ? b('so', '1.234', 'Hiện dạng số có dấu chấm', col.so) : ''}${b('hide', 'Ẩn cột')}${b('delcol', 'Xoá cột')}${b('addcol', '+ Cột bên phải')}</div>` : ''}
+    ${hid.length ? `<div class="txb1"><b>Cột đang ẩn (${tn}):</b>${hid.map(c => b('show:' + c.k, esc(c.ten || '(trống)'), 'Hiện lại cột này')).join('')}</div>` : ''}`;
 }
 const txBarUpd = () => { const el = $('txBar'); if (el) el.innerHTML = txBar() };
 function txOp(op) {
-  const d = S.tx, kh = d.KhachHang, sel = S.txSel || {}; let C = txMat(kh);
-  const ci = C.findIndex(c => c.k === sel.c), col = C[ci];
-  const renum = () => kh.rows.forEach((r, i) => r[0] = String(i + 1));
-  const tt = kh.rows.every((r, i) => String(r[0] ?? '').trim() === String(i + 1));
-  if (op === 'rowAdd') { const at = sel.r != null ? sel.r + 1 : kh.rows.length; kh.rows.splice(at, 0, Array(Math.max(8, ...C.map(c => c.k + 1))).fill('')); if (tt) renum(); S.txSel = { r: at, c: sel.c } }
-  else if (op === 'rowDel') { if (sel.r == null || !confirm('Xoá dòng ' + (sel.r + 1) + '?')) return; kh.rows.splice(sel.r, 1); if (tt) renum(); S.txSel = {} }
+  const d = S.tx, sel = S.txSel || {}, T = txTb(sel.t === 2 ? 2 : 3), C = T.C, rows = T.rows;
+  const ci = C.findIndex(c => c.k === sel.c), col = C[ci], keep = x => Object.assign({ t: T.t }, x);
+  const renum = () => rows.forEach((r, i) => r[0] = String(i + 1));
+  const tt = T.t === 3 && rows.every((r, i) => String(r[0] ?? '').trim() === String(i + 1));
+  if (op === 'rowAdd') { const at = sel.r != null ? sel.r + 1 : rows.length; rows.splice(at, 0, T.blank()); if (tt) renum(); S.txSel = keep({ r: at, c: sel.c }) }
+  else if (op === 'rowDel') { if (sel.r == null || !confirm('Xoá dòng ' + (sel.r + 1) + '?')) return; rows.splice(sel.r, 1); if (tt) renum(); S.txSel = keep({}) }
   else if (op === 'renum') renum();
-  else if (op.startsWith('show:')) { const c = C.find(x => x.k === +op.slice(5)); if (c) c.an = false }
+  else if (op.startsWith('show:')) { const c = C.find(x => x.k === T.key(op.slice(5))); if (c) c.an = false }
   else if (!col) return;
   else if (op === 'left' || op === 'right') { const V = C.filter(c => !c.an), vi = V.indexOf(col), nb = V[vi + (op === 'left' ? -1 : 1)]; if (!nb) return; const a = C.indexOf(col), z = C.indexOf(nb); C[a] = nb; C[z] = col }
   else if (op === 'narrow' || op === 'wide') { const tot = C.filter(c => !c.an).reduce((a, c) => a + c.rong, 0), st = tot * 0.02; col.rong = Math.max(tot * 0.02, Math.round((col.rong + (op === 'wide' ? st : -st)) * 10) / 10) }
   else if (op.startsWith('al:')) col.canh = op.slice(3);
   else if (op === 'nhom' || op === 'gon' || op === 'so') col[op] = !col[op];
-  else if (op === 'hide') { if (C.filter(c => !c.an).length <= 1) return toast('Bảng cần ít nhất 1 cột.', 1); col.an = true; S.txSel = { r: sel.r } }
-  else if (op === 'delcol') { if (C.length <= 1 || !confirm(`Xoá cột “${col.ten || '(trống)'}” và dữ liệu của cột này?`)) return; C.splice(ci, 1); S.txSel = { r: sel.r } }
-  else if (op === 'addcol') { const k = Math.max(...C.map(c => c.k), ...kh.rows.map(r => r.length - 1)) + 1; C.splice(ci + 1, 0, { k, ten: 'Cột mới', rong: 8, canh: 'left', nhom: col.nhom }); S.txSel = { r: sel.r, c: k } }
-  kh.cot = C; d._sua = true; txPv(); txBarUpd();
+  else if (op === 'hide') { if (C.filter(c => !c.an).length <= 1) return toast('Bảng cần ít nhất 1 cột.', 1); col.an = true; S.txSel = keep({ r: sel.r }) }
+  else if (op === 'delcol') { if (C.length <= 1 || !confirm(`Xoá cột “${col.ten || '(trống)'}” và dữ liệu của cột này?`)) return; C.splice(ci, 1); S.txSel = keep({ r: sel.r }) }
+  else if (op === 'addcol') { const k = T.newK(C); C.splice(ci + 1, 0, { k, ten: 'Cột mới', rong: T.t === 2 ? 15 : 8, canh: 'left', nhom: col.nhom }); S.txSel = keep({ r: sel.r, c: k }) }
+  T.set(C); d._sua = true; if (T.t === 2 && !/^(narrow|wide|al:)/.test(op)) { const y = scrollY; render(); scrollTo(0, y) } else txPv(); txBarUpd();
 }
 // Kéo mép phải của ô tiêu đề cột để đổi độ rộng (cột bên phải bù lại, tổng bề rộng bảng giữ nguyên)
 document.addEventListener('mousemove', e => { const th = e.target.closest && e.target.closest('#txPv th[data-txh]'); if (!th || S._txDrag) return; const r = th.getBoundingClientRect(); th.style.cursor = r.right - e.clientX < 7 ? 'col-resize' : '' });
@@ -2345,12 +2359,12 @@ document.addEventListener('mousedown', e => {
   const th = e.target.closest && e.target.closest('#txPv th[data-txh]'); if (!th || S.view !== 'txkh') return;
   const r = th.getBoundingClientRect(); if (r.right - e.clientX >= 7) return;
   e.preventDefault();
-  const kh = S.tx.KhachHang, C = txMat(kh), V = C.filter(c => !c.an), k = +th.dataset.txh, i = V.findIndex(c => c.k === k), a = V[i], b = V[i + 1]; if (!a || !b) return;
+  const T = txTb(th.dataset.tb === '2' ? 2 : 3), C = T.C, V = C.filter(c => !c.an), k = T.key(th.dataset.txh), i = V.findIndex(c => c.k === k), a = V[i], b = V[i + 1]; if (!a || !b) return;
   const tbl = th.closest('table'), tot = V.reduce((x, c) => x + c.rong, 0), pxPer = tbl.getBoundingClientRect().width / tot, x0 = e.clientX, ra = a.rong, rb = b.rong, min = tot * 0.02;
   S._txDrag = 1; document.body.style.cursor = 'col-resize';
   const cols = tbl.querySelectorAll('col'), ia = V.indexOf(a);
   const mv = ev => { let dlt = (ev.clientX - x0) / pxPer; dlt = Math.max(min - ra, Math.min(rb - min, dlt)); a.rong = Math.round((ra + dlt) * 10) / 10; b.rong = Math.round((ra + rb - a.rong) * 10) / 10; if (cols[ia]) cols[ia].style.width = (a.rong / tot * 100).toFixed(2) + '%'; if (cols[ia + 1]) cols[ia + 1].style.width = (b.rong / tot * 100).toFixed(2) + '%' };
-  const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); document.body.style.cursor = ''; S._txDrag = 0; kh.cot = C; S.tx._sua = true; S.txSel = Object.assign({}, S.txSel, { c: k }); txPv(); txBarUpd() };
+  const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); document.body.style.cursor = ''; S._txDrag = 0; T.set(C); S.tx._sua = true; S.txSel = { t: T.t, c: k, r: (S.txSel || {}).t === T.t ? S.txSel.r : undefined }; txPv(); txBarUpd() };
   document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
 }, true);
 const txText = el => el.innerText.replace(/\s*\n\s*/g, ' ').replace(/\u00a0/g, ' ');
@@ -2362,14 +2376,15 @@ document.addEventListener('input', e => {
   else if (D.txm) { const [i, k] = D.txm.split(','); if (d.ThanhVien[+i]) d.ThanhVien[+i][k] = v }
   else if (D.txt) { kh.tieuDe = v; const f = $('tx_tieuDe'); if (f) f.value = v }
   else if (D.txg) kh.nhom = v;
+  else if (D.txh !== undefined && D.tb === '2') { const C = tvCols(d), c = C.find(x => x.k === D.txh); if (c) { c.ten = v; d.TVcot = C } }
   else if (D.txh !== undefined) { const c = txMat(kh).find(x => x.k === +D.txh); if (c) c.ten = v }
   else if (D.txc) { const [i, k] = D.txc.split(',').map(Number); const r = kh.rows[i], col = txCols(kh).find(x => x.k === k); if (r) { while (r.length <= k) r.push(''); r[k] = col && col.so && /^-?[\d.]+$/.test(v.trim()) ? v.trim().replace(/\./g, '') : v } }
 });
 document.addEventListener('focusin', e => {
   const el = e.target; if (S.view !== 'txkh' || !el.closest || !el.closest('#txPv')) return;
   const D = el.dataset || {}; let sel = null;
-  if (D.txc) { const [i, k] = D.txc.split(',').map(Number); sel = { r: i, c: k } } else if (D.txh !== undefined) sel = { c: +D.txh };
-  if (sel) { S.txSel = sel; document.querySelectorAll('#txPv .txon,#txPv .txrow').forEach(x => x.classList.remove('txon', 'txrow')); document.querySelectorAll(`#txPv [data-txc^="${sel.r},"]`).forEach(x => x.classList.add('txrow')); document.querySelectorAll(`#txPv [data-txh="${sel.c}"]`).forEach(x => x.classList.add('txon')); txBarUpd() }
+  if (D.txc) { const [i, k] = D.txc.split(',').map(Number); sel = { t: 3, r: i, c: k } } else if (D.txm) { const [i, k] = D.txm.split(','); sel = { t: 2, r: +i, c: k } } else if (D.txh !== undefined) sel = D.tb === '2' ? { t: 2, c: D.txh } : { t: 3, c: +D.txh };
+  if (sel) { S.txSel = sel; document.querySelectorAll('#txPv .txon,#txPv .txrow').forEach(x => x.classList.remove('txon', 'txrow')); const pre = sel.t === 2 ? 'data-txm' : 'data-txc'; if (sel.r != null) document.querySelectorAll(`#txPv [${pre}^="${sel.r},"]`).forEach(x => x.classList.add('txrow')); document.querySelectorAll(`#txPv th[data-txh="${sel.c}"]${sel.t === 2 ? '[data-tb="2"]' : ':not([data-tb])'}`).forEach(x => x.classList.add('txon')); txBarUpd() }
 });
 document.addEventListener('focusout', e => {
   const el = e.target; if (S.view !== 'txkh' || !el.closest || !el.closest('#txPv') || !el.isContentEditable) return;
@@ -2420,7 +2435,7 @@ document.addEventListener('click', async e => {
     case 'txWord': return txWord();
     case 'txPdf': b.disabled = true; try { await txPdf() } finally { b.disabled = false } return;
     case 'txLeMac': x.Le = Object.assign({}, LE_MAC); x._sua = true; return render();
-    case 'txTvAdd': x.ThanhVien.push({ HoTen: '', DienThoai: '', ChucDanh: '', GhiChu: 'Thành viên' }); x._sua = true; render(); { const ins = document.querySelectorAll('[data-txtv][data-k=HoTen]'); if (ins.length) ins[ins.length - 1].focus() } return;
+    case 'txTvAdd': x.ThanhVien.push({ HoTen: '', DienThoai: '', ChucDanh: '', GhiChu: 'Thành viên' }); x._sua = true; render(); { const ins = document.querySelectorAll('[data-txtv="' + (x.ThanhVien.length - 1) + '"]'); if (ins.length) ins[0].focus() } return;
     case 'txSave': b.disabled = true; try { const r = await call('saveTXKH', x); S.tx = Object.assign(TXKH_MAU(), r); S.txList = await call('listTXKH'); S.txErr = ''; toast('Đã lưu báo cáo tuần ' + r.Tuan); render() } catch (e) {} finally { b.disabled = false } return;
     case 'txNew': { if (x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn tạo tuần mới?')) return; const n = Object.assign(TXKH_MAU(), JSON.parse(JSON.stringify(x)), { Tuan: tuanNay(), NgayQD: today(), KhachHang: { tieuDe: '', cotG: '', rows: [], cot: (x.KhachHang || {}).cot, nhom: (x.KhachHang || {}).nhom, g3: 1 }, TenFile: '', CapNhat: '', NguoiSua: '', _moi: true, _sua: false }); S.tx = n; render(); toast('Tuần mới: giữ thành viên và số quyết định của tuần trước. Hãy import file Excel tuần này.', 'info'); return }
     case 'txDel': if (!confirm('Xoá báo cáo tuần ' + x.Tuan + '?')) return; try { S.txList = await call('deleteTXKH', x.Tuan); S.tx = null; render(); txLoad() } catch (e) {} return;
