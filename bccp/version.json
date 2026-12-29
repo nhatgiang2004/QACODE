@@ -1,9 +1,10 @@
 {
- "version": "2026.12.29-18",
- "build": "eb9f2f027a",
+ "version": "2026.12.29-19",
+ "build": "9dd3dc9055",
  "date": "29/12/2026",
- "time": "cập nhật 14:56 29/12/2026",
+ "time": "cập nhật 15:18 29/12/2026",
  "notes": [
+  "Tài khoản: báo rõ khi máy chủ chưa cập nhật nên chưa lưu được quyền menu Khen Thưởng Quý",
   "Mới: menu “Khen Thưởng Quý” (báo cáo tóm tắt đề nghị khen thưởng quý) theo mẫu: sửa trực tiếp trên bản xem trước, thêm người / danh hiệu, chỉnh cột, lề, In, Tải PDF, Tải Word, danh sách các quý đã lưu; quản trị cấp quyền xem hoặc sửa ở Tài khoản",
   "Hỗ trợ đơn hàng nặng: ô “Địa chỉ cũ” chỉ hiện khi tích “Hiển thị thông tin địa chỉ cũ”; ô Nội dung điền sẵn “Nhờ anh hỗ trợ cho khách đơn hàng nặng đi”, câu này làm câu mở đầu của tin (không lặp)",
   "Phân giao TXKH: dòng trống tạo bằng Enter ở cuối ô vẫn giữ sau khi Lưu báo cáo, kể cả khi máy chủ chưa cập nhật",
