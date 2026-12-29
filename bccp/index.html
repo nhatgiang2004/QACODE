@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json?v=10">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon/bccp-192.png?v=10">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon/bccp-180.png?v=10">
-<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbwhKYEFpRm38PHVLj1tSm4-rmKMKPxmjZng3T_IQgruzfXUCWfrf4A75vKMH9QaL0A6/exec";window.DD_BUILD = "b7502d5413";</script>
+<script>window.DD_API_URL = "https://script.google.com/macros/s/AKfycbymtTT9hEgd2Xoo8TW2Ks1Su_km7vCXr8O8uyssj722Swwj69nRd8KOr0RnBs5QMxJl/exec";window.DD_BUILD = "1041e05087";</script>
 
 <title>Đốc đơn hàng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,10 +448,10 @@ tr.tot td{background:var(--soft);font-weight:600}
 {
 // Chạy trong Apps Script: gọi google.script.run. Chạy trên trang ngoài (GitHub Pages): gọi link /exec trong DD_API_URL.
 // Phiên bản giao diện. Khi cập nhật, đổi cùng số với PHIEN_BAN trong Code.gs
-const APP_VERSION = '2026.12.29-1';
+const APP_VERSION = '2026.12.29-2';
 const APP_DATE = '29/12/2026'; // ngày tạo bản giao diện này
 // Nội dung thay đổi của bản này: hiện trong thông báo "Đã có phiên bản mới" và "Có gì mới" (cũng ghi ra version.json khi đóng gói)
-const APP_NOTES = ['Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
+const APP_NOTES = ['Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản', 'Mới: trang “Hỗ trợ đơn hàng nặng”: chỉ cần nhập địa chỉ mới, địa chỉ cũ và nội dung cần hỗ trợ, tin tự ra theo mẫu và sửa được; đính kèm ảnh kiện hàng (chụp hoặc chọn), trên điện thoại bấm “Gửi ảnh + tin” để gửi cả ảnh lẫn tin qua Zalo/Viber.', 'Thông báo đẩy trên điện thoại cho quản trị viên khi nhân viên lên đơn cần hỗ trợ (Firebase): bật ở mục Tôi, cấu hình ở Cấu hình → Thông báo', 'Import excel: code ghi luôn vào trang tính — DAU_VAO cột D địa chỉ chuẩn hóa, cột H thêm số 0 trước SĐT; KET_QUA ghi sẵn giá trị các cột B–G, H (khối lượng theo COD), M, N, O, P, T, Z, AA, AB thay cho công thức', 'Datas khách hàng: link Google Sheet mở thẳng tab KET_QUA; Xem kết quả tự điền khối lượng theo tab COD khi sheet để trống, đánh STT', 'Tự chuẩn hóa địa chỉ người nhận (cột D): bỏ lời dẫn, số điện thoại; ngăn Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh bằng dấu phẩy; viết hoa chữ đầu; sửa viết tắt (tp, q, hn, hcm…)', 'Xem kết quả: đọc thẳng số liệu trong sheet KET_QUA của khách hàng (chỉ các cột có số liệu), có nút mở sheet KET_QUA', 'Báo rõ lý do khi máy chủ không mở được Google Sheet của khách hàng', 'Datas khách hàng bccp: nút “Export excel” tải về file Excel lấy từ tab KET_QUA của Google Sheet khách hàng', 'Datas khách hàng bccp: nút “Import excel” ghi dữ liệu thẳng vào Google Sheet theo link của khách hàng (tab DAU_VAO), giữ nguyên cột công thức và các tab KET_QUA, COD', 'Menu mới “Datas khách hàng bccp”: danh sách khách hàng đang sử dụng, link bật/ngừng, nhập dữ liệu từ file Excel', 'Tài khoản và Mẫu tin chuyển vào Cấu hình, mỗi mục 1 tab', 'Sửa lỗi sao chép tin vận đơn sau vẫn dán ra nội dung vận đơn trước', 'Đổi chữ “Soạn tin” thành “Chi tiết”', 'Tra nhiều đơn: hiện % hoàn thành, số đơn đã tra, số đơn có thông tin mới, nút Dừng', 'Tra bccp: đọc đúng trạng thái phát (bỏ qua các dòng [COD] thu/trả tiền); bccp đã phát thành công thì đơn luôn chuyển sang Đã phát thành công', 'Nút “Tra bccp” ở mỗi đơn: tự tra lại vận đơn trên trang Định vị bccp và cập nhật trạng thái (máy tính có tiện ích bản 1.1)', 'Nút tra lại cùng lúc tất cả đơn đang đốc', 'Cấu hình: thêm bộ 8 ảnh nền Bưu điện Việt Nam (Hà Nội, Sài Gòn, Lâm Đồng, Hội An)', 'Tự báo có phiên bản mới sau mỗi lần cập nhật (kiểm tra 3 phút/lần và khi mở lại app)', 'Cấu hình: ảnh nền đã chọn hiện ảnh nhỏ bên cạnh ô link, bấm × để bỏ', 'Biểu tượng app (trên tab trình duyệt và màn hình chính điện thoại) lấy theo logo khai báo ở Cấu hình', 'Cấu hình: thêm link ảnh nền màn hình đăng nhập (nhiều ảnh thì đổi theo tuần)', 'Báo rõ khi máy chủ Apps Script chưa cập nhật Code.gs mới', 'Nền màn hình đăng nhập đổi mẫu mỗi tuần (chỉnh ở Cấu hình)', 'Thông báo khi có phiên bản mới, kèm nội dung thay đổi', 'Quản trị đăng cảnh báo/thông báo hệ thống cho mọi tài khoản', 'App chuyển sang kho GitHub docdon'];
 const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = String(window.DD_API_URL || '').trim();
 const REMOTE = !GAS && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL);
@@ -1167,6 +1167,9 @@ function viewUsers() {
   <div class="f2"><div><label for="u_VaiTro">Vai trò</label><select id="u_VaiTro"><option value="nhanvien">Nhân viên</option><option value="lanhdao"${e.VaiTro === 'lanhdao' ? ' selected' : ''}>Lãnh đạo</option><option value="admin"${e.VaiTro === 'admin' ? ' selected' : ''}>Quản trị</option></select></div>
   <div><label for="u_HoatDong">Trạng thái</label><select id="u_HoatDong"><option value="TRUE">Hoạt động</option><option value="FALSE"${e.HoatDong ? '' : ' selected'}>Khoá</option></select></div></div>
   <fieldset class="perm"><legend>Phân quyền nhóm gửi</legend>${SHORT.map((n, k) => `<label class="chk"><input type="checkbox" name="qg" value="${k}"${permsOf(e).includes(k) ? ' checked' : ''}><span class="tag t${k}">${TAGS[k]}</span>${n}</label>`).join('')}<small class="hint">Tài khoản chỉ thấy và gửi được các nhóm đã chọn. Đổi vai trò không tự đổi quyền.</small></fieldset>
+  <fieldset class="perm"><legend>Phân quyền menu</legend>
+  <label class="chk"><input type="checkbox" id="u_QuyenNang"${e.VaiTro === 'admin' || e.QuyenNang !== false ? ' checked' : ''}${e.VaiTro === 'admin' ? ' disabled' : ''}>${ic('box', 'width:16px;height:16px')}Hỗ trợ đơn hàng nặng</label>
+  <label for="u_QuyenTXKH" style="margin-top:8px">${ic('file', 'width:16px;height:16px')} Phân giao TXKH BCCP tuần</label><select id="u_QuyenTXKH"${e.VaiTro === 'admin' ? ' disabled' : ''}><option value="">Không được xem</option><option value="xem"${e.QuyenTXKH === 'xem' ? ' selected' : ''}>Chỉ xem và in</option><option value="sua"${e.QuyenTXKH === 'sua' && e.VaiTro !== 'admin' ? ' selected' : ''}>Xem, sửa và import Excel</option></select><small class="hint">${e.VaiTro === 'admin' ? 'Quản trị luôn dùng được cả 2 menu.' : 'Bỏ chọn / chọn “Không được xem” thì menu bị ẩn với tài khoản này.'}</small></fieldset>
   <label for="u_MatKhau">${e._new ? 'Mật khẩu' : 'Mật khẩu mới'}</label><input id="u_MatKhau" type="text" autocomplete="off" placeholder="Ít nhất 6 ký tự">
   <div class="row mt"><button class="btn pri" data-a="saveUser">${ic('check')}Lưu tài khoản</button>${e._new ? '' : '<button class="btn ghost" data-a="newUser">Huỷ</button>'}</div></section></div>`;
 }
@@ -1249,7 +1252,7 @@ function viewCfgTheme() {
 }
 function readCfg() { const g = id => ($(id) || {}).value || '', old = S.cfgDraft || TH(), txt = g('cf_tbtext').trim(), muc = g('cf_tbmuc') || 'info', ot = old.tb || {}; S.cfgDraft = { mau: g('cf_mau'), ten: g('cf_ten').trim(), phu: g('cf_phu').trim(), logo: g('cf_logo').trim(), anh: g('cf_anh').trim(), nen: old.nen || 'tuan', tb: txt ? { text: txt, muc, id: txt === ot.text && muc === ot.muc && ot.id ? ot.id : String(Date.now()) } : null } }
 function viewMore() {
-  return `${head('Thêm chức năng', isAdmin() ? 'Hỗ trợ đơn hàng nặng, danh bạ và các chức năng quản trị' : 'Hỗ trợ đơn hàng nặng và danh bạ')}<div class="cards">${NAV.filter(n => (n.admin && isAdmin()) || n.k === 'contacts' || n.k === 'nang').map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
+  return `${head('Thêm chức năng', isAdmin() ? 'Hỗ trợ đơn hàng nặng, danh bạ và các chức năng quản trị' : 'Hỗ trợ đơn hàng nặng và danh bạ')}<div class="cards">${NAV.filter(n => (n.admin && isAdmin()) || n.k === 'contacts' || (n.k === 'nang' && nangPerm()) || (n.k === 'txkh' && txkhPerm())).map(n => `<button class="oc" style="text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px" data-view="${n.k}"><span class="step" style="width:44px;height:44px">${ic(n.i)}</span><span><b style="font-size:16px">${n.l}</b><br><span class="hint">${n.d}</span></span></button>`).join('')}</div>`;
 }
 function viewLogin() {
   const t = TH(), rem = ls.get('dd_remember') !== false;
@@ -1401,25 +1404,26 @@ const NAV = [
   { k: 'dash', l: 'Tổng quan', i: 'chart' },
   { k: 'compose', l: 'Chi tiết', i: 'send' },
   { k: 'mine', l: 'Đơn của tôi', s: 'Đơn', i: 'list' },
-  { k: 'nang', l: 'Hỗ trợ đơn hàng nặng', s: 'Hàng nặng', i: 'box', d: 'Nhập địa chỉ, nội dung và ảnh để nhờ hỗ trợ đơn hàng nặng' },
+  { k: 'nang', l: 'Hỗ trợ đơn hàng nặng', s: 'Hàng nặng', i: 'box', nang: 1, d: 'Nhập địa chỉ, nội dung và ảnh để nhờ hỗ trợ đơn hàng nặng' },
+  { k: 'txkh', l: 'Phân giao TXKH BCCP tuần', s: 'TXKH', i: 'file', txkh: 1, d: 'Quyết định, thành viên tổ và khách hàng cần tiếp xúc trong tuần' },
   { k: 'contacts', l: 'Danh bạ', i: 'book', d: 'Liên hệ các tỉnh khi đốc đơn' },
   { k: 'khbccp', l: 'Datas khách hàng bccp', s: 'Khách hàng', i: 'box', admin: 1, d: 'Khách hàng bccp đang sử dụng, link và dữ liệu nhập từ Excel' },
   { k: 'cfg', l: 'Cấu hình', i: 'grid', admin: 1, d: 'Giao diện, tài khoản, mẫu tin' }
 ];
-const VIEWS = { nang: viewNang, contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
+const VIEWS = { txkh: viewTxkh, nang: viewNang, contacts: viewContacts, dash: viewDash, stats: viewDash, compose: viewCompose, mine: viewMine, stats: viewStats, all: viewAll, users: viewUsers, tpl: viewTpl, cfg: viewCfg, khbccp: viewKh, me: viewMe, more: viewMore };
 let HEAD_SUB = false; // đang vẽ nội dung một tab trong Cấu hình: tiêu đề nhỏ, không lặp dòng "Bản xem thử"
 const head = (t, sub, actions = '') => `${LIVE || HEAD_SUB ? '' : '<div class="demo">Bản xem thử: dữ liệu mẫu, chỉ lưu trên trình duyệt này.</div>'}<div class="top${HEAD_SUB ? ' subtop' : ''}"><div>${HEAD_SUB ? '<h2 class="h1s">' + t + '</h2>' : '<h1>' + t + '</h1>'}${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="row">${actions}</div>` : ''}</div>`;
 function render() {
   const root = $('root');
   if (!S.user) { root.innerHTML = viewLogin(); return }
-  const admin = isAdmin(), mgr = isMgr(), items = NAV.filter(n => !n.admin || admin);
+  const admin = isAdmin(), mgr = isMgr(), items = NAV.filter(n => (!n.admin || admin) && (!n.txkh || txkhPerm()) && (!n.nang || nangPerm()));
   const pending = ((mgr && S.allOrders) || S.orders).filter(o => o.TrangThai === 'Đang đốc').length;
   const lbl = n => n.k === 'mine' && mgr ? 'Đơn hàng' : n.l;
   const navBtn = n => `<button class="${S.view === n.k || (n.k === 'mine' && S.view === 'all') ? 'on' : ''}" data-view="${n.k}">${ic(n.i)}<span>${lbl(n)}</span>${n.k === 'mine' && pending ? `<span class="cnt">${pending}</span>` : ''}</button>`;
   // Dock điện thoại: nút Soạn tin nằm giữa, nổi bật
   const mob = [items[0], items[2], items[1], { k: 'more', l: 'Thêm', i: 'grid' }, { k: 'me', l: 'Tôi', i: 'user' }];
-  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', nang: 'Hàng nặng', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
-  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp', 'nang'].includes(S.view));
+  const TITLES = { dash: 'Tổng quan', compose: S.draft && S.draft.ID ? 'Chi tiết vận đơn' : 'Chi tiết đốc đơn', mine: mgr ? 'Đơn hàng' : 'Đơn của tôi', all: 'Đơn hàng', contacts: 'Danh bạ', nang: 'Hàng nặng', txkh: 'Phân giao TXKH', users: 'Tài khoản', tpl: 'Mẫu tin', cfg: 'Cấu hình hệ thống', me: 'Tài khoản của tôi', more: 'Thêm chức năng', stats: 'Thống kê' };
+  const onMob = k => S.view === k || (k === 'more' && ['all', 'users', 'tpl', 'cfg', 'contacts', 'khbccp', 'nang', 'txkh'].includes(S.view));
   root.innerHTML = `<div class="app">
   <aside class="side"><div class="brand">${logoHtml()}<div><b>${esc(TH().ten)}</b><small>${esc(S.user.DonViNgan || TH().phu)}</small></div></div>
   <nav class="nav">${items.filter(n => !n.admin).map(navBtn).join('')}${admin ? `<div class="nav-h">Quản trị</div>${items.filter(n => n.admin).map(navBtn).join('')}` : ''}</nav>
@@ -1437,6 +1441,7 @@ async function go(v) {
   if ((v === 'dash' || v === 'stats') && isMgr()) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 5000 }), call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'all' || (v === 'mine' && isMgr())) { const [a, u] = await Promise.all([call('listOrders', { all: true, limit: 2000 }), S.users ? S.users : call('listUsers')]); S.allOrders = a; S.users = u; if (S.view === v) render() }
   if (v === 'compose') call('listContacts').then(c => { S.contacts = c; if (S.view === 'compose') renderMsgs() }).catch(() => {});
+  if (v === 'txkh') { if (!S.tx) txLoad() }
   if (v === 'nang') { if (S.nang && S.nang.ID) anhTai(); nangLoad() }
   if (v === 'contacts') { S.contacts = await call('listContacts'); if (S.view === 'contacts') keepFocusSafe(render) }
   if (v === 'cfg') await cfgTabLoad();
@@ -1994,6 +1999,256 @@ async function khImport(btn) {
   } catch (e) { if (btn) btn.disabled = false; const p = $('khprog'); if (p) p.textContent = ''; toast(String(e.message || e).replace(/^Error:\s*/, ''), 1) }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-khimpoff]')) { S.khImp = null; khImpShow() } });
+/* ============ BÁO CÁO "PHÂN GIAO TXKH BCCP TUẦN" ============
+ * Trang 1: Quyết định (khổ dọc) · Trang 2: Danh sách thành viên (khổ dọc, số và ngày QĐ lấy theo trang 1)
+ * Trang 3: Danh sách khách hàng cần tiếp xúc (khổ ngang), thay bằng file Excel import mỗi tuần.
+ * Xuất: In / Lưu PDF (trình duyệt) và tải file Word (.doc). Quyền: admin; tài khoản được cấp "xem" hoặc "sửa". */
+const nangPerm = () => !!S.user && (S.user.VaiTro === 'admin' || S.user.QuyenNang !== false);
+const txkhPerm = () => !S.user ? '' : S.user.VaiTro === 'admin' ? 'sua' : (S.user.QuyenTXKH === 'xem' || S.user.QuyenTXKH === 'sua' ? S.user.QuyenTXKH : '');
+const TXKH_MAU = () => ({ Tuan: '', SoQD: '19/QĐ-BĐXTH', NgayQD: today(), DiaDanh: 'Thiệu Hóa', CapTren: 'BƯU ĐIỆN TỈNH THANH HÓA', DonVi: 'BƯU ĐIỆN XÃ THIỆU HÓA', ChucVuKy: 'GIÁM ĐỐC', NguoiKy: 'Lê Anh Tuấn',
+  ThanhVien: [['Lê Anh Tuấn', '0913518323', 'Giám đốc', 'Tổ trưởng'], ['Lưu Thị Ngọc Anh', '0949788151', 'Tổ trưởng Tổ BCTT', 'Thành viên'], ['Lê Thị Thu Hà', '0916962576', 'Phó Giám đốc', 'Nhóm trưởng'], ['Nguyễn Thị Hồng', '0915042898', 'TTBH', 'Thành viên'], ['Nguyễn Thị Minh', '0916419916', 'Tổ trưởng Tổ TTBH', 'Nhóm trưởng'], ['Lê Đăng Ngọ', '0946733578', 'TTBH', 'Thành viên']].map(a => ({ HoTen: a[0], DienThoai: a[1], ChucDanh: a[2], GhiChu: a[3] })),
+  KhachHang: { tieuDe: '', cotG: '', rows: [] }, TenFile: '' });
+// Tuần hiện tại theo ISO (VD 52/2026)
+const tuanNay = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); return isoWeek(d) + '/' + t.getUTCFullYear() };
+const txTitle = s => s.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+// "BƯU ĐIỆN XÃ THIỆU HÓA" → "Bưu điện xã Thiệu Hóa"
+const tenDonVi = x => { const m = String(x.DonVi || '').trim().match(/^(bưu điện)\s+(thị xã|thành phố|xã|huyện|phường|tỉnh)?\s*(.*)$/i); return m ? ['Bưu điện', (m[2] || '').toLowerCase(), txTitle(m[3].toLowerCase())].filter(Boolean).join(' ') : txTitle(String(x.DonVi || '').toLowerCase()) };
+function ngayDai(iso, diaDanh) { const [y, m, d] = String(iso || '').split('-'); return y ? `${diaDanh ? diaDanh + ', ' : ''}ngày ${d} tháng ${m} năm ${y}` : '' }
+const ngayNgan = iso => { const [y, m, d] = String(iso || '').split('-'); return y ? `${d}/${m}/${y}` : '' };
+// Tên KH dài: thu nhỏ chữ để không quá 2 dòng (đo bằng chữ Times New Roman, cột rộng khoảng 41 mm)
+function tenKhSz(t, base = 11) {
+  const c = tenKhSz.c || (tenKhSz.c = document.createElement('canvas').getContext('2d')), W = 40 * 96 / 25.4;
+  const lines = sz => { c.font = `${sz * 96 / 72}px 'Times New Roman', 'Liberation Serif', Times, serif`; let n = 1, cur = ''; for (const w of String(t || '').split(/\s+/).filter(Boolean)) { const nx = cur ? cur + ' ' + w : w; if (c.measureText(nx).width <= W || !cur) cur = nx; else { n++; cur = w } if (c.measureText(cur).width > W) n += Math.floor(c.measureText(cur).width / W) } return n };
+  for (const sz of [base, 10.5, 10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5]) if (lines(sz) <= 2) return sz;
+  return 6.5;
+}
+const soVN = v => { const s = String(v ?? '').trim(); return /^-?\d+(\.\d+)?$/.test(s) && s.length < 16 && !/^0\d/.test(s) ? Number(s).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) : s };
+
+function viewTxkh() {
+  const q = txkhPerm(); if (!q) return head('Phân giao TXKH BCCP tuần', 'Tài khoản chưa được cấp quyền xem báo cáo này.');
+  const d = S.tx, L = S.txList;
+  if (!d) return head('Phân giao TXKH BCCP tuần', 'Đang tải báo cáo…');
+  const sua = q === 'sua', ro = sua ? '' : ' readonly', kh = d.KhachHang || { rows: [] };
+  const weeks = (L || []).map(r => `<option value="${esc(r.Tuan)}"${r.Tuan === d.Tuan ? ' selected' : ''}>Tuần ${esc(r.Tuan)} · ${r.SoKH} KH</option>`).join('');
+  const tv = (d.ThanhVien || []).map((m, i) => `<tr>${['HoTen', 'DienThoai', 'ChucDanh', 'GhiChu'].map(k => `<td><input data-txtv="${i}" data-k="${k}" value="${esc(m[k])}"${ro} aria-label="${k}"></td>`).join('')}${sua ? `<td><button class="btn sm ghost" data-txtvdel="${i}" aria-label="Xoá dòng">×</button></td>` : ''}</tr>`).join('');
+  return `${head('Phân giao TXKH BCCP tuần', `Quyết định, danh sách thành viên và khách hàng cần tiếp xúc${d.CapNhat ? ' · lưu lúc ' + esc(d.CapNhat) + ' bởi ' + esc(d.NguoiSua || '') : ''}`, `<button class="btn" data-a="txPrint">${ic('file')}In / Lưu PDF</button><button class="btn acc" data-a="txWord">${ic('down')}Tải file Word</button>`)}
+  <div class="grid2 txg"><section>
+    <div class="card"><div class="ch"><span class="step">1</span><div><h2>Tuần báo cáo</h2><p>${L && L.length ? 'Chọn tuần đã lưu, hoặc tạo tuần mới' : 'Chưa có tuần nào được lưu'}</p></div></div>
+      <div class="f2"><div><label for="txWeek">Tuần đã lưu</label><select id="txWeek"${L && L.length ? '' : ' disabled'}>${d._moi ? '<option value="">(tuần mới, chưa lưu)</option>' : ''}${weeks}</select></div>
+      <div><label for="tx_Tuan">Tuần (số/năm)</label><input id="tx_Tuan" data-tx="Tuan" value="${esc(d.Tuan)}" placeholder="VD: 52/2026"${ro}></div></div>
+      ${sua ? `<div class="row mt"><button class="btn pri" data-a="txSave">${ic('check')}Lưu báo cáo</button><button class="btn" data-a="txNew">${ic('plus')}Tuần mới</button>${!d._moi ? `<button class="btn ghost" data-a="txDel">Xoá tuần</button>` : ''}</div>` : '<p class="hint">Tài khoản chỉ có quyền xem và in báo cáo.</p>'}
+    </div>
+    <div class="card"><div class="ch"><span class="step">2</span><div><h2>Trang 1 · Quyết định</h2><p>Số và ngày quyết định dùng chung cho trang 2</p></div></div>
+      <div class="f2"><div><label for="tx_SoQD">Số quyết định</label><input id="tx_SoQD" data-tx="SoQD" value="${esc(d.SoQD)}"${ro}></div><div><label for="tx_NgayQD">Ngày ký</label><input id="tx_NgayQD" data-tx="NgayQD" type="date" value="${esc(d.NgayQD)}"${ro}></div></div>
+      <div class="f2"><div><label for="tx_CapTren">Đơn vị cấp trên</label><input id="tx_CapTren" data-tx="CapTren" value="${esc(d.CapTren)}"${ro}></div><div><label for="tx_DonVi">Đơn vị</label><input id="tx_DonVi" data-tx="DonVi" value="${esc(d.DonVi)}"${ro}></div></div>
+      <div class="f3"><div><label for="tx_DiaDanh">Địa danh</label><input id="tx_DiaDanh" data-tx="DiaDanh" value="${esc(d.DiaDanh)}"${ro}></div><div><label for="tx_ChucVuKy">Chức vụ ký</label><input id="tx_ChucVuKy" data-tx="ChucVuKy" value="${esc(d.ChucVuKy)}"${ro}></div><div><label for="tx_NguoiKy">Người ký</label><input id="tx_NguoiKy" data-tx="NguoiKy" value="${esc(d.NguoiKy)}"${ro}></div></div>
+    </div>
+  </section><section>
+    <div class="card"><div class="ch"><span class="step">3</span><div><h2>Trang 2 · Thành viên tổ</h2><p>Kèm theo quyết định số <b id="txKem">${esc(d.SoQD)}, ngày ${esc(ngayNgan(d.NgayQD))}</b></p></div></div>
+      <div class="scroll"><table class="txtv"><thead><tr><th>Họ và tên</th><th>Điện thoại</th><th>Chức danh, bộ phận</th><th>Ghi chú</th>${sua ? '<th></th>' : ''}</tr></thead><tbody>${tv}</tbody></table></div>
+      ${sua ? `<button class="linkbtn" data-a="txTvAdd">${ic('plus', 'width:15px;height:15px')}Thêm thành viên</button>` : ''}
+    </div>
+    <div class="card"><div class="ch"><span class="step">4</span><div><h2>Trang 3 · Khách hàng cần tiếp xúc</h2><p>${kh.rows.length ? `${kh.rows.length} khách hàng${d.TenFile ? ' · từ file ' + esc(d.TenFile) : ''}` : 'Chưa có danh sách: import file Excel của tuần'}</p></div></div>
+      ${sua ? `<label class="btn acc" style="display:inline-flex;cursor:pointer">${ic('up')}Import excel danh sách khách hàng<input type="file" accept=".xlsx,.xls,.csv" data-txfile="1" hidden></label><p class="hint">File theo mẫu “Thiệu Hóa tuần …”: dòng tiêu đề “DANH SÁCH KHÁCH HÀNG …”, cột TT, mã KH, Tên KH, Địa chỉ, Chủ quản, SĐT, cột doanh thu, Ghi chú. Danh sách cũ ở trang 3 được thay bằng danh sách trong file.</p>` : ''}
+      ${kh.tieuDe ? `<label for="tx_tieuDe">Tiêu đề trang 3</label><input id="tx_tieuDe" data-txkh="tieuDe" value="${esc(kh.tieuDe)}"${ro}>` : ''}
+    </div>
+  </section></div>
+    <div class="card txpvw"><div class="ch"><span class="step">${ic('eye', 'width:16px;height:16px')}</span><div><h2>Xem trước</h2><p>Trang 1–2 khổ dọc, trang 3 khổ ngang (A4)</p></div></div><div id="txPv" class="txpv">${txPages(d, 'pv')}</div></div>${txFitLater()}`;
+}
+// Nội dung báo cáo (dùng chung cho xem trước, in và file Word)
+function txPages(d, mode) {
+  const e = esc, kh = d.KhachHang || { rows: [] }, ten = tenDonVi(d), word = mode === 'word';
+  const br = word ? `<br clear=all style='page-break-before:always'>` : '';
+  const sec = word ? `<br clear=all style='mso-special-character:line-break;page-break-before:always;mso-break-type:section-break'>` : '';
+  const header = `<table class="hd"><tr><td><p class="c">${e(d.CapTren)}</p><p class="c b u">${e(d.DonVi)}</p><p class="c sp">Số: ${e(d.SoQD)}</p></td>
+    <td><p class="c b">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p><p class="c b u">Độc lập – Tự do – Hạnh phúc</p><p class="c i sp">${e(ngayDai(d.NgayQD, d.DiaDanh))}.</p></td></tr></table>`;
+  const p1 = `${header}
+  <p class="c b tt1">QUYẾT ĐỊNH</p><p class="c i">(Về việc phân giao TXKH BCCP tuần)</p><p class="c b tt2">${e(d.ChucVuKy)} ${e(String(d.DonVi || '').toUpperCase())}</p>
+  <p class="j i in">Căn cứ Quyết định số 536/QĐ-TCCB ngày 18/05/2017 của Tổng Giám đốc TCT Bưu chính Việt Nam. V/v Thành lập Bưu điện huyện Thiệu Hóa đơn vị kinh tế trực thuộc Bưu điện tỉnh Thanh Hóa;</p>
+  <p class="j i in">Căn cứ chức năng nhiệm vụ, quyền hạn được Giám đốc Bưu điện tỉnh giao cho Giám đốc các Bưu điện huyện, thị, Thành phố;</p>
+  <p class="j i in">Căn cứ kế hoạch tiếp xúc TXKH BCCP tuần;</p><p class="j i in">Căn cứ nhu cầu công tác và khả năng cán bộ.</p>
+  <p class="c b tt2">QUYẾT ĐỊNH:</p>
+  <p class="j in"><b>Điều 1:</b> Thành lập Tổ TXKH BCCP thuộc ${e(ten)} gồm các ông, bà</p><p class="c i">(Có danh sách thành viên và Khách hàng kèm theo).</p>
+  <p class="j in"><b>Điều 2:</b> Chức năng, nhiệm vụ của Tổ TXKH BCCP:</p>
+  <p class="j in">- Là bộ phận trực thuộc doanh nghiệp cung cấp dịch vụ bưu chính, đảm nhiệm vai trò cầu nối giữa khách hàng và Bưu điện.</p>
+  <p class="j in">- Xử lý yêu cầu, giải đáp thắc mắc và hỗ trợ khách hàng trong quá trình sử dụng dịch vụ bưu chính, chuyển phát nhanh.</p>
+  <p class="j in">- Chịu trách nhiệm hỗ trợ, tổng hợp kết quả rà soát khách hàng tại từng địa bàn do đơn vị phân công phụ trách theo định kỳ hàng tuần.</p>
+  <p class="j in">- Chịu trách nhiệm tổng hợp kết quả rà soát khách hàng, ký hợp đồng; báo cáo Giám đốc đơn vị định kỳ hàng tuần, hàng tháng.</p>
+  <p class="j in">- Chịu trách nhiệm về việc thực hiện kế hoạch của Nhân viên bán hàng tại địa bàn được giao phụ trách trước Giám đốc đơn vị.</p>
+  <p class="j in"><b>Điều 3:</b> Quyết định này có hiệu lực thi hành kể từ ngày ký ban hành; Các ông (bà) Tổ trưởng các tổ sản xuất trực thuộc và các ông (bà) có tên nêu tại Điều 1 chịu trách nhiệm thi hành quyết định này ./.</p>
+  <table class="ky"><tr><td><p class="b i">Nơi nhận:</p><p class="sm">- Như điều 3 (Để th/hiện);</p><p class="sm">- Bưu điện tỉnh (Để b/cáo);</p><p class="sm">- Lưu đơn vị.</p></td><td><p class="c b">${e(d.ChucVuKy)}</p><p class="kyc">&nbsp;</p><p class="c b">${e(d.NguoiKy)}</p></td></tr></table>`;
+  const p2 = `<p class="c b tt1">DANH SÁCH THÀNH VIÊN TỔ TXKH DỊCH VỤ BCCP</p><p class="c i">(Kèm theo quyết định số ${e(d.SoQD)}, ngày ${e(ngayNgan(d.NgayQD))})</p>
+  <table class="g"><tr><th style="width:7%">TT</th><th style="width:28%">Họ và tên</th><th style="width:18%">Điện thoại</th><th style="width:29%">Chức danh, bộ phận công tác</th><th>Ghi chú</th></tr>
+  ${(d.ThanhVien || []).map((m, i) => `<tr><td class="c">${i + 1}</td><td>${e(m.HoTen)}</td><td class="c">${e(m.DienThoai)}</td><td>${e(m.ChucDanh)}</td><td>${e(m.GhiChu)}</td></tr>`).join('')}</table>`;
+  const tieu = kh.tieuDe || `DANH SÁCH KHÁCH HÀNG DỊCH VỤ BCCP CẦN TIẾP XÚC TUẦN ${d.Tuan || ''}`;
+  const p3 = `<p class="b c3">${e(d.CapTren)}</p><p class="b u c3">${e(d.DonVi)}</p><p class="c b tt1">${e(tieu)}</p>
+  <table class="g k"><tr><th rowspan="2" style="width:4%">TT</th><th rowspan="2" style="width:10%"></th><th colspan="6">Thông tin của khách hàng (Đơn vị bổ sung lại thông tin nếu thay đổi)</th></tr>
+  <tr><th style="width:17%">Tên KH</th><th style="width:22%">Địa chỉ</th><th style="width:12%">Chủ quản</th><th style="width:10%">SĐT</th><th style="width:11%">${e(kh.cotG || 'Doanh thu')}</th><th>Ghi chú</th></tr>
+  ${kh.rows.length ? kh.rows.map(r => `<tr><td class="c">${e(r[0])}</td><td>${e(r[1])}</td><td${tenKhSz(r[2]) < 11 ? ` style="font-size:${tenKhSz(r[2])}pt"` : ''}>${e(r[2])}</td><td>${e(r[3])}</td><td>${e(r[4])}</td><td class="c">${e(r[5])}</td><td class="r">${e(soVN(r[6]))}</td><td>${e(r[7])}</td></tr>`).join('') : `<tr><td colspan="8" class="c i">Chưa có danh sách khách hàng. Hãy import file Excel của tuần.</td></tr>`}</table>
+  <table class="ky"><tr><td></td><td><p class="c b">${e(d.ChucVuKy)}</p><p class="kyc">&nbsp;</p><p class="c b">${e(String(d.NguoiKy || '').toUpperCase())}</p></td></tr></table>`;
+  if (word) return `<div class="WordSection1">${p1}${br}${p2}</div>${sec}<div class="WordSection2">${p3}</div>`;
+  return `<div class="pg port">${p1}</div><div class="pg port">${p2}</div><div class="pg land">${p3}</div>`;
+}
+const TX_CSS = `body{font-family:'Times New Roman',Times,serif;font-size:13pt;color:#000}
+p{margin:0 0 2pt;line-height:1.22}.c{text-align:center}.r{text-align:right}.j{text-align:justify}.b{font-weight:bold}.i{font-style:italic}.u{text-decoration:underline}.in{text-indent:1.2cm}.sp{margin-top:8pt}.sm{font-size:11pt}
+.tt1{margin-top:12pt;font-size:13.5pt}.tt2{margin:6pt 0 5pt}.hd p{font-size:12pt}.c3{width:9cm;text-align:center;margin:0}
+table{border-collapse:collapse;width:100%}.hd td{vertical-align:top;padding:0}.hd td:first-child{width:40%}.ky{margin-top:10pt}.ky td{vertical-align:top;width:50%;padding:0}.kyc{height:50pt}
+.g{margin-top:10pt}.g th,.g td{border:1px solid #000;padding:3pt 4pt;vertical-align:middle;font-size:12pt}.g th{font-weight:bold;text-align:center}
+.g.k th,.g.k td{font-size:11pt;padding:2pt 3pt}`;
+function txDoc(d, mode) {
+  const word = mode === 'word';
+  const pageCss = word
+    ? `@page WordSection1{size:595.3pt 841.9pt;margin:2cm 1.5cm 2cm 2.5cm}div.WordSection1{page:WordSection1}@page WordSection2{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:1.5cm 1.5cm 1.5cm 1.5cm}div.WordSection2{page:WordSection2}`
+    : `@page port{size:A4 portrait;margin:20mm 15mm 20mm 30mm}@page land{size:A4 landscape;margin:1.5cm}.pg{break-after:page}.pg:last-child{break-after:auto}.port{page:port}.land{page:land}.g tr{break-inside:avoid}`;
+  return `<!DOCTYPE html><html${word ? " xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'" : ' lang="vi"'}><head><meta charset="utf-8"><title>Phân giao TXKH BCCP tuần ${esc(d.Tuan || '')}</title>${word ? '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' : ''}<style>${pageCss}${TX_CSS}</style></head><body>${txPages(d, mode)}</body></html>`;
+}
+const txFileName = (d, ext) => `Phan-giao-TXKH-BCCP-tuan-${String(d.Tuan || '').replace(/\D+/g, '-').replace(/^-|-$/g, '') || 'moi'}.${ext}`;
+function txPrint() {
+  const d = S.tx; if (!d) return;
+  const w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên rồi thử lại.', 1);
+  w.document.open(); w.document.write(txDoc(d, 'print')); w.document.close(); w.focus(); setTimeout(() => { try { w.print() } catch (e) {} }, 400);
+}
+function txWord() {
+  const d = S.tx; if (!d) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(txDocx(d)); a.download = txFileName(d, 'docx'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Đã tải file Word (.docx). Trang 1–2 khổ dọc, trang 3 khổ ngang, sửa tiếp được trong Word.', 'info');
+}
+// Tạo file Word .docx thật (trang 1–2 khổ dọc, trang 3 khổ ngang) — không cần thư viện ngoài
+function zipStore(files) { // files: [{name, data:Uint8Array}] → Blob (zip, không nén)
+  const crcT = zipStore.t || (zipStore.t = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 }));
+  const crc = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = crcT[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0 };
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = f.data, c = crc(d);
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nm.length), ...u16(0)];
+    parts.push(new Uint8Array(head), nm, d);
+    cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nm);
+    off += head.length + nm.length + d.length;
+  }
+  const cl = cen.reduce((a, x) => a + x.length, 0);
+  return new Blob([...parts, ...cen, new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), ...u16(0)])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function txDocx(d) {
+  const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // r: chữ hoặc [{t,b,i,u}]; o: {al, b, i, u, ind, sz, af, bf}
+  const run = (t, o) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.u ? '<w:u w:val="single"/>' : ''}${o.sz ? `<w:sz w:val="${o.sz * 2}"/><w:szCs w:val="${o.sz * 2}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+  const P = (r, o = {}) => `<w:p><w:pPr>${o.pbb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${o.bf || 0}" w:after="${o.af ?? 40}" w:line="${o.ln || 276}" w:lineRule="auto"/>${o.ind ? '<w:ind w:firstLine="680"/>' : ''}<w:jc w:val="${o.al || 'left'}"/></w:pPr>${(Array.isArray(r) ? r : [{ t: r }]).map(y => run(y.t, Object.assign({}, o, y))).join('')}</w:p>`;
+  const cell = (w, body, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge${o.vm === 'start' ? ' w:val="restart"' : ''}/>` : ''}<w:vAlign w:val="${o.top ? 'top' : 'center'}"/></w:tcPr>${body || '<w:p/>'}</w:tc>`;
+  const tbl = (ws, rows, border, hdr = 0) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('') + '</w:tblBorders>' : ''}<w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r, i) => `<w:tr>${i < hdr ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${r}</w:tr>`).join('')}</w:tbl>`;
+  const kh = d.KhachHang || { rows: [] }, ten = tenDonVi(d), c = { al: 'center' }, j = { al: 'both', ind: 1 };
+  const W1 = 9355; // khổ dọc: 210mm - 30mm - 15mm (lề theo Nghị định 30/2020/NĐ-CP)
+  const head = tbl([3800, 5555], [cell(3800, P(d.CapTren, Object.assign({ sz: 12 }, c)) + P(d.DonVi, Object.assign({ sz: 12, b: 1, u: 1 }, c)) + P('Số: ' + d.SoQD, Object.assign({ sz: 12, bf: 120 }, c))) +
+    cell(5555, P('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', Object.assign({ sz: 12, b: 1 }, c)) + P('Độc lập – Tự do – Hạnh phúc', Object.assign({ sz: 13, b: 1, u: 1 }, c)) + P(ngayDai(d.NgayQD, d.DiaDanh) + '.', Object.assign({ sz: 13, i: 1, bf: 120 }, c)))]);
+  const dieu2 = ['- Là bộ phận trực thuộc doanh nghiệp cung cấp dịch vụ bưu chính, đảm nhiệm vai trò cầu nối giữa khách hàng và Bưu điện.', '- Xử lý yêu cầu, giải đáp thắc mắc và hỗ trợ khách hàng trong quá trình sử dụng dịch vụ bưu chính, chuyển phát nhanh.', '- Chịu trách nhiệm hỗ trợ, tổng hợp kết quả rà soát khách hàng tại từng địa bàn do đơn vị phân công phụ trách theo định kỳ hàng tuần.', '- Chịu trách nhiệm tổng hợp kết quả rà soát khách hàng, ký hợp đồng; báo cáo Giám đốc đơn vị định kỳ hàng tuần, hàng tháng.', '- Chịu trách nhiệm về việc thực hiện kế hoạch của Nhân viên bán hàng tại địa bàn được giao phụ trách trước Giám đốc đơn vị.'];
+  const ky = (left, name) => tbl([4677, 4678], [cell(4677, left, { top: 1 }) + cell(4678, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(name, Object.assign({ b: 1 }, c)), { top: 1 })]);
+  const p1 = head + P('QUYẾT ĐỊNH', Object.assign({ b: 1, bf: 280 }, c)) + P('(Về việc phân giao TXKH BCCP tuần)', Object.assign({ i: 1 }, c)) + P(`${d.ChucVuKy} ${String(d.DonVi || '').toUpperCase()}`, Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
+    ['Căn cứ Quyết định số 536/QĐ-TCCB ngày 18/05/2017 của Tổng Giám đốc TCT Bưu chính Việt Nam. V/v Thành lập Bưu điện huyện Thiệu Hóa đơn vị kinh tế trực thuộc Bưu điện tỉnh Thanh Hóa;', 'Căn cứ chức năng nhiệm vụ, quyền hạn được Giám đốc Bưu điện tỉnh giao cho Giám đốc các Bưu điện huyện, thị, Thành phố;', 'Căn cứ kế hoạch tiếp xúc TXKH BCCP tuần;', 'Căn cứ nhu cầu công tác và khả năng cán bộ.'].map(t => P(t, Object.assign({ i: 1 }, j))).join('') +
+    P('QUYẾT ĐỊNH:', Object.assign({ b: 1, bf: 160, af: 160 }, c)) +
+    P([{ t: 'Điều 1: ', b: 1 }, { t: `Thành lập Tổ TXKH BCCP thuộc ${ten} gồm các ông, bà` }], j) + P('(Có danh sách thành viên và Khách hàng kèm theo).', Object.assign({ i: 1 }, c)) +
+    P([{ t: 'Điều 2: ', b: 1 }, { t: 'Chức năng, nhiệm vụ của Tổ TXKH BCCP:' }], j) + dieu2.map(t => P(t, j)).join('') +
+    P([{ t: 'Điều 3: ', b: 1 }, { t: 'Quyết định này có hiệu lực thi hành kể từ ngày ký ban hành; Các ông (bà) Tổ trưởng các tổ sản xuất trực thuộc và các ông (bà) có tên nêu tại Điều 1 chịu trách nhiệm thi hành quyết định này ./.' }], j) +
+    ky(P('Nơi nhận:', { b: 1, i: 1, sz: 12 }) + ['- Như điều 3 (Để th/hiện);', '- Bưu điện tỉnh (Để b/cáo);', '- Lưu đơn vị.'].map(t => P(t, { sz: 11, af: 0 })).join(''), d.NguoiKy);
+  const w2 = [680, 2620, 1650, 2655, 1750];
+  const p2 = P('DANH SÁCH THÀNH VIÊN TỔ TXKH DỊCH VỤ BCCP', Object.assign({ b: 1, bf: 120, pbb: 1 }, c)) + P(`(Kèm theo quyết định số ${d.SoQD}, ngày ${ngayNgan(d.NgayQD)})`, Object.assign({ i: 1, af: 200 }, c)) +
+    tbl(w2, [['TT', 'Họ và tên', 'Điện thoại', 'Chức danh, bộ phận công tác', 'Ghi chú'].map((t, k) => cell(w2[k], P(t, Object.assign({ b: 1, af: 0 }, c)))).join(''),
+      ...(d.ThanhVien || []).map((m, i) => [String(i + 1), m.HoTen, m.DienThoai, m.ChucDanh, m.GhiChu].map((t, k) => cell(w2[k], P(t, { al: k === 0 || k === 2 ? 'center' : 'left', af: 0 }))).join(''))], 1, 1);
+  const sect1 = `<w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:pPr></w:p>`;
+  const w3 = [560, 1420, 2500, 3100, 1800, 1300, 1400, 2056], s3 = { sz: 11, af: 0, ln: 240 };
+  const tieu = kh.tieuDe || `DANH SÁCH KHÁCH HÀNG DỊCH VỤ BCCP CẦN TIẾP XÚC TUẦN ${d.Tuan || ''}`;
+  const p3 = tbl([5000, 9136], [cell(5000, P(d.CapTren, Object.assign({ b: 1, af: 0 }, c)) + P(d.DonVi, Object.assign({ b: 1, u: 1 }, c))) + cell(9136, '')]) + P(tieu, Object.assign({ b: 1, bf: 200, af: 160 }, c)) +
+    tbl(w3, [cell(w3[0], P('TT', Object.assign({ b: 1 }, c, s3)), { vm: 'start' }) + cell(w3[1], '', { vm: 'start' }) + cell(w3.slice(2).reduce((a, b) => a + b, 0), P('Thông tin của khách hàng (Đơn vị bổ sung lại thông tin nếu thay đổi)', Object.assign({ b: 1 }, c, s3)), { span: 6 }),
+      cell(w3[0], '', { vm: 1 }) + cell(w3[1], '', { vm: 1 }) + ['Tên KH', 'Địa chỉ', 'Chủ quản', 'SĐT', kh.cotG || 'Doanh thu', 'Ghi chú'].map((t, k) => cell(w3[k + 2], P(t, Object.assign({ b: 1 }, c, s3)))).join(''),
+      ...(kh.rows.length ? kh.rows.map(r => r.map((t, k) => cell(w3[k], P(k === 6 ? soVN(t) : t, Object.assign({ al: k === 0 || k === 5 ? 'center' : k === 6 ? 'right' : 'left' }, s3, k === 2 ? { sz: tenKhSz(t) } : {})))).join('')) : [cell(w3.reduce((a, b) => a + b, 0), P('Chưa có danh sách khách hàng.', Object.assign({ i: 1 }, c, s3)), { span: 8 })])], 1, 2) +
+    P('', { af: 120 }) + tbl([7068, 7068], [cell(7068, '') + cell(7068, P(d.ChucVuKy, Object.assign({ b: 1 }, c)) + P('', { af: 900 }) + P(String(d.NguoiKy || '').toUpperCase(), Object.assign({ b: 1 }, c)))]);
+  const body = p1 + p2 + sect1 + p3 + `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>`;
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const xml = s => new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s);
+  return zipStore([
+    { name: '[Content_Types].xml', data: xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>') },
+    { name: '_rels/.rels', data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
+    { name: 'word/_rels/document.xml.rels', data: xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
+    { name: 'word/styles.xml', data: xml(`<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`) },
+    { name: 'word/document.xml', data: xml(`<w:document ${NS}><w:body>${body}</w:body></w:document>`) }
+  ]);
+}
+// Đọc file Excel tuần: tìm dòng tiêu đề "DANH SÁCH…", dòng tiêu đề cột có "Tên KH", rồi các dòng khách hàng tới dòng trống
+function txParse(rows) {
+  const txt = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  let tieuDe = '', hi = -1;
+  rows.forEach((r, i) => { if (!tieuDe && r.some(c => /DANH SÁCH/i.test(txt(c)))) tieuDe = txt(r.find(c => /DANH SÁCH/i.test(txt(c)))); if (hi < 0 && r.some(c => /^tên\s*kh/i.test(txt(c)))) hi = i });
+  if (hi < 0) throw new Error('Không thấy dòng tiêu đề cột có “Tên KH” trong file.');
+  const H = rows[hi].map(txt), ci = re => H.findIndex(h => re.test(h));
+  const cTen = ci(/^tên\s*kh/i), cDc = ci(/^địa chỉ/i), cCq = ci(/^chủ quản/i), cSdt = ci(/^(sđt|số điện thoại|điện thoại)/i), cGc = ci(/^ghi chú/i);
+  const cTT = 0, cMa = cTen > 1 ? cTen - 1 : -1;
+  let cG = H.findIndex((h, i) => h && i > Math.max(cSdt, cCq) && i !== cGc); if (cG < 0 && cSdt >= 0) cG = cSdt + 1;
+  const out = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i], g = k => k >= 0 ? txt(r[k]) : '';
+    if (!g(cTen) && !g(cMa)) { if (out.length) break; else continue }
+    if (/^giám đốc$/i.test(r.map(txt).join(' ').trim())) break;
+    out.push([g(cTT) || String(out.length + 1), g(cMa), g(cTen), g(cDc), g(cCq), g(cSdt), g(cG), g(cGc)]);
+  }
+  if (!out.length) throw new Error('Không thấy khách hàng nào bên dưới dòng tiêu đề cột.');
+  const m = tieuDe.match(/TUẦN\s*(\d{1,2}\s*\/\s*\d{4})/i);
+  return { tieuDe, cotG: cG >= 0 ? H[cG] : '', rows: out, tuan: m ? m[1].replace(/\s/g, '') : '' };
+}
+async function txImport(file) {
+  if (!file || !S.tx) return;
+  try {
+    let rows;
+    if (/\.csv$/i.test(file.name)) rows = parseCsv(await file.text());
+    else { const X = await loadXlsx(), wb = X.read(await file.arrayBuffer(), { type: 'array' }); const n = wb.SheetNames.find(n => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }).some(r => r.some(c => /^tên\s*kh/i.test(String(c).trim())))) || wb.SheetNames[0]; rows = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '', blankrows: true }) }
+    const k = txParse(rows), d = S.tx;
+    d.KhachHang = { tieuDe: k.tieuDe, cotG: k.cotG, rows: k.rows }; d.TenFile = file.name;
+    if (k.tuan && k.tuan !== d.Tuan) { if (d._moi || !d.Tuan) d.Tuan = k.tuan; else if (confirm(`File là tuần ${k.tuan}, báo cáo đang mở là tuần ${d.Tuan}. Chuyển báo cáo sang tuần ${k.tuan}?`)) { d.Tuan = k.tuan; d._moi = true } }
+    d._sua = true; render(); toast(`Đã đọc ${k.rows.length} khách hàng từ file. Bấm “Lưu báo cáo” để lưu tuần ${d.Tuan}.`, 'info');
+  } catch (e) { toast('Không đọc được file: ' + String(e.message || e).replace(/^Error:\s*/, ''), 1) }
+}
+async function txLoad(tuan) {
+  try {
+    const [L, d] = await Promise.all([call('listTXKH'), call('getTXKH', tuan || '')]);
+    S.txList = L; S.tx = d ? Object.assign(TXKH_MAU(), d) : Object.assign(TXKH_MAU(), { Tuan: tuanNay(), _moi: true });
+  } catch (e) { S.txList = []; S.tx = Object.assign(TXKH_MAU(), { Tuan: tuanNay(), _moi: true }) }
+  if (S.view === 'txkh') render();
+}
+const txPv = () => { const el = $('txPv'); if (el) { el.innerHTML = txPages(S.tx, 'pv'); txFit() } };
+// Thu nhỏ trang A4 vừa khung xem trước
+function txFit() { const el = $('txPv'); if (!el) return; const w = el.clientWidth - 2; el.querySelectorAll('.pg').forEach(p => { p.style.zoom = Math.min(1, w / (p.classList.contains('land') ? 1123 : 794)) }) }
+const txFitLater = () => { setTimeout(txFit, 0); return '' };
+window.addEventListener('resize', () => { if (S.view === 'txkh') txFit() });
+const TX_PV_CSS = TX_CSS.replace(/(^|})\s*([^{}@]+)\{/g, (m, a, sel) => a + sel.split(',').map(x => '.txpv ' + x.trim()).join(',') + '{');
+document.head.insertAdjacentHTML('beforeend', `<style>${TX_PV_CSS}
+.txpv{background:#e5e7eb;border-radius:10px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
+.txpv .pg{background:#fff;color:#000;font-family:'Times New Roman',Times,serif;font-size:13pt;box-shadow:0 2px 10px rgba(0,0,0,.18);box-sizing:border-box}
+.txpv .pg.port{width:794px;min-height:1123px;padding:76px 57px 76px 113px}.txpv .pg.land{width:1123px;min-height:794px;padding:57px}
+.txtv{width:100%;border-collapse:collapse}.txtv th{font-size:12.5px;text-align:left;color:var(--mut);padding:4px}.txtv td{padding:3px}.txtv input{min-width:120px}
+</style>`);
+document.addEventListener('input', e => {
+  const t = e.target; if (!S.tx || S.view !== 'txkh') return;
+  if (t.dataset.tx) { S.tx[t.dataset.tx] = t.value; S.tx._sua = true; if (t.dataset.tx === 'SoQD' || t.dataset.tx === 'NgayQD') { const k = $('txKem'); if (k) k.textContent = `${S.tx.SoQD}, ngày ${ngayNgan(S.tx.NgayQD)}` } txPv() }
+  if (t.dataset.txtv !== undefined) { S.tx.ThanhVien[+t.dataset.txtv][t.dataset.k] = t.value; S.tx._sua = true; txPv() }
+  if (t.dataset.txkh) { S.tx.KhachHang[t.dataset.txkh] = t.value; S.tx._sua = true; txPv() }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (S.view !== 'txkh') return;
+  if (t.dataset.txfile) { const f = t.files && t.files[0]; t.value = ''; return txImport(f) }
+  if (t.id === 'txWeek' && t.value) { if (S.tx && S.tx._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn chuyển tuần?')) { t.value = S.tx.Tuan; return } S.tx = null; render(); txLoad(t.value) }
+});
+document.addEventListener('click', async e => {
+  if (S.view !== 'txkh') return;
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, x = S.tx;
+  if (d.txtvdel !== undefined) { x.ThanhVien.splice(+d.txtvdel, 1); x._sua = true; return render() }
+  switch (d.a) {
+    case 'txPrint': return txPrint();
+    case 'txWord': return txWord();
+    case 'txTvAdd': x.ThanhVien.push({ HoTen: '', DienThoai: '', ChucDanh: '', GhiChu: 'Thành viên' }); x._sua = true; render(); { const ins = document.querySelectorAll('[data-txtv][data-k=HoTen]'); if (ins.length) ins[ins.length - 1].focus() } return;
+    case 'txSave': b.disabled = true; try { const r = await call('saveTXKH', x); S.tx = Object.assign(TXKH_MAU(), r); S.txList = await call('listTXKH'); toast('Đã lưu báo cáo tuần ' + r.Tuan); render() } catch (e) {} finally { b.disabled = false } return;
+    case 'txNew': { if (x._sua && !confirm('Báo cáo đang sửa chưa lưu. Vẫn tạo tuần mới?')) return; const n = Object.assign(TXKH_MAU(), JSON.parse(JSON.stringify(x)), { Tuan: tuanNay(), NgayQD: today(), KhachHang: { tieuDe: '', cotG: '', rows: [] }, TenFile: '', CapNhat: '', NguoiSua: '', _moi: true, _sua: false }); S.tx = n; render(); toast('Tuần mới: giữ thành viên và số quyết định của tuần trước. Hãy import file Excel tuần này.', 'info'); return }
+    case 'txDel': if (!confirm('Xoá báo cáo tuần ' + x.Tuan + '?')) return; try { S.txList = await call('deleteTXKH', x.Tuan); S.tx = null; render(); txLoad() } catch (e) {} return;
+  }
+});
+
 /* ============ HỖ TRỢ ĐƠN HÀNG NẶNG ============
  * Nhân viên nhập địa chỉ mới / cũ và nội dung cần hỗ trợ → tin tự ra theo mẫu (sửa tay được) → đính kèm ảnh → gửi Zalo/Viber.
  * Ảnh: app nén (cạnh dài ≤ 1600px) rồi lưu lên Google Drive qua máy chủ (không công khai).
@@ -2015,6 +2270,7 @@ function nangText(x, tpl) {
 }
 const nangMsg = x => x._tinTay ? x.TinNhan : nangText(x);
 function viewNang() {
+  if (!nangPerm()) return head('Hỗ trợ đơn hàng nặng', 'Tài khoản chưa được cấp quyền dùng chức năng này.');
   const x = S.nang || (S.nang = blankNang()), list = S.nangList, txt = nangMsg(x), ok = !!String(x.DiaChiMoi || '').trim();
   const dis = ok ? '' : ' disabled', ids = anhIds(x), share = canShareImg() && ids.length;
   const item = r => `<button type="button" class="nitem${r.ID === x.ID ? ' on' : ''}" data-nopen="${esc(r.ID)}"><b>${esc(r.DiaChiMoi)}</b><small>${esc(r.NoiDung || '')}</small><span>${isMgr() && r.NhanVien !== S.user.TenDangNhap ? esc(r.HoTenNV || r.NhanVien) + ' · ' : ''}${r.GuiLuc ? '✓ Đã gửi ' + esc(r.GuiLuc) : 'Chưa gửi'}${anhIds(r).length ? ' · ' + anhIds(r).length + ' ảnh' : ''}</span></button>`;
@@ -2400,9 +2656,11 @@ document.addEventListener('click', async e => {
     case 'saveUser': {
       const x = {}; ['TenDangNhap','HoTen','KyTen','DonViNgan','MaDonVi','SoDienThoai','VaiTro','HoatDong','MatKhau'].forEach(k => x[k] = $('u_' + k).value);
       x.QuyenGui = [...document.querySelectorAll('input[name=qg]:checked')].map(e => +e.value);
+      if ($('u_QuyenTXKH') && !$('u_QuyenTXKH').disabled) x.QuyenTXKH = $('u_QuyenTXKH').value;
+      if ($('u_QuyenNang') && !$('u_QuyenNang').disabled) x.QuyenNang = $('u_QuyenNang').checked;
       S.users = await call('saveUser', x); const saved = S.users.find(u => u.TenDangNhap === String(x.TenDangNhap).trim().toLowerCase());
       if (saved && saved.VaiTro !== x.VaiTro) { toast(`Máy chủ chưa đổi được vai trò (đang là ${ROLE_NAME[saved.VaiTro] || saved.VaiTro}). Hãy dán Code.gs mới nhất và triển khai Phiên bản mới.`, 1); render(); break }
-      const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) S.user.QuyenGui = me.QuyenGui; S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
+      const me = S.users.find(u => u.TenDangNhap === S.user.TenDangNhap); if (me) { S.user.QuyenGui = me.QuyenGui; S.user.QuyenTXKH = me.QuyenTXKH; S.user.QuyenNang = me.QuyenNang } S.editUser = null; toast('Đã lưu tài khoản ' + x.TenDangNhap); render(); break;
     }
     case 'newUser': S.editUser = null; render(); break;
     case 'saveProfile': S.user = await call('saveProfile', { HoTen: $('p_HoTen').value, KyTen: $('p_KyTen').value, DonViNgan: $('p_DonViNgan').value, SoDienThoai: $('p_SoDienThoai').value }); toast('Đã lưu thông tin'); render(); break;
@@ -2487,7 +2745,8 @@ const Mock = (() => {
   if (!db.users.some(u => u.TenDangNhap === 'ld1')) { db.users.push({ TenDangNhap: 'ld1', MatKhau: '123456', HoTen: 'Phạm Văn Đức', KyTen: 'Phạm Văn Đức - Phó Giám đốc BĐX Thiệu hoá, Thanh hóa', DonViNgan: 'Thiệu hoá', VaiTro: 'lanhdao', HoatDong: true }); const o = db.orders.find(x => x.TrangThai === 'Đang đốc'); if (o && !o.GuiLanhDao) o.GuiLanhDao = o.CapNhat }
   if (!db.sends) { db.sends = []; db.orders.forEach(o => SENT.forEach((c, k) => { if (o[c]) db.sends.push({ ThoiGian: o[c], NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[k], NguoiNhan: '', SoDienThoai: '', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) })); const o = db.orders[0]; if (o) db.sends.push({ ThoiGian: o.GuiTCT || o.CapNhat, NhanVien: o.NhanVien, HoTenNV: o.HoTenNV, IDDon: o.ID, MaVanDon: o.MaVanDon, Nhom: NHOM[3], NguoiNhan: 'Lê Anh Tuấn', SoDienThoai: '0911000111', Kenh: 'Zalo', TinhNhan: province(o.DiaChi), MaBC: o.MaBC }) }
   const save = () => ls.set('dd_demo_db', db);
-  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '', MaDonVi: u.MaDonVi || '' });
+  const txq = (u, m) => { const q = u.VaiTro === 'admin' ? 'sua' : u.QuyenTXKH; if (!q || (m === 'sua' && q !== 'sua')) throw new Error(m === 'sua' ? 'Tài khoản chưa được cấp quyền sửa báo cáo Phân giao TXKH.' : 'Tài khoản chưa được cấp quyền xem báo cáo Phân giao TXKH.') };
+  const pub = u => ({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, KyTen: u.KyTen, DonViNgan: u.DonViNgan, VaiTro: u.VaiTro || 'nhanvien', HoatDong: u.HoatDong, QuyenGui: u.QuyenGui || defPerms(u.VaiTro), SoDienThoai: u.SoDienThoai || '', MaDonVi: u.MaDonVi || '', QuyenTXKH: u.VaiTro === 'admin' ? 'sua' : (u.QuyenTXKH || ''), QuyenNang: u.VaiTro === 'admin' || u.QuyenNang !== false });
   const auth = t => { const u = db.users.find(x => x.TenDangNhap === db.sessions[t] && x.HoatDong); if (!u) throw new Error('PHIEN_HET_HAN'); return u };
   const adm = u => { if (u.VaiTro !== 'admin') throw new Error('Chỉ tài khoản admin được dùng chức năng này.') };
   const ordU = o => unitKey(o.DonVi) || unitOfUser(db.users.find(x => x.TenDangNhap === o.NhanVien));
@@ -2531,6 +2790,13 @@ const Mock = (() => {
     listContacts(t) { auth(t); return db.contacts.map((c, i) => Object.assign({ _row: i + 2 }, c)) },
     saveContact(t, c) { adm(auth(t)); if (!String(c['Họ và tên'] || '').trim()) throw new Error('Cần nhập họ và tên.'); const x = {}; DBF.forEach(k => x[k] = String(c[k] || '').trim()); x['Số điện thoại'] = x['Số điện thoại'].replace(/[^\d+]/g, ''); x['Trang_thai'] = /nghỉ/i.test(x['Trang_thai']) ? 'Nghỉ việc' : 'Làm việc'; x['Lanh_dao_don_vi'] = isLeader(x) ? 'Có' : ''; if (c._row) db.contacts[c._row - 2] = x; else db.contacts.push(x); save(); return this.listContacts(t) },
     deleteContact(t, row) { adm(auth(t)); db.contacts.splice(row - 2, 1); save(); return this.listContacts(t) },
+    // Báo cáo Phân giao TXKH (bản xem thử)
+    listTXKH(t) { txq(auth(t), 'xem'); return (db.txkh || []).map(d => ({ Tuan: d.Tuan, SoQD: d.SoQD, NgayQD: d.NgayQD, SoKH: d.KhachHang.rows.length, TenFile: d.TenFile || '', CapNhat: d.CapNhat, NguoiSua: d.NguoiSua })).sort((a, b) => { const x = a.Tuan.split('/'), y = b.Tuan.split('/'); return (y[1] - x[1]) || (y[0] - x[0]) }) },
+    getTXKH(t, tuan) { txq(auth(t), 'xem'); const L = this.listTXKH(t), k = tuan || (L[0] && L[0].Tuan); const d = (db.txkh || []).find(y => y.Tuan === k); return d ? JSON.parse(JSON.stringify(d)) : null },
+    saveTXKH(t, d) { const u = auth(t); txq(u, 'sua'); const m = String(d.Tuan || '').match(/(\d{1,2})\s*\/\s*(\d{4})/); if (!m) throw new Error('Tuần phải có dạng 52/2026.'); const k = +m[1] + '/' + m[2];
+      const x = JSON.parse(JSON.stringify(d)); delete x._moi; delete x._sua; x.Tuan = k; x.CapNhat = now(); x.NguoiSua = u.HoTen; x.ThanhVien = (x.ThanhVien || []).filter(v => String(v.HoTen || '').trim());
+      db.txkh = (db.txkh || []).filter(y => y.Tuan !== k); db.txkh.push(x); save(); return this.getTXKH(t, k) },
+    deleteTXKH(t, tuan) { txq(auth(t), 'sua'); db.txkh = (db.txkh || []).filter(y => y.Tuan !== tuan); save(); return this.listTXKH(t) },
     // Hỗ trợ đơn hàng nặng (bản xem thử: ảnh chỉ giữ trong bộ nhớ, tải lại trang là mất)
     listHeavy(t) { const u = auth(t); return (db.nang || []).filter(r => r.NhanVien === u.TenDangNhap || u.VaiTro !== 'nhanvien').map(r => Object.assign({}, r)) },
     saveHeavy(t, x) { const u = auth(t); if (!String(x.DiaChiMoi || '').trim()) throw new Error('Hãy nhập địa chỉ (mới) của khách.'); db.nang = db.nang || []; let r = x.ID && db.nang.find(y => y.ID === x.ID);
@@ -2567,6 +2833,8 @@ const Mock = (() => {
       if (x.MatKhau) data.MatKhau = x.MatKhau;
       if (x.SoDienThoai !== undefined) data.SoDienThoai = normPhone(x.SoDienThoai);
       if (x.MaDonVi !== undefined) data.MaDonVi = String(x.MaDonVi).trim().toUpperCase();
+      if (x.QuyenNang !== undefined) data.QuyenNang = x.QuyenNang !== false;
+      if (x.QuyenTXKH !== undefined) data.QuyenTXKH = ['xem', 'sua'].includes(x.QuyenTXKH) ? x.QuyenTXKH : '';
       if (Array.isArray(x.QuyenGui)) data.QuyenGui = [...new Set(x.QuyenGui.map(Number))].filter(k => k >= 0 && k <= 3).sort();
       if (u) { if (un === a.TenDangNhap && (data.VaiTro !== 'admin' || !data.HoatDong)) throw new Error('Không thể tự khoá hoặc bỏ quyền admin của chính mình.'); Object.assign(u, data) }
       else { if (!x.MatKhau) throw new Error('Tài khoản mới cần mật khẩu.'); db.users.push(Object.assign({ TenDangNhap: un }, data)) }
