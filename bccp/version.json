@@ -1,10 +1,10 @@
 {
- "version": "2026.12.29-10",
- "build": "4f6b343137",
+ "version": "2026.12.29-11",
+ "build": "f2b8ef16b9",
  "date": "29/12/2026",
- "time": "cập nhật 12:10 29/12/2026",
+ "time": "cập nhật 12:15 29/12/2026",
  "notes": [
-  "Phân giao TXKH: tiêu đề trang 3 bấm Enter để xuống dòng",
+  "Phân giao TXKH: mọi tiêu đề (trang 1, 2, 3) bấm Enter để xuống dòng, kể cả ô Tiêu đề trang 3 trong biểu mẫu",
   "Phân giao TXKH: bấm vào trang nào thì thanh chỉnh hiện công cụ của đúng trang đó (trang 1, 2, 3); lề từng trang chỉnh riêng",
   "Phân giao TXKH: bảng thành viên trang 2 cũng chỉnh được cột (tên, độ rộng, kéo mép, căn lề, thứ tự, ẩn, thêm/xoá) và thêm/xoá dòng; chỉnh bảng trang nào chỉ đổi trang đó",
   "Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được",
