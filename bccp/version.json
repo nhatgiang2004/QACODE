@@ -1,8 +1,8 @@
 {
  "version": "2026.12.29-3",
- "build": "f0df6b5bbe",
+ "build": "581392d686",
  "date": "29/12/2026",
- "time": "cập nhật 10:28 29/12/2026",
+ "time": "cập nhật 10:29 29/12/2026",
  "notes": [
   "Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại",
   "Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản",
