@@ -1,9 +1,11 @@
 {
- "version": "2026.12.29-9",
- "build": "e82a8e0ea1",
+ "version": "2026.12.29-10",
+ "build": "4f6b343137",
  "date": "29/12/2026",
- "time": "cập nhật 12:05 29/12/2026",
+ "time": "cập nhật 12:10 29/12/2026",
  "notes": [
+  "Phân giao TXKH: tiêu đề trang 3 bấm Enter để xuống dòng",
+  "Phân giao TXKH: bấm vào trang nào thì thanh chỉnh hiện công cụ của đúng trang đó (trang 1, 2, 3); lề từng trang chỉnh riêng",
   "Phân giao TXKH: bảng thành viên trang 2 cũng chỉnh được cột (tên, độ rộng, kéo mép, căn lề, thứ tự, ẩn, thêm/xoá) và thêm/xoá dòng; chỉnh bảng trang nào chỉ đổi trang đó",
   "Phân giao TXKH: danh sách các tuần đã lưu luôn hiện ở đầu trang, báo rõ khi chưa có tuần nào hoặc không tải được",
   "Phân giao TXKH trang 3: cột Địa chỉ dài quá 2 dòng thì tự thu nhỏ chữ cho vừa 2 dòng (như cột Tên KH)",
