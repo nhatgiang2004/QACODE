@@ -1,9 +1,10 @@
 {
- "version": "2026.12.29-4",
- "build": "3696cbb666",
+ "version": "2026.12.29-5",
+ "build": "921d6cef23",
  "date": "29/12/2026",
- "time": "cập nhật 10:31 29/12/2026",
+ "time": "cập nhật 10:40 29/12/2026",
  "notes": [
+  "Phân giao TXKH: nút In in đúng như bản xem trước (cả trang 3 khổ ngang); nhập được lề trang 3",
   "Hỗ trợ đơn hàng nặng: thêm mục “Thông tin phản hồi” (kết quả hỗ trợ và nội dung phản hồi) lưu cùng từng yêu cầu, hiện trong danh sách yêu cầu",
   "Phân giao TXKH: nhập lề trang 1–2 (mặc định theo Nghị định 30/2020), nút “Tải PDF” tải thẳng file PDF, danh sách các tuần đã lưu để mở lại",
   "Mới: báo cáo “Phân giao TXKH BCCP tuần” (Quyết định, danh sách thành viên, danh sách khách hàng khổ ngang): import file Excel tuần để thay danh sách khách hàng, in / lưu PDF, tải file Word; quản trị cấp quyền xem hoặc sửa ở Tài khoản",
