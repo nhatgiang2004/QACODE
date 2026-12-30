@@ -1,9 +1,10 @@
 {
- "version": "2026.12.30-1",
- "build": "26ee92ca1e",
+ "version": "2026.12.30-2",
+ "build": "c1424dbf4e",
  "date": "30/12/2026",
- "time": "cập nhật 18:21 30/12/2026",
+ "time": "cập nhật 18:31 30/12/2026",
  "notes": [
+  "Khen Thưởng Quý: cấu hình lại theo mẫu mới (khổ ngang, thêm cột Đơn vị công tác, dòng “Tại các đơn vị trực thuộc Quý …”, nhóm đánh số cố định II, VI, VII); chọn khổ dọc/ngang và ẩn/hiện số văn bản, ngày tháng, kính gửi trên thanh chỉnh",
   "Khen Thưởng Quý: nút “Thêm dòng” (trên thanh chỉnh và dưới bản xem trước), “+ Thêm dòng trên / dưới” dòng đang chọn, “Thêm dòng danh hiệu”",
   "Khen Thưởng Quý: mẫu cố định theo đúng file mẫu (lưu ở máy chủ); quý mới luôn bắt đầu từ mẫu, nút “Khôi phục mẫu”, “Lưu làm mẫu cố định”, “Xoá cả nhóm” (số I, II, III tự đánh lại)",
   "Tài khoản: báo rõ khi máy chủ chưa cập nhật nên chưa lưu được quyền menu Khen Thưởng Quý",
