@@ -1,9 +1,10 @@
 {
- "version": "2026.12.29-20",
- "build": "cc5cec5a0f",
- "date": "29/12/2026",
- "time": "cập nhật 15:34 29/12/2026",
+ "version": "2026.12.30-1",
+ "build": "26ee92ca1e",
+ "date": "30/12/2026",
+ "time": "cập nhật 18:21 30/12/2026",
  "notes": [
+  "Khen Thưởng Quý: nút “Thêm dòng” (trên thanh chỉnh và dưới bản xem trước), “+ Thêm dòng trên / dưới” dòng đang chọn, “Thêm dòng danh hiệu”",
   "Khen Thưởng Quý: mẫu cố định theo đúng file mẫu (lưu ở máy chủ); quý mới luôn bắt đầu từ mẫu, nút “Khôi phục mẫu”, “Lưu làm mẫu cố định”, “Xoá cả nhóm” (số I, II, III tự đánh lại)",
   "Tài khoản: báo rõ khi máy chủ chưa cập nhật nên chưa lưu được quyền menu Khen Thưởng Quý",
   "Mới: menu “Khen Thưởng Quý” (báo cáo tóm tắt đề nghị khen thưởng quý) theo mẫu: sửa trực tiếp trên bản xem trước, thêm người / danh hiệu, chỉnh cột, lề, In, Tải PDF, Tải Word, danh sách các quý đã lưu; quản trị cấp quyền xem hoặc sửa ở Tài khoản",
