@@ -1,9 +1,10 @@
 {
- "version": "2026.12.30-2",
- "build": "c1424dbf4e",
+ "version": "2026.12.30-3",
+ "build": "af741f366a",
  "date": "30/12/2026",
- "time": "cập nhật 18:31 30/12/2026",
+ "time": "cập nhật 18:43 30/12/2026",
  "notes": [
+  "Khen Thưởng Quý: nút “+ Thêm cột” (cuối bảng hoặc bên trái, bên phải cột đang chọn), gõ tên cột ngay trên tiêu đề",
   "Khen Thưởng Quý: cấu hình lại theo mẫu mới (khổ ngang, thêm cột Đơn vị công tác, dòng “Tại các đơn vị trực thuộc Quý …”, nhóm đánh số cố định II, VI, VII); chọn khổ dọc/ngang và ẩn/hiện số văn bản, ngày tháng, kính gửi trên thanh chỉnh",
   "Khen Thưởng Quý: nút “Thêm dòng” (trên thanh chỉnh và dưới bản xem trước), “+ Thêm dòng trên / dưới” dòng đang chọn, “Thêm dòng danh hiệu”",
   "Khen Thưởng Quý: mẫu cố định theo đúng file mẫu (lưu ở máy chủ); quý mới luôn bắt đầu từ mẫu, nút “Khôi phục mẫu”, “Lưu làm mẫu cố định”, “Xoá cả nhóm” (số I, II, III tự đánh lại)",
