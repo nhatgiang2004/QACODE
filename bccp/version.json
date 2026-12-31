@@ -1,9 +1,10 @@
 {
- "version": "2026.12.31-1",
- "build": "a9e7e2f31e",
+ "version": "2026.12.31-2",
+ "build": "af8df0b192",
  "date": "31/12/2026",
- "time": "cập nhật 14:07 31/12/2026",
+ "time": "cập nhật 14:57 31/12/2026",
  "notes": [
+  "Điện thoại: chạm vào mục menu, nút bấm thì phóng to nhẹ, nhấc tay thì thu về",
   "Đưa chuột vào mục menu, nút bấm, biểu tượng thì phóng to nhẹ có chuyển động",
   "Khen Thưởng Quý: nút “+ Thêm cột” (cuối bảng hoặc bên trái, bên phải cột đang chọn), gõ tên cột ngay trên tiêu đề",
   "Khen Thưởng Quý: cấu hình lại theo mẫu mới (khổ ngang, thêm cột Đơn vị công tác, dòng “Tại các đơn vị trực thuộc Quý …”, nhóm đánh số cố định II, VI, VII); chọn khổ dọc/ngang và ẩn/hiện số văn bản, ngày tháng, kính gửi trên thanh chỉnh",
