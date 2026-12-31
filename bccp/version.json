@@ -1,9 +1,10 @@
 {
- "version": "2026.12.31-9",
- "build": "680138f2c9",
+ "version": "2026.12.31-10",
+ "build": "9a17442d95",
  "date": "31/12/2026",
- "time": "cập nhật 16:02 31/12/2026",
+ "time": "cập nhật 16:07 31/12/2026",
  "notes": [
+  "Khen Thưởng Quý: họ tên, chức vụ và ảnh chữ ký người ký lấy theo tài khoản đăng nhập",
   "Ảnh chữ ký: dán link vào là ảnh hiện ngay và tự lưu, không cần bấm Lấy ảnh",
   "Phân giao TXKH: tên người ký và chức vụ lấy theo tài khoản đăng nhập (thêm ô Chức vụ trong Tài khoản và Thông tin của tôi)",
   "Ảnh chữ ký: dán link ảnh (Google Drive hoặc link ảnh) cho từng tài khoản, vẫn giữ nút tải ảnh từ máy",
