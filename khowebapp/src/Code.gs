@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '41';
+const APP_VERSION = '42';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -715,8 +715,13 @@ function scriptApi_(method, path, body) {
     if (code === 403 && text.indexOf('ACCESS_TOKEN_SCOPE_INSUFFICIENT') >= 0)
       throw new Error('Thiếu quyền quản lý dự án Apps Script: tệp appsscript.json trong dự án chưa có mục "oauthScopes". ' +
         'Vào Cài đặt dự án → tích "Hiển thị tệp kê khai appsscript.json", dán nội dung khowebapp/src/appsscript.json từ GitHub, Lưu, rồi chạy lại caiTuDongCapNhat và bấm Cho phép.');
-    if (code === 403 && text.indexOf('Apps Script API') >= 0)
-      throw new Error('Chưa bật Google Apps Script API. Mở https://script.google.com/home/usersettings và bật lên.');
+    if (code === 403 && text.indexOf('usersettings') >= 0)
+      throw new Error('Chưa bật Google Apps Script API cho tài khoản. Mở https://script.google.com/home/usersettings và bật lên.');
+    if (code === 403 && (text.indexOf('has not been used in project') >= 0 || text.indexOf('SERVICE_DISABLED') >= 0)) {
+      const link = (text.match(/https:\/\/console\.developers\.google\.com\/apis\/api\/script\.googleapis\.com\/overview\?project=[0-9a-z-]+/) || [''])[0];
+      throw new Error('Dự án Google Cloud gắn với Apps Script này chưa bật "Apps Script API". Mở ' +
+        (link || 'Google Cloud Console → API và dịch vụ → Thư viện → Apps Script API') + ' rồi bấm BẬT (Enable), chờ 2–5 phút và chạy lại.');
+    }
     throw new Error('Apps Script API lỗi ' + code + ': ' + text.slice(0, 300));
   }
   return text ? JSON.parse(text) : {};
@@ -812,6 +817,13 @@ function kiemTraQuyen() {
   ['script.projects', 'script.deployments', 'script.scriptapp', 'script.external_request'].forEach(k =>
     Logger.log((scopes.some(x => x.indexOf('/auth/' + k) >= 0) ? 'CÓ     ' : 'THIẾU  ') + k));
   Logger.log('Mã dự án: ' + ScriptApp.getScriptId());
+}
+
+/** Chẩn đoán: gọi thử Apps Script API và ghi nguyên văn câu trả lời của Google */
+function kiemTraApi() {
+  const r = UrlFetchApp.fetch(SCRIPT_API + ScriptApp.getScriptId(), { muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+  Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 1500));
 }
 
 /** Tắt tự cập nhật */
