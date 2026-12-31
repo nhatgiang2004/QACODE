@@ -1,5 +1,27 @@
-<title>Sổ Lớp</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Trung tâm gia sư</title>
+  <meta name="theme-color" content="#5B3FD9">
+
+  <!-- iPhone / iPad: hiện icon khi "Thêm vào Màn hình chính" -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trung tâm gia sư">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon/giasu-180.png?v=8">
+
+  <!-- Android / trình duyệt -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon/giasu-192.png?v=8">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon/giasu-512.png?v=8">
+  <link rel="manifest" href="./manifest-giasu.json?v=8">
+
+  <!-- Link máy chủ Google Apps Script (/exec) nằm trong config.js -->
+  <script src="./config.js?v=1798701232"></script>
+</head>
+<body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap">
@@ -850,6 +872,47 @@ body::before{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop
 .tabs{background:color-mix(in srgb,var(--surface) 86%,transparent)!important;backdrop-filter:saturate(1.5) blur(18px);-webkit-backdrop-filter:saturate(1.5) blur(18px)}
 .calfilter select,.seg{backdrop-filter:blur(8px)}
 #demoBar{background:color-mix(in srgb,var(--warn-soft) 85%,transparent)}
+
+/* ---------- hiệu ứng phóng to nhẹ khi đưa chuột vào (3.6.1) ---------- */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .side-nav a,.btn,.icon,.seg button,.pill,.chip,.stat,.panel .mini-row,.tl-card,.wkcard,.mcard,.tg-ev,.ag-row,.item,.lg-item,.mini-g button,.daystrip button,.tg-dh,.mday b,.tsw span,.cardimg,.logo,.ag-date,.ki{transition:transform .2s cubic-bezier(.2,.8,.3,1.4),box-shadow .2s ease,background-color .15s,border-color .15s,color .15s}
+  .side-nav a svg,.btn svg,.icon svg,.tabs a span.ic,.tabs a svg,.mi svg,.cf-ic svg{transition:transform .22s cubic-bezier(.2,.8,.3,1.4)}
+  .side-nav a:hover{transform:translateX(4px)}
+  .side-nav a:hover svg{transform:scale(1.22)}
+  .tabs a:hover span.ic{transform:scale(1.12)}
+  .btn:not(:disabled):hover{transform:translateY(-1px) scale(1.04);box-shadow:0 6px 16px -6px rgba(28,25,64,.25)}
+  .btn.primary:not(:disabled):hover{box-shadow:0 10px 22px -8px color-mix(in srgb,var(--accent) 75%,transparent)}
+  .btn:not(:disabled):hover svg{transform:scale(1.15)}
+  .btn:not(:disabled):active{transform:scale(.97)}
+  .icon:hover{transform:scale(1.1)}
+  .icon:hover svg{transform:scale(1.08)}
+  .seg button:not(.on):hover{transform:scale(1.06)}
+  .stat:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 30px -16px rgba(28,25,64,.3)}
+  .stat:hover .ki{transform:scale(1.12) rotate(-4deg)}
+  .tl-card:hover,.wkcard:hover{transform:translateY(-2px) scale(1.015);box-shadow:0 12px 26px -14px rgba(28,25,64,.3)}
+  .panel .mini-row:hover{transform:translateX(3px)}
+  .mcard:hover{transform:scale(1.045);z-index:2;position:relative;box-shadow:0 0 0 1.5px var(--c),0 8px 18px -10px rgba(28,25,64,.35)}
+  .tg-ev:hover{transform:scale(1.04);z-index:5}
+  .ag-row:hover{transform:scale(1.01)}
+  .ag-day:hover .ag-date{transform:scale(1.06)}
+  .item:hover{transform:scale(1.008)}
+  .lg-item:hover{transform:translateX(3px)}
+  .mini-g button:hover{transform:scale(1.18)}
+  .daystrip button:hover,.tg-dh:hover{transform:translateY(-2px) scale(1.05)}
+  .mday:hover b{transform:scale(1.15)}
+  .tsw:hover span{transform:translateY(-2px) scale(1.12)}
+  .pill:hover,.chip:hover{transform:scale(1.06)}
+  .side-brand:hover .logo,.top .logo:hover{transform:scale(1.08) rotate(-3deg)}
+  .wkm:hover .mi svg{transform:scale(1.2)}
+}
+/* điện thoại, máy cảm ứng: nhún nhẹ khi chạm */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  .btn,.icon,.stat,.tl-card,.wkcard,.mcard,.ag-row,.item,.mini-row,.daystrip button,.mday,.tabs a span.ic,.seg button,.tsw span{transition:transform .14s ease}
+  .btn:active,.icon:active,.seg button:active{transform:scale(.95)}
+  .tabs a:active span.ic{transform:scale(.88)}
+  .stat:active,.tl-card:active,.wkcard:active,.ag-row:active,.item:active,.mini-row:active{transform:scale(.98)}
+  .mday:active,.daystrip button:active,.tsw:active span{transform:scale(.92)}
+}
 </style>
 
 <div id="app">
@@ -942,7 +1005,7 @@ const API_URL = (function(){ try{ const c = window.GIASU_CAU_HINH || {}; const u
 const IS_API = !IS_GAS && !!API_URL;
 const REMOTE = IS_GAS || IS_API;
 /* Phiên bản giao diện: phải trùng APP_VERSION trong Code.gs */
-const APP_VERSION = '3.6.0', APP_BUILD = '04/12/2026';
+const APP_VERSION = '3.6.1', APP_BUILD = '31/12/2026';
 const T = ['Classes','Students','Enrollments','Exceptions','Attendance','SessionNotes','Scores','Adjustments','Payments','Users','Settings'];
 let DB = {}; let ATT = new Map(); let MEMO = new Map();
 const S = { user:null, token:null, tab:'home', detail:null, week:null, month:null, feeTab:'month', feeF:'all', q:'', cf:'', img:null, clsTab:'classes', tMonth:null, calView:'month', calDate:null, miniYm:null, fT:'', fR:'', fC:'' };
@@ -1264,11 +1327,14 @@ function gotServerVer(r){
   S.serverVer = r.version || '';
   showVerBar();
 }
+/* Hai số đầu (ví dụ 3.6) phải khớp với Code.gs; số cuối chỉ đổi khi cập nhật riêng giao diện */
+const verKey = v => String(v || '').split('.').slice(0, 2).join('.');
+const sameVer = v => !!v && verKey(v) === verKey(APP_VERSION);
 function verLine(){ return `Phiên bản ${APP_VERSION} · ${APP_BUILD}`; }
 function showVerBar(){
   const bar = $('#verBar'); if(!bar) return;
   const sv = S.serverVer;
-  if(!REMOTE || sv === undefined || sv === APP_VERSION){ bar.hidden = true; return; }
+  if(!REMOTE || sv === undefined || sameVer(sv)){ bar.hidden = true; return; }
   const reload = IS_GAS ? `<a class="btn sm" href="${pageLink(S.tab || 'home')}" target="_top">Tải lại trang</a>` : '<button class="btn sm" data-a="retry">Tải lại trang</button>';
   bar.innerHTML = `<span class="vb-ic">${svg(I.alert)}</span><span class="grow">${sv
     ? `App đang chạy giao diện phiên bản <b>${APP_VERSION}</b> nhưng máy chủ là phiên bản <b>${esc(sv)}</b>. Hãy tải lại trang. Nếu vẫn báo, cần dán đủ cả Code.gs và Index.html rồi triển khai Phiên bản mới.`
@@ -2068,10 +2134,10 @@ function viewReports(){
 /* ---------- CÀI ĐẶT ---------- */
 function viewMore(){
   let h = `<h1>Cài đặt</h1>`;
-  const sv = REMOTE ? S.serverVer : APP_VERSION, same = sv === APP_VERSION;
+  const sv = REMOTE ? S.serverVer : APP_VERSION, same = sameVer(sv);
   h += `<div class="block"><div class="row"><h2 class="grow">Phiên bản</h2>${REMOTE && sv === undefined ? '' : same ? '<span class="pill ok">Đã đồng bộ</span>' : '<span class="pill bad">Chạy lệch bản</span>'}</div>
     <dl class="kv flat"><dt>Giao diện (Index.html)</dt><dd class="num">${APP_VERSION}</dd><dt>Máy chủ (Code.gs)</dt><dd class="num">${REMOTE ? (sv === undefined ? 'Đang kiểm tra…' : sv || 'Bản cũ, chưa có số phiên bản') : APP_VERSION + ' (bản dùng thử)'}</dd><dt>Ngày phát hành</dt><dd class="num">${APP_BUILD}</dd></dl>
-    <p class="hint">Mỗi lần cập nhật, hai số phiên bản phải giống nhau. Nếu khác nhau, app sẽ hiện thanh cảnh báo màu đỏ ở đầu trang.</p></div>`;
+    <p class="hint">Hai số đầu của phiên bản (ví dụ 3.6) ở giao diện và máy chủ phải giống nhau. Số cuối chỉ đổi khi cập nhật riêng giao diện. Nếu khác nhau, app sẽ hiện thanh cảnh báo màu đỏ ở đầu trang.</p></div>`;
   if(can.admin()){
     h += `<form data-f="settings" class="block"><h2>Thông tin trung tâm</h2>
       <label class="field"><span>Tên trung tâm</span><input id="st-n" name="centerName" value="${esc(setting('centerName'))}" required></label>
@@ -2634,3 +2700,6 @@ function seed(){
 try{ boot(); }catch(e){ showProblem('Ứng dụng gặp lỗi khi khởi động', e.message); }
 })();
 </script>
+
+</body>
+</html>
