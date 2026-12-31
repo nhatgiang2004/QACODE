@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '38';
+const APP_VERSION = '39';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -738,11 +738,16 @@ function tuDongCapNhat(force) {
 
     // Giữ các file khác trong dự án, chỉ thay 3 file của Kho Web App
     const cur = scriptApi_('get', '/content');
-    const keep = (cur.files || []).filter(f => ['Code', 'Index', 'appsscript'].indexOf(f.name) < 0)
+    // File máy chủ có thể tên "Code" hoặc "Mã" (giao diện tiếng Việt): tìm file đang chứa APP_VERSION, giữ tên đó
+    const files = cur.files || [];
+    const srv = files.find(f => f.type === 'SERVER_JS' && String(f.source || '').indexOf('const APP_VERSION =') >= 0)
+      || files.find(f => f.type === 'SERVER_JS' && (f.name === 'Code' || f.name === 'Mã'));
+    const srvName = srv ? srv.name : 'Code';
+    const keep = files.filter(f => f.name !== srvName && f.name !== 'Index' && f.name !== 'appsscript')
       .map(f => ({ name: f.name, type: f.type, source: f.source }));
     scriptApi_('put', '/content', { files: keep.concat([
       { name: 'appsscript', type: 'JSON', source: manifest },
-      { name: 'Code', type: 'SERVER_JS', source: code },
+      { name: srvName, type: 'SERVER_JS', source: code },
       { name: 'Index', type: 'HTML', source: html }
     ]) });
 
@@ -761,6 +766,26 @@ function tuDongCapNhat(force) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Tình trạng tự cập nhật (chỉ admin): đã bật lịch chưa, lần chạy gần nhất */
+function trangThaiCapNhat(token) {
+  requireAdmin_(token);
+  let on = false;
+  try { on = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tuDongCapNhatTheoLich'); } catch (e) {}
+  return { on: on, log: PropertiesService.getScriptProperties().getProperty('kwa_auto_update') || '', version: APP_VERSION };
+}
+
+/** Bấm "Cập nhật ngay" trong Cấu hình hệ thống (chỉ admin). Bật luôn lịch 10 phút nếu chưa có. */
+function capNhatNgay(token) {
+  requireAdmin_(token);
+  let msg;
+  try { msg = tuDongCapNhat(false); } catch (e) { return { ok: false, msg: e.message, state: trangThaiCapNhat(token) }; }
+  try {
+    if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tuDongCapNhatTheoLich'))
+      ScriptApp.newTrigger('tuDongCapNhatTheoLich').timeBased().everyMinutes(10).create();
+  } catch (e) {}
+  return { ok: true, msg: msg, state: trangThaiCapNhat(token) };
 }
 
 /** Trình kích hoạt gọi hàm này (không truyền tham số lạ vào tuDongCapNhat) */

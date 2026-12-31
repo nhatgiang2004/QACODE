@@ -39,7 +39,10 @@ global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => (pr
 global.LockService = { getScriptLock: () => ({ waitLock() {}, tryLock() { return true; }, releaseLock() {} }) };
 // Tự cập nhật từ GitHub: giả lập GitHub raw + Apps Script API
 const ghState = { ver: '99', calls: [] };
-global.ScriptApp = { getScriptId: () => 'SCRIPT1', getOAuthToken: () => 'TOKEN' };
+const triggers = [];
+global.ScriptApp = { getScriptId: () => 'SCRIPT1', getOAuthToken: () => 'TOKEN', getProjectTriggers: () => triggers.slice(),
+  deleteTrigger: t => triggers.splice(triggers.indexOf(t), 1),
+  newTrigger: fn => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => { const t = { getHandlerFunction: () => fn }; triggers.push(t); return t; } }) }) }) };
 global.UrlFetchApp = { fetch: (url, opt = {}) => {
   const res = (code, body) => ({ getResponseCode: () => code, getContentText: () => (typeof body === 'string' ? body : JSON.stringify(body)) });
   if (url.indexOf('raw.githubusercontent.com') >= 0) {
@@ -49,7 +52,7 @@ global.UrlFetchApp = { fetch: (url, opt = {}) => {
     if (url.indexOf('main.html') >= 0) return res(200, '<script>const APP_URL =\n      "https://script.google.com/macros/s/DEP_TU_MAIN_HTML/exec";</script>');
   }
   ghState.calls.push({ url, method: opt.method, body: opt.payload ? JSON.parse(opt.payload) : null, auth: opt.headers && opt.headers.Authorization });
-  if (url.endsWith('/content') && opt.method === 'get') return res(200, { files: [{ name: 'appsscript', type: 'JSON', source: '{}' }, { name: 'Code', type: 'SERVER_JS', source: 'old' }, { name: 'Index', type: 'HTML', source: 'old' }, { name: 'GhiChu', type: 'SERVER_JS', source: 'giu nguyen' }] });
+  if (url.endsWith('/content') && opt.method === 'get') return res(200, { files: [{ name: 'appsscript', type: 'JSON', source: '{}' }, { name: 'Mã', type: 'SERVER_JS', source: "const APP_VERSION = '1';" }, { name: 'Index', type: 'HTML', source: 'old' }, { name: 'GhiChu', type: 'SERVER_JS', source: 'giu nguyen' }] });
   if (url.endsWith('/versions')) return res(200, { versionNumber: 7 });
   return res(200, {});
 } };
@@ -60,7 +63,7 @@ global.DriveApp = { searchFiles: q => { const l = fakeScripts.map(([id, name, t]
 global.Logger = { log: m => console.log('  [Logger]', m) };
 
 const code = fs.readFileSync(process.argv[2], 'utf8');
-const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen, tuDongCapNhat};')();
+const G = new Function(code + '; return {readConfig_, saveConfig, payload_, getApps, login, logout, saveApp, deleteApp, kiemTra, taoDuLieuMau, readStaff_, saveRecord_, readAll_, listStaff, saveStaff, deleteStaff, saveSystem, scanScripts, applyScripts, normalizeImage_, userFromToken_, getVersion, markSeen, tuDongCapNhat, capNhatNgay, trangThaiCapNhat};')();
 // Chờ tới khi điều kiện đúng (tối đa ms) thay vì chờ cố định: máy chậm không làm kiểm thử báo sai
 const until = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await fn()) return true; } catch (e) {} await new Promise(r => setTimeout(r, 100)); } return false; };
 // Chờ máy chủ trả lời xong (biểu tượng đồng bộ #sync tắt) rồi mới làm bước tiếp theo
@@ -89,10 +92,15 @@ const ok = (label, cond, extra) => console.log((cond ? 'OK   ' : 'FAIL ') + labe
     const msg = G.tuDongCapNhat(false);
     const put = ghState.calls.find(c => c.url.endsWith('/content') && c.method === 'put');
     const dep = ghState.calls.find(c => c.url.indexOf('/deployments/') >= 0);
-    ok('tự cập nhật: chép 3 file mới, giữ file khác', put && put.body.files.length === 4 && put.body.files.some(f => f.name === 'GhiChu' && f.source === 'giu nguyen') && put.body.files.find(f => f.name === 'Code').source.indexOf(ghState.ver) >= 0, msg);
+    ok('tự cập nhật: chép 3 file mới (giữ tên file "Mã"), giữ file khác', put && put.body.files.length === 4 && put.body.files.some(f => f.name === 'GhiChu' && f.source === 'giu nguyen') && put.body.files.find(f => f.name === 'Mã').source.indexOf(ghState.ver) >= 0 && !put.body.files.some(f => f.name === 'Code'), msg);
     ok('tự cập nhật: cập nhật đúng link main.html đang mở, bằng phiên bản mới', dep && dep.method === 'put' && dep.url.indexOf('/deployments/DEP_TU_MAIN_HTML') >= 0 && dep.body.deploymentConfig.versionNumber === 7 && dep.auth === 'Bearer TOKEN');
     ok('tự cập nhật: ghi nhật ký', /Đã cập nhật lên phiên bản/.test(props.get('kwa_auto_update') || ''));
     ghState.calls.length = 0;
+    const adminTok = G.login('admin', adminPass).token;
+    const r = G.capNhatNgay(adminTok);
+    ok('Cập nhật ngay (admin): chạy và bật lịch 10 phút', r.ok && r.state.on && /mới nhất|Đã cập nhật/.test(r.msg), r.msg);
+    try { G.capNhatNgay(''); ok('Cập nhật ngay: chưa đăng nhập bị từ chối', false); } catch (e) { ok('Cập nhật ngay: chưa đăng nhập bị từ chối', true); }
+    triggers.length = 0; ghState.calls.length = 0;
   }
   // ---------- máy chủ: chưa đăng nhập ----------
   const pub = G.payload_(null);

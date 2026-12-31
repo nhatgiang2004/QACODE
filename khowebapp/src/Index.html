@@ -657,7 +657,7 @@ body.gated .app{display:none}
     <div class="brand-mark" id="brandMark" aria-hidden="true">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
-    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 38 · 31/12/2026</div></div>
+    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 39 · 31/12/2026</div></div>
   </div>
   <nav class="nav-group" id="navMain" aria-label="Danh sách"></nav>
   <nav class="nav-group" id="navStatus" aria-label="Trạng thái"></nav>
@@ -827,7 +827,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 38 · Cập nhật ngày 31/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 39 · Cập nhật ngày 31/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -950,6 +950,11 @@ body.gated .app{display:none}
     <span class="hint">Ảnh phủ kín màn hình, khung đăng nhập nằm ở giữa. Chỉ hiện trên máy tính; điện thoại dùng nền trơn. Link Google Drive cần chia sẻ “Bất kỳ ai có đường liên kết”. Nên dùng ảnh ngang, rộng từ 1920px.</span>
   </div>
   <div class="field">
+    <label class="flbl">Tự cập nhật từ GitHub</label>
+    <div class="scan-row"><button class="btn" type="button" id="updBtn">Cập nhật ngay</button>
+      <span class="hint" id="updState">Đang xem tình trạng…</span></div>
+  </div>
+  <div class="field">
     <label class="flbl">Link Script của các app</label>
     <div class="scan-row"><button class="btn script" type="button" id="scanBtn">Dò link Script</button>
       <span class="hint">Tìm trong Google Drive của bạn các dự án Apps Script độc lập có tên trùng tên app, rồi gợi ý link để điền. Script tạo từ trong Google Sheet (Tiện ích mở rộng → Apps Script) không dò được, cần dán tay.</span></div>
@@ -1040,9 +1045,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="38", APP_DATE="31/12/2026";
+const APP_VERSION="39", APP_DATE="31/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Đưa chuột vào menu, nút, biểu tượng, thẻ thống kê hay ô app thì phóng to nhẹ có hiệu ứng nảy.";
+const WHATS_NEW="Cấu hình hệ thống có mục Tự cập nhật: xem tình trạng và nút \"Cập nhật ngay\" lấy code từ GitHub không cần mở Apps Script.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
@@ -1989,7 +1994,7 @@ function openSys(){
   $("sys-logo").value=sysDraft.logo.indexOf("data:")===0?"":sysDraft.logo;
   $("sys-logo").placeholder=sysDraft.logo.indexOf("data:")===0?"Đang dùng ảnh đã tải lên":"Hoặc dán link ảnh logo (https:"+SL+"…, Google Drive)";
   $("sys-bg").value=sysDraft.loginBg;
-  $("sysErr").hidden=true; $("scanBox").hidden=true; $("scanBox").innerHTML=""; scanData=null;
+  $("sysErr").hidden=true; loadUpdState(); $("scanBox").hidden=true; $("scanBox").innerHTML=""; scanData=null;
   renderSysPreview(); renderSysColors();
   $("sysBg").hidden=false; $("sysDlg").hidden=false;
 }
@@ -2064,6 +2069,32 @@ async function applyScan(){
   catch(e){if(errMsg(e).indexOf("SESSION_EXPIRED")>=0){closeSys();sessionLost()}else toast("Không lưu được: "+explain(e))}
 }
 $("scanBtn").onclick=runScan;
+/* ---------- Tự cập nhật từ GitHub (Cấu hình hệ thống) ---------- */
+function showUpdState(st){
+  const el=$("updState");
+  if(!st){el.textContent="Không xem được tình trạng.";return}
+  const log=String(st.log||"");
+  const when=log?log.split(" · ")[0].replace("T"," ").slice(0,16):"";
+  const txt=log?log.split(" · ").slice(1).join(" · "):"";
+  el.textContent=(st.on?"Đã bật: cứ 10 phút kiểm tra GitHub một lần. ":"Chưa bật lịch tự cập nhật. ")+
+    (log?"Lần gần nhất ("+when+"): "+txt:"Chưa chạy lần nào.");
+  el.style.color=txt.indexOf("LỖI")===0?"var(--danger)":"";
+}
+async function loadUpdState(){
+  $("updState").textContent="Đang xem tình trạng…"; $("updState").style.color="";
+  try{showUpdState(await server("trangThaiCapNhat",getToken()))}
+  catch(e){$("updState").textContent="Bản đang chạy chưa có tự cập nhật, hoặc chưa cấp quyền: "+explain(e)}
+}
+$("updBtn").onclick=async()=>{
+  const b=$("updBtn"); b.disabled=true; $("updState").textContent="Đang lấy code từ GitHub và triển khai…";
+  try{
+    const r=await server("capNhatNgay",getToken());
+    showUpdState(r.state);
+    if(r.ok){toast(r.msg); if(r.msg.indexOf("Đã cập nhật")===0)setTimeout(()=>{server("getVersion").then(checkVersion).catch(()=>{})},1500)}
+    else{$("updState").textContent="Lỗi: "+r.msg;$("updState").style.color="var(--danger)"}
+  }catch(e){$("updState").textContent="Lỗi: "+explain(e);$("updState").style.color="var(--danger)"}
+  finally{b.disabled=false}
+};
 $("sideSys").onclick=e=>{e.preventDefault();openSys()};
 $("sysClose").onclick=closeSys; $("sysCancel").onclick=closeSys; $("sysBg").onclick=closeSys;
 $("sysSave").onclick=saveSys;

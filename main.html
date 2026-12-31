@@ -184,7 +184,9 @@
           if (gh && running && gh > running && !warned) {
             warned = true;
             document.getElementById("gswT").textContent = "Có Phiên bản " + gh + " trên GitHub, app đang chạy Phiên bản " + running;
-            document.getElementById("gswS").textContent = "Apps Script chưa được cập nhật: dán Code.gs và Index.html mới vào Apps Script → Triển khai → Quản lý bản triển khai → Chỉnh sửa → Phiên bản mới.";
+            document.getElementById("gswS").textContent = running >= 39
+              ? "Tự cập nhật chưa chạy. Vào Cấu hình hệ thống → \"Cập nhật ngay\" để xem lỗi và cập nhật."
+              : "Tự cập nhật chưa chạy. Một lần duy nhất: dán Code.gs, Index.html, appsscript.json mới vào Apps Script, chạy hàm caiTuDongCapNhat, rồi Triển khai → Quản lý bản triển khai → Chỉnh sửa → Phiên bản mới. Từ đó app tự lên bản mới.";
             document.getElementById("gsw").classList.add("show");
           }
         });
