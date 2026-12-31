@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '40';
+const APP_VERSION = '41';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -803,6 +803,15 @@ function caiTuDongCapNhat() {
   scriptApi_('get', '/deployments');
   Logger.log('Đã bật tự cập nhật: cứ 10 phút kiểm tra GitHub một lần.');
   Logger.log(tuDongCapNhat(false));
+}
+
+/** Chẩn đoán: ghi ra nhật ký các quyền mà Google đã cấp cho dự án (để biết appsscript.json đã có hiệu lực chưa) */
+function kiemTraQuyen() {
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true });
+  const scopes = (JSON.parse(r.getContentText()).scope || '').split(' ');
+  ['script.projects', 'script.deployments', 'script.scriptapp', 'script.external_request'].forEach(k =>
+    Logger.log((scopes.some(x => x.indexOf('/auth/' + k) >= 0) ? 'CÓ     ' : 'THIẾU  ') + k));
+  Logger.log('Mã dự án: ' + ScriptApp.getScriptId());
 }
 
 /** Tắt tự cập nhật */
