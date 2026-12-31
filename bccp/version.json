@@ -1,9 +1,10 @@
 {
- "version": "2026.12.31-6",
- "build": "0cd3490439",
+ "version": "2026.12.31-7",
+ "build": "7e29ee3a23",
  "date": "31/12/2026",
- "time": "cập nhật 15:39 31/12/2026",
+ "time": "cập nhật 15:42 31/12/2026",
  "notes": [
+  "Phân giao TXKH: tên người ký và chức vụ lấy theo tài khoản đăng nhập (thêm ô Chức vụ trong Tài khoản và Thông tin của tôi)",
   "Ảnh chữ ký: dán link ảnh (Google Drive hoặc link ảnh) cho từng tài khoản, vẫn giữ nút tải ảnh từ máy",
   "Ảnh chữ ký chuyển vào Cấu hình → Tài khoản (admin đặt cho từng tài khoản) và Thông tin của tôi; báo cáo Phân giao TXKH chỉ lấy ra dùng, có ô bật/tắt",
   "Phân giao TXKH: chèn ảnh chữ ký vào báo cáo, mỗi tài khoản một ảnh riêng, đăng nhập tài khoản nào hiện chữ ký tài khoản đó",
