@@ -1,9 +1,10 @@
 {
- "version": "2026.12.31-5",
- "build": "224bc7e1f6",
+ "version": "2026.12.31-6",
+ "build": "0cd3490439",
  "date": "31/12/2026",
- "time": "cập nhật 15:30 31/12/2026",
+ "time": "cập nhật 15:39 31/12/2026",
  "notes": [
+  "Ảnh chữ ký: dán link ảnh (Google Drive hoặc link ảnh) cho từng tài khoản, vẫn giữ nút tải ảnh từ máy",
   "Ảnh chữ ký chuyển vào Cấu hình → Tài khoản (admin đặt cho từng tài khoản) và Thông tin của tôi; báo cáo Phân giao TXKH chỉ lấy ra dùng, có ô bật/tắt",
   "Phân giao TXKH: chèn ảnh chữ ký vào báo cáo, mỗi tài khoản một ảnh riêng, đăng nhập tài khoản nào hiện chữ ký tài khoản đó",
   "Hiệu ứng phóng to khi đưa chuột vào menu rõ hơn và vẫn chạy khi máy bật chế độ giảm chuyển động",
