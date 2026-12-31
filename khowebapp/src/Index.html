@@ -626,6 +626,22 @@ body.gated .app{display:none}
   .kpis .kpi:first-child{flex-basis:28%}
   .content{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
+/* ---------- Đưa chuột vào: phóng to nhẹ (chỉ máy tính có chuột; điện thoại không bị dính hiệu ứng) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .nav,.kpi,.tile,.btn,.iconbtn,.palcard,.userbtn,.brand-mark,.mono,.nav svg,.pill,.seg button{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .15s,border-color .15s,box-shadow .22s,color .15s,filter .15s}
+  .nav:hover{transform:scale(1.04);transform-origin:left center}
+  .nav:hover svg{transform:scale(1.22)}
+  .kpi:hover{transform:translateY(-3px) scale(1.04);z-index:1}
+  .tile:hover{transform:translateY(-4px) scale(1.025);z-index:1}
+  .tile:hover .mono{transform:scale(1.1) rotate(-4deg)}
+  .btn:not(:disabled):hover{transform:scale(1.06)}
+  .iconbtn:hover{transform:scale(1.18)}
+  .palcard:hover{transform:translateY(-2px) scale(1.04);box-shadow:var(--shadow-md)}
+  .userbtn:hover{transform:scale(1.05)}
+  .brand-mark:hover{transform:scale(1.1) rotate(-6deg)}
+  .seg button:hover,.pill:hover{transform:scale(1.06)}
+  .btn:not(:disabled):active,.iconbtn:active,.nav:active,.kpi:active{transform:scale(.96);transition-duration:.08s}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
@@ -641,7 +657,7 @@ body.gated .app{display:none}
     <div class="brand-mark" id="brandMark" aria-hidden="true">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </div>
-    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 37 · 21/12/2026</div></div>
+    <div style="min-width:0"><div class="brand-name">Kho Web App</div><div class="brand-sub" id="verLine">Phiên bản 38 · 31/12/2026</div></div>
   </div>
   <nav class="nav-group" id="navMain" aria-label="Danh sách"></nav>
   <nav class="nav-group" id="navStatus" aria-label="Trạng thái"></nav>
@@ -811,7 +827,7 @@ body.gated .app{display:none}
     <button class="login-btn" id="loginSubmit" type="submit"><span id="loginSubmitTxt">Đăng nhập</span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 37 · Cập nhật ngày 21/12/2026</p>
+  <p class="login-foot" id="loginFoot">Kho Web App · Phiên bản 38 · Cập nhật ngày 31/12/2026</p>
 </div>
 
 <!-- ================= Thêm / sửa app ================= -->
@@ -1024,9 +1040,9 @@ window.BOOT=<?!= bootJson ?>;
 <script>
 (function(){
 /* Phiên bản ứng dụng: tăng mỗi lần cập nhật */
-const APP_VERSION="37", APP_DATE="21/12/2026";
+const APP_VERSION="38", APP_DATE="31/12/2026";
 /* Hiện sau khi người dùng mở bản mới lần đầu */
-const WHATS_NEW="Đẩy lại toàn bộ code mới nhất lên link app mới.";
+const WHATS_NEW="Đưa chuột vào menu, nút, biểu tượng, thẻ thống kê hay ô app thì phóng to nhẹ có hiệu ứng nảy.";
 const STATUS={live:"Đang chạy",dev:"Đang phát triển",pause:"Tạm dừng",arch:"Lưu trữ"};
 const ORDER=["live","dev","pause","arch"];
 const ROLE={admin:"Quản trị viên",nhan_vien:"Nhân viên"};
