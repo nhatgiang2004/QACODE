@@ -12,7 +12,7 @@
  */
 
 // Phiên bản ứng dụng — phải khớp APP_VERSION trong Index.html (dùng để báo "Đã có phiên bản mới")
-const APP_VERSION = '39';
+const APP_VERSION = '40';
 
 const SHEET_NAME = 'Apps';
 const HEADERS = [
@@ -712,6 +712,9 @@ function scriptApi_(method, path, body) {
   const r = UrlFetchApp.fetch(SCRIPT_API + ScriptApp.getScriptId() + path, opt);
   const code = r.getResponseCode(), text = r.getContentText();
   if (code >= 300) {
+    if (code === 403 && text.indexOf('ACCESS_TOKEN_SCOPE_INSUFFICIENT') >= 0)
+      throw new Error('Thiếu quyền quản lý dự án Apps Script: tệp appsscript.json trong dự án chưa có mục "oauthScopes". ' +
+        'Vào Cài đặt dự án → tích "Hiển thị tệp kê khai appsscript.json", dán nội dung khowebapp/src/appsscript.json từ GitHub, Lưu, rồi chạy lại caiTuDongCapNhat và bấm Cho phép.');
     if (code === 403 && text.indexOf('Apps Script API') >= 0)
       throw new Error('Chưa bật Google Apps Script API. Mở https://script.google.com/home/usersettings và bật lên.');
     throw new Error('Apps Script API lỗi ' + code + ': ' + text.slice(0, 300));
