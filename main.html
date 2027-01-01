@@ -178,7 +178,9 @@
       let warned = false;
       window.addEventListener("message", function (e) {
         const d = e.data;
-        if (warned || !d || d.kwa !== "version" || !d.admin) return;
+        /* Tạm tắt lời nhắc "Tự cập nhật chưa chạy" theo yêu cầu: cập nhật bằng tay. Bật lại: đổi NHAC_CAP_NHAT thành true */
+        const NHAC_CAP_NHAT = false;
+        if (!NHAC_CAP_NHAT || warned || !d || d.kwa !== "version" || !d.admin) return;
         githubVersion.then(function (gh) {
           const running = Number(d.version) || 0;
           if (gh && running && gh > running && !warned) {
